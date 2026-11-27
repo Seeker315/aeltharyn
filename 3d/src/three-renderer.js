@@ -8,6 +8,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const TU = 1 / 19;                 // 1 TU = 1/19 cm (Vertrag 2)
 const DEG = Math.PI / 180;
+// Phase 2 (Orchestrator): Material-Variante per Adresse, z. B. ?v=b&veins=strong&marble=cc0 (Vorgabe: a, mid, proc)
+const QP = new URLSearchParams(location.search);
+const MAT_VARIANT = ['a', 'b', 'c'].includes(QP.get('v')) ? QP.get('v') : 'a';
+const MAT_OPTS = { veins: ['weak', 'mid', 'strong'].includes(QP.get('veins')) ? QP.get('veins') : 'mid',
+                   marble: QP.get('marble') === 'cc0' ? 'cc0' : 'proc' };
 const KEEP_ON_RECONF = new Set(['kind', 'form', 'dur']);
 const DUR = { select: 0.32, bead: 0.7, side: 0.6, unfold: 0.55, reconfigure: 1.6 };
 const ZETA = 0.62, SETTLE = 5.5;   // Feder: Dämpfung und Abklingmaß (e^-5.5 ≈ 0,4 % Rest am Ende)
@@ -946,7 +951,11 @@ function createThree(layerEl, { onEvent } = {}) {
       E = mods.engrave;
       try { await Promise.race([E.ready(), new Promise(r => setTimeout(r, 6500))]); } catch (e) { console.warn('three: engrave.ready', e); }
     } else { fallbacks.push('engrave.js (eigene Canvas-Gravur)'); try { await document.fonts.ready; } catch (e) {} }
-    if (mods.materials && typeof mods.materials.create === 'function') M = mods.materials.create(THREE, renderer, 'a');
+    if (mods.materials && typeof mods.materials.create === 'function') {
+      // Phase 2 (Orchestrator): Ds Material lädt seine Texturen asynchron und liefert dafür M.ready
+      M = mods.materials.create(THREE, renderer, MAT_VARIANT, MAT_OPTS);
+      if (M && M.ready) { try { await M.ready; } catch (e) { console.warn('three: materials.ready', e); } }
+    }
     else { M = fallbackMaterials(renderer); fallbacks.push('materials.js (MeshStandardMaterial)'); }
     if (!M.envMap && !M._fallback) { const fb = fallbackMaterials(renderer); M.envMap = fb.envMap; }
     scene.environment = M.envMap || null;

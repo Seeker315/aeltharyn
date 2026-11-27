@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Leywielder Tablet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,6 +171,8 @@ pre{overflow-x:auto;background:var(--panel);padding:14px;border-radius:8px;font-
   background:radial-gradient(120% 90% at 30% 20%,#2a2140,#120e1c 70%);border-radius:22px;padding:24px;border:1px solid #3d3160;box-shadow:inset 0 0 60px #000a}
 @media (max-width:860px){.tdesk{grid-template-columns:1fr;padding:16px}}
 .tdisc svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+/* Renderer-Ebenen (3d/CONTRACT.md Abschnitt 4): je Renderer ein div.tlayer, übereinander, Seitenverhältnis 1:1 */
+.tdisc{position:relative;aspect-ratio:1/1}.tlayer{position:absolute;inset:0}
 .tbody{fill:#17121f;stroke:#8d86a8;stroke-width:2}
 .trim{fill:#211a30;stroke:#c9c4dc;stroke-width:1.2}
 .tedge{fill:none;stroke:#c9c4dc;stroke-width:1.2;opacity:.8}
@@ -198,6 +201,7 @@ pre{overflow-x:auto;background:var(--panel);padding:14px;border-radius:8px;font-
 .tptr{fill:#efe9ff;filter:drop-shadow(0 0 4px #b9a4ff)}
 .tley{animation:tpulse 3.2s ease-in-out infinite}@keyframes tpulse{50%{opacity:.75}}
 @media (prefers-reduced-motion:reduce){.tring,.tbead{transition:none}.tley{animation:none}}
+.treduce .tring,.treduce .tbead{transition:none}.treduce .tley{animation:none}
 .tlevers{display:grid;gap:10px;margin-top:18px}
 .tlevers{container-type:inline-size}
 .tlev{display:grid;grid-template-columns:7.5em minmax(60px,1fr) 6.2em;align-items:center;gap:6px 12px;color:#d8d2ee}
@@ -429,10 +433,10 @@ button[aria-pressed=true]:not(:is(.seg button,.keys button,.nums button)):not(.c
   repeating-linear-gradient(90deg,#a9a2bb 0 1px,#f7f5f9 1px 3px) center/10px calc(100% - 14px) no-repeat}}
 
 /* Umrüsten: die Scheiben stellen sich mechanisch um, solange ist das Tablett gesperrt */
-.tdisc.tbusy svg{pointer-events:none}
-.tdisc.tbusy .tley{animation:tbusyp .5s ease-in-out infinite;opacity:.35}
+.tsvg.tbusy svg{pointer-events:none}
+.tsvg.tbusy .tley{animation:tbusyp .5s ease-in-out infinite;opacity:.35}
 @keyframes tbusyp{50%{opacity:.1}}
-.tdisc.tbusy #tcenter,.tdisc.tbusy #tdials{transition:opacity .3s;opacity:.35}
+.tsvg.tbusy #tcenter,.tsvg.tbusy #tdials{transition:opacity .3s;opacity:.35}
 #tcenter,#tdials{transition:opacity .4s}
 .tface.tsnd{font:600 13px Cinzel,'Cormorant Garamond',serif;letter-spacing:.12em;margin-left:0}
 
@@ -2375,22 +2379,15 @@ function wInit(){
   if (!T.side) T.side = 'then';
 }
 // Hebel "As it is / Shall be": die Eigenschaftsringe drehen gemeinsam auf die andere Seite
+// Das Drehen selbst macht der Renderer (change 'side'); hier nur Zustand, Klang und das HTML um die Scheibe.
 function tTurnSide(side){
-  if (T.busy || T.side === side) return;
+  if (T.busy || T.side === side){ tShow('state'); return; }
   T.side = side; tTick(true);
-  const rings = tRingsAll();
-  $('#tdisc').querySelectorAll('.tring.prop').forEach(g => {
-    const r = rings.find(x => x.key === g.dataset.ring); if (!r) return;
-    const k = Math.max(0, r.items.findIndex(x => x.id === tGet(r.key))), want = -k * 360 / r.items.length, cur = T.ang[r.key] || 0;
-    T.ang[r.key] = cur + ((((want - cur) % 360) + 540) % 360 - 180);
-    g.style.transition = 'transform .6s cubic-bezier(.3,1.25,.5,1)'; g.style.transform = `rotate(${T.ang[r.key]}deg)`;
-    setTimeout(() => { g.style.transition = ''; }, 650);
-  });
   const rat = setInterval(() => tTick(false), 80); setTimeout(() => clearInterval(rat), 480);
-  $('#tdisc').classList.toggle('tnow', side === 'now');
-  $('#tdisc').querySelectorAll('.tsidew').forEach(t => { const on = t.dataset.tside === side; t.classList.toggle('on', on); t.setAttribute('aria-checked', on); });
-  tMarkOn(); tDials(); tResult(); tHead();
-  if ([...$('#tdisc').querySelectorAll('.tring.measure')].map(g => g.dataset.ring).join() !== tMeasureKeys()) setTimeout(tUnfold, 650);
+  tResult(); tHead();
+  const stale = T.shownMK !== undefined && T.shownMK !== tMeasureKeys();
+  tShow('side');
+  if (stale) setTimeout(tUnfold, 650);
 }
 function tHead(){
   $('#tfaces').innerHTML = `<span class="tart">${T.side === 'now' ? 'Setting what is' : 'Setting what shall be'}<small>${T.side === 'now' ? 'Turn the rings to the condition as it stands now' : 'Turn the rings to the condition it shall reach'}</small></span>`
@@ -2403,90 +2400,64 @@ function tArc(r0, r1, a0, a1){
   const [x0, y0] = tPol(r1, a0), [x1, y1] = tPol(r1, a1), [x2, y2] = tPol(r0, a1), [x3, y3] = tPol(r0, a0), big = a1 - a0 > 180 ? 1 : 0;
   return `M${x0},${y0} A${r1},${r1} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${big} 0 ${x3},${y3} Z`;
 }
-function tRingSvg(ring, i){
-  const [r0, r1] = ring.r, n = ring.items.length, step = 360 / n, mid = (r0 + r1) / 2;
-  const w = r1 - r0, thin = ring.thin;
-  let s = `<g class="tring w${i} k-${ring.key} ${ring.measure ? 'measure' : ''} ${ring.locked ? 'locked' : ''} ${ring.prop ? 'prop' : ''}" data-ring="${ring.key}" data-n="${n}" style="transform:rotate(${T.ang[ring.key] || 0}deg)">`;
-  s += `<circle cx="${TC}" cy="${TC}" r="${r1}" class="tband b${i}"/><circle cx="${TC}" cy="${TC}" r="${r0}" class="tedge"/>`;
-  ring.items.forEach((it, k) => {
-    const a = k * step, a0 = a - step / 2, a1 = a + step / 2;
-    const [gx, gy] = tPol(thin ? mid : r0 + w * .66, a), pid = `tp-${ring.key}-${k}`, lr = ring.labelOnly ? mid - 3 : r0 + w * .2;
-    const [mx, my] = tPol(r1 - 4, a);
-    const [lx0, ly0] = tPol(lr, a - step / 2 + 2), [lx1, ly1] = tPol(lr, a + step / 2 - 2);
-    s += `<g class="tsec ${it.cls || ''}" data-id="${it.id}" data-k="${k}">
-      <path d="${tArc(r0, r1, a0, a1)}" class="tsecbg"/>
-      <line x1="${tPol(r0, a0)[0]}" y1="${tPol(r0, a0)[1]}" x2="${tPol(r1, a0)[0]}" y2="${tPol(r1, a0)[1]}" class="tdiv"/>
-      ${ring.labelOnly ? '' : `<text x="${gx}" y="${gy}" transform="rotate(${a} ${gx} ${gy})" class="tg g">${esc(it.g)}</text>`}
-      <path id="${pid}" d="M${lx0},${ly0} A${lr},${lr} 0 0 1 ${lx1},${ly1}" fill="none"/>
-      ${thin ? '' : `<text class="tl"><textPath href="#${pid}" startOffset="50%">${esc(it.name.length > 22 ? it.name.slice(0, 21) + '…' : it.name)}</textPath></text>`}
-      ${ring.prop ? `<circle cx="${mx}" cy="${my}" r="2.8" class="tmk2"/>` : ''}
-    </g>`;
-  });
-  return s + '</g>';
-}
+/* Die Zeichenschicht (Ringe, Skala, Perle, Mitte, Ley-Linie, Edelstein, Eckmonde, Name und Kraftzeile auf der Platte)
+   steht jetzt in src/svg-renderer.js hinter der Schnittstelle aus 3d/CONTRACT.md. Hier bleibt die Steuerung:
+   tView() baut die Ansicht, tShow(change) gibt sie dem Renderer, tOnEvent nimmt seine Ereignisse an. */
 const T_SCALE = 3000, tScaleA = v => -150 + 300 * Math.log10(Math.max(1, Math.min(T_SCALE, v))) / Math.log10(T_SCALE);
-function tScaleSvg(){
-  const [r0, r1] = TB.sc; let s = `<circle cx="${TC}" cy="${TC}" r="${r1}" class="trim"/><circle cx="${TC}" cy="${TC}" r="${r0}" class="tedge"/>`;
-  for (let d = 1; d <= 3000; d *= 10) for (const m of [1,2,3,4,5,6,7,8,9]){ const v = d * m; if (v > T_SCALE) break;
-    const a = tScaleA(v), major = m === 1 || m === 3, [x0, y0] = tPol(r0 + 2, a), [x1, y1] = tPol(r0 + (major ? 10 : 6), a);
-    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="ttick${major ? ' maj' : ''}"/>`;
-    if (major){ const [tx, ty] = tPol(r0 + 20, a); s += `<text x="${tx}" y="${ty}" transform="rotate(${a} ${tx} ${ty})" class="tnum">${fmt(v)}</text>`; } }
-  for (const [v, t] of [[LEHRLING, 'apprentice'], [MAGISTER, 'magister']]){
-    const a = tScaleA(v), [x0, y0] = tPol(r0 - 1, a), [x1, y1] = tPol(r1 - 2, a), [tx, ty] = tPol(r1 - 7, a);
-    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="tmark"/><text x="${tx}" y="${ty}" transform="rotate(${a} ${tx} ${ty})" class="tmk">${t}</text>`; }
-  // Mondsicheln im unteren, leeren Bogen
-  for (const a of [170, 190]){ const [x, y] = tPol(r0 + 22, a);
-    s += `<g transform="translate(${x} ${y}) rotate(${a + 180})" class="tmoon"><path d="M-7,-2 A8,8 0 0 0 7,-2 A6,6 0 0 1 -7,-2 Z"/></g>`; }
-  return s;
-}
 function tSigil(){
-  // Hausemblem: Sichel als Schale, darin ein offener Ring, darunter ein Tropfen
+  // Hausemblem: Sichel als Schale, darin ein offener Ring, darunter ein Tropfen (ungenutzt; die Mitte zeichnet der Renderer)
   return `<g class="tsigil" transform="translate(${TC} ${TC - 4})">
     <path d="M-32,-2 A32,32 0 0 0 32,-2 A40,40 0 0 1 -32,-2 Z"/>
     <path d="M-7,-19 A13,13 0 1 0 7,-19" fill="none" class="tsr"/>
     <path d="M0,33 C-5,40 -5,46 0,47 C5,46 5,40 0,33 Z"/></g>`;
 }
-function renderTablet(){
+let tScaleV = null;
+function tScaleView(){
+  if (tScaleV) return tScaleV;
+  const ticks = [];
+  for (let d = 1; d <= 3000; d *= 10) for (const m of [1,2,3,4,5,6,7,8,9]){ const v = d * m; if (v > T_SCALE) break;
+    const major = m === 1 || m === 3; ticks.push({v, angle:tScaleA(v), major, label:major ? fmt(v) : ''}); }
+  return tScaleV = {r0:TB.sc[0], r1:TB.sc[1], max:T_SCALE, ticks,
+    marks:[[LEHRLING, 'apprentice'], [MAGISTER, 'magister']].map(([v, label]) => ({v, angle:tScaleA(v), label}))};
+}
+// Die Ansicht (CONTRACT.md Abschnitt 3): reines Datenobjekt, alle Texte fertig
+function tView(){
   wInit();
-  const rings = tRingsAll();
-  rings.forEach(r => { const k = r.items.findIndex(it => it.id === tGet(r.key)); const want = -Math.max(0, k) * 360 / r.items.length;
-    const cur = T.ang[r.key]; T.ang[r.key] = cur === undefined ? want : cur + ((((want - cur) % 360) + 540) % 360 - 180); });
-  tHead(); $('#tdisc').classList.toggle('tnow', T.side === 'now');
+  const rings = tRingsAll(), other = T.side === 'now' ? 'then' : 'now', F = Z_FORM.find(f => f.id === Z.form);
+  return {
+    side: T.side,
+    busy: !!T.busy,
+    reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    outerR: T.outerR,
+    rings: rings.map(r => {
+      const k = r.items.findIndex(it => it.id === tGet(r.key)), o = r.prop ? r.items.findIndex(it => it.id === tGet(r.key, other)) : -1;
+      return {key:r.key, label:r.label, r0:r.r[0], r1:r.r[1], n:r.items.length, sel:Math.max(0, k), other:o >= 0 ? o : null,
+        measure:!!r.measure, locked:!!r.locked, prop:!!r.prop, thin:!!r.thin, labelOnly:!!r.labelOnly,
+        items:r.items.map(it => ({id:it.id, glyph:it.g || '', name:it.name, short:it.name.length > 22 ? it.name.slice(0, 21) + '…' : it.name, sealed:it.cls === 'sealed'}))};
+    }),
+    center: {spare:!!Z.spare, area:!!(F && F.rad), rad:Z.rad, r0:TB.rad[0], r1:TB.rad[1], pool:TB.pool, label:Z.spare ? 'spared' : 'not spared',
+      options:[1,2,3,4].map(v => ({v, label:`${v * SCHRITT_JE_KERBE} paces`}))},
+    // leere Formel: Kraft und Name tragen den letzten gültigen Stand weiter (tResult setzt sie nur, wenn gerechnet wird)
+    force: T.vForce || {vanyr:0, angle:0, label:''},
+    plate: T.vPlate || {name:''},
+    scale: tScaleView()
+  };
+}
+function tShow(change){
+  T.shownMK = tMeasureKeys();
+  if (T.rend) T.rend.show(tView(), change);
+}
+// HTML um die Scheibe (heute der Nicht-SVG-Teil von renderTablet)
+function tFrame(){
+  wInit();
+  tHead();
   $('#tcodex').hidden = !T.codex;
   $('#tcodex').innerHTML = `<small>Workings the house remembers. Touch one and the rings turn to it.</small>` + T_CODEX.map(([n], i) => `<button type="button" data-tpre="${i}">${esc(n)}</button>`).join('');
-  $('#tdisc').innerHTML = `<svg viewBox="0 0 760 760" role="img" aria-label="The Leywielder tablet: turn the rings and the dials">
-    <defs><radialGradient id="tglow"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".55"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="0"/></radialGradient>
-      <filter id="tbl"><feGaussianBlur stdDeviation="2.2"/></filter>
-      <linearGradient id="tmetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f0ff"/><stop offset=".3" stop-color="#9c95b6"/><stop offset=".55" stop-color="#e2ddf2"/><stop offset=".8" stop-color="#6f6889"/><stop offset="1" stop-color="#cfc9e3"/></linearGradient>
-      <radialGradient id="tboss" cx=".4" cy=".35"><stop offset="0" stop-color="#4a4166"/><stop offset=".7" stop-color="#241d33"/><stop offset="1" stop-color="#15111e"/></radialGradient>
-      <filter id="tgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch" result="n"/>
-        <feColorMatrix in="n" values="0 0 0 0 .3  0 0 0 0 .28  0 0 0 0 .38  0 0 0 .16 0" result="c"/><feComposite in="c" in2="SourceGraphic" operator="in"/></filter></defs>
-    <rect x="3" y="3" width="754" height="754" rx="30" class="tbase"/>
-    <rect x="3" y="3" width="754" height="754" rx="30" fill="#000" filter="url(#tgrain)" class="tgrain"/>
-    <rect x="16" y="16" width="728" height="728" rx="20" class="tbase2"/>
-    <text x="${TC}" y="46" class="tengr" id="tname"></text>
-    <text x="${TC}" y="732" class="tengr tgold" id="tforcetxt"></text>
-    <g id="tdials"></g>
-    <circle cx="${TC}" cy="${TC}" r="298" class="tbody"/>
-    <circle cx="${TC}" cy="${TC}" r="296" fill="#000" filter="url(#tgrain)" class="tgrain"/>
-    ${tScaleSvg()}
-    <g class="tbead" id="tbead"><circle cx="${TC}" cy="${TC - (TB.sc[0] + TB.sc[1]) / 2 + 1}" r="9"/></g>
-    ${rings.map(tRingSvg).reverse().join('')}
-    <g id="tcenter"></g>
-    <g class="tley" pointer-events="none">
-      <line x1="${TC}" y1="${TC - 76}" x2="${TC}" y2="${TC - T.outerR - 2}" class="tlg" filter="url(#tbl)"/>
-      <line x1="${TC}" y1="${TC - 76}" x2="${TC}" y2="${TC - T.outerR - 2}" class="tln"/>
-    </g>
-    <g class="tsidegem" data-tsidetoggle tabindex="0" role="switch" aria-label="what the rings set: shall be or as it is">
-      <path d="M${TC},${TC - T.outerR - 12} l9,9 l-9,11 l-9,-11 Z" class="tgem"/></g>
-    <path id="tsidep1" d="M${tPol(290, -17)[0]},${tPol(290, -26)[1]} A290,290 0 0 1 ${tPol(290, -2)[0]},${tPol(290, -3)[1]}" fill="none"/>
-    <path id="tsidep2" d="M${tPol(290, 2)[0]},${tPol(290, 3)[1]} A290,290 0 0 1 ${tPol(290, 17)[0]},${tPol(290, 26)[1]}" fill="none"/>
-    <text class="tsidew ${T.side === 'then' ? 'on' : ''}" data-tside="then" tabindex="0" role="radio" aria-checked="${T.side === 'then'}"><textPath href="#tsidep1" startOffset="50%">SHALL BE</textPath></text>
-    <text class="tsidew ${T.side === 'now' ? 'on' : ''}" data-tside="now" tabindex="0" role="radio" aria-checked="${T.side === 'now'}"><textPath href="#tsidep2" startOffset="50%">AS IT IS</textPath></text></svg>`;
-  T.lay = Object.fromEntries(rings.map(r => [r.key, r.r]));
-  $('#tdisc').querySelectorAll('.tring').forEach(tBindRing);
-  tMarkOn(); tDials(); tResult();
+  tResult();
   try { localStorage.setItem('leyzauber', JSON.stringify(Z)); } catch(e) {}
+}
+function renderTablet(){
+  tFrame(); tShow('init');
 }
 /* Umrüsten beim Wechsel der Art: äußere Scheiben drehen weg und sinken ein, dann kommen die neuen gegenläufig hoch */
 function tSetKind(k){
@@ -2495,42 +2466,18 @@ function tSetKind(k){
 }
 function tReconfigure(){
   if (T.busy) return;
-  const disc = $('#tdisc'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce){ renderTablet(); return; }
-  T.busy = true; disc.classList.add('tbusy');
-  let rat = setInterval(() => tTick(false), 70);
-  const outer = () => [...disc.querySelectorAll('.tring')].filter(g => !['form', 'dur', 'kind'].includes(g.dataset.ring));
-  outer().forEach((g, i) => {
-    const a = T.ang[g.dataset.ring] || 0;
-    g.style.transition = `transform ${.42 + i * .1}s cubic-bezier(.5,0,.9,.5), opacity ${.42 + i * .1}s ease-in`;
-    g.style.transform = `rotate(${a + (i ? -160 : 200)}deg) scale(${i ? .9 : .82})`; g.style.opacity = '.12';
-  });
-  setTimeout(() => {
-    renderTablet(); disc.classList.add('tbusy');
-    const gs = outer();
-    gs.forEach((g, i) => {
-      const a = T.ang[g.dataset.ring] || 0;
-      g.style.transition = 'none'; g.style.transform = `rotate(${a + (i ? 170 : -210)}deg) scale(${i ? .9 : .82})`; g.style.opacity = '.12';
-    });
-    void disc.offsetWidth;
-    gs.forEach((g, i) => {
-      const a = T.ang[g.dataset.ring] || 0;
-      setTimeout(() => {
-        g.style.transition = 'transform .7s cubic-bezier(.25,1.35,.45,1), opacity .45s ease-out';
-        g.style.transform = `rotate(${a}deg) scale(1)`; g.style.opacity = '1';
-      }, 60 + i * 160);
-    });
-    setTimeout(() => { clearInterval(rat); tTick(true); setTimeout(() => tTick(true), 120); }, 800);
-    setTimeout(() => { gs.forEach(g => { g.style.transition = ''; g.style.opacity = ''; });
-      disc.classList.remove('tbusy'); T.busy = false; }, 1050);
-  }, 560);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ renderTablet(); return; }
+  T.busy = true; clearTimeout(T.busyTimer); T.busyTimer = setTimeout(tBusyOff, 2500);   // spätestens nach 2,5 s frei
+  const rat = setInterval(() => tTick(false), 70);
+  setTimeout(() => { clearInterval(rat); tTick(true); setTimeout(() => tTick(true), 120); }, 1360);
+  tFrame(); tShow('reconfigure');
 }
-function tMarkOn(){
-  const other = T.side === 'now' ? 'then' : 'now';
-  $('#tdisc').querySelectorAll('.tring').forEach(g => {
-    const key = g.dataset.ring, o = W_PROPS.includes(key) ? tGet(key, other) : null;
-    g.querySelectorAll('.tsec').forEach(s => { s.classList.toggle('on', s.dataset.id === tGet(key)); s.classList.toggle('other', o !== null && s.dataset.id === o); }); });
+function tBusyOff(){
+  clearTimeout(T.busyTimer);
+  if (!T.busy) return;
+  T.busy = false; tShow('state');
 }
+function tMarkOn(){ /* jetzt im Renderer (Ansicht: sel, other) */ }
 let tAudio = null;
 function tTick(hi){
   if (!T.sound) return;
@@ -2542,44 +2489,32 @@ function tTick(hi){
     o.connect(g).connect(tAudio.destination); o.start(t0); o.stop(t0 + .25);
   } catch(e) {}
 }
-function tBindRing(g){
-  if (g.classList.contains('locked')) return;
-  const key = g.dataset.ring, n = +g.dataset.n, step = 360 / n, svg = g.ownerSVGElement;
-  const angAt = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 760 / r.width - TC, y = (e.clientY - r.top) * 760 / r.height - TC;
-    return Math.atan2(x, -y) * 180 / Math.PI; };
-  let drag = null;
-  g.addEventListener('pointerdown', e => { const sec0 = e.target.closest('.tsec'); drag = {a0:angAt(e), r0:T.ang[key], moved:0, last:Math.round(-T.ang[key] / step), k0:sec0 ? +sec0.dataset.k : null};
-    g.setPointerCapture(e.pointerId); g.classList.add('drag'); });
-  g.addEventListener('pointermove', e => { if (!drag) return;
-    let d = angAt(e) - drag.a0; d = ((d + 540) % 360) - 180; drag.moved = Math.max(drag.moved, Math.abs(d));
-    T.ang[key] = drag.r0 + d; g.style.transform = `rotate(${T.ang[key]}deg)`;
-    const k = Math.round(-T.ang[key] / step); if (k !== drag.last){ drag.last = k; tTick(false); } });
-  const end = e => { if (!drag) return; g.classList.remove('drag');
-    let k;
-    if (drag.moved < 3){ if (drag.k0 === null){ drag = null; return; } k = drag.k0;
-      const want = -k * step; T.ang[key] = drag.r0 + ((((want - drag.r0) % 360) + 540) % 360 - 180); }
-    else { k = Math.round(-T.ang[key] / step); T.ang[key] = -k * step; }
-    drag = null; k = ((k % n) + n) % n;
-    g.style.transform = `rotate(${T.ang[key]}deg)`; tTick(true);
-    let id = tRingsAll().find(r => r.key === key).items[k].id;
-    if (key === 'kind' && id === 'psi'){ const kk = tRings()[0].items.findIndex(x => x.id === Z.kind); T.ang.kind = -kk * step + Math.round((T.ang.kind + kk * step) / 360) * 360;
-      setTimeout(() => { g.style.transform = `rotate(${T.ang.kind}deg)`; tTick(false); }, 200); return; }
-    const mk = tMeasureKeys();
-    if (tGet(key) !== id && tSet(key, id)){ tReconfigure(); return; }
-    if (tMeasureKeys() !== mk){ tUnfold(); return; }
-    tMarkOn(); tDials(); tResult();
-    try { localStorage.setItem('leyzauber', JSON.stringify(Z)); } catch(err) {} };
-  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
-  // Tastatur: der Ring ist fokussierbar, Pfeile drehen ihn
-  g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider');
-  g.setAttribute('aria-label', tRingsAll().find(r => r.key === key).label);
-  g.addEventListener('keydown', e => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return;
-    e.preventDefault(); const items = tRingsAll().find(r => r.key === key).items, k = items.findIndex(it => it.id === tGet(key));
-    const nk = ((k + d) % n + n) % n; T.ang[key] -= d * step; tTick(true);
-    const mk = tMeasureKeys();
-    if (tSet(key, items[nk].id)){ g.style.transform = `rotate(${T.ang[key]}deg)`; tReconfigure(); setTimeout(() => { const r = $(`#tdisc .tring[data-ring="${key}"]`); if (r) r.focus(); }, 1100); return; }
-    g.style.transform = `rotate(${T.ang[key]}deg)`; if (tMeasureKeys() !== mk){ tUnfold(); setTimeout(() => { const r = $(`#tdisc .tring[data-ring="${key}"]`); if (r) r.focus(); }, 50); return; } tMarkOn(); tDials(); tResult(); });
+/* Ereignisse des Renderers (CONTRACT.md Abschnitt 6). Nach jedem Bedien-Ereignis genau ein show. */
+function tOnEvent(type, d){
+  d = d || {};
+  if (type === 'detent'){ tTick(!!d.hi); return; }
+  if (type === 'anim'){ if (d.change === 'reconfigure') tBusyOff(); return; }
+  if (!['ring', 'center', 'radius', 'side'].includes(type)) return;
+  if (T.busy){ tShow('state'); return; }
+  if (type === 'ring') return tRingEv(d);
+  if (type === 'center'){ Z.spare = !Z.spare; tTick(true); tResult(); tShow('select'); return; }
+  if (type === 'radius'){ Z.rad = +d.v; tTick(true); tResult(); tShow('select'); return; }
+  if (type === 'side') tTurnSide(d.side === 'now' || d.side === 'then' ? d.side : (T.side === 'now' ? 'then' : 'now'));
+}
+// Ring losgelassen, angetippt oder per Pfeiltaste gedreht (heute tBindRing: end und keydown)
+function tRingEv({key, k, via}){
+  const ring = tRingsAll().find(r => r.key === key);
+  if (!ring || ring.locked){ tShow('state'); return; }
+  const n = ring.items.length; k = ((Math.round(k) % n) + n) % n;
+  const id = ring.items[k].id;
+  if (via !== 'drag') tTick(true);   // beim Ziehen klickt das detent {hi:true}
+  // "read · sealed" ist versiegelt: der Ring springt nach kurzem Halt zurück (auch bei Pfeiltaste, Vertrag Abschnitt 7)
+  if (key === 'kind' && id === 'psi'){ setTimeout(() => { tTick(false); tShow('select'); }, 200); return; }
+  const mk = tMeasureKeys();
+  if (tGet(key) !== id && tSet(key, id)){ tReconfigure(); return; }
+  if (tMeasureKeys() !== mk){ tUnfold(); return; }
+  tResult(); tShow('select');
+  if (via !== 'key'){ try { localStorage.setItem('leyzauber', JSON.stringify(Z)); } catch(err) {} }
 }
 /* Stellräder in den Ecken der Grundplatte; ein Rad erscheint nur, wenn es gilt */
 const T_CORNERS = [[86, 104], [674, 104], [86, 656], [674, 656]];
@@ -2592,52 +2527,50 @@ function tDialDefs(){
     keyed ? {key:'key', label:'The place', vals:KEYS_TXT.map(k => k[0]), cur:parseFloat($('#key').value) || 1, show:v => ({0.5:'helps', 1:'ordinary', 2:'against', 5:'strongly against'})[v]} : null];
 }
 const tDialA = (i, n) => n < 2 ? 0 : -135 + 270 * i / (n - 1);
-function tDials(){
-  let h = '';
-  T_CORNERS.forEach(([x, y]) => { h += `<g transform="translate(${x} ${y})" class="tmoon tidle"><path d="M-16,-5 A18,18 0 0 0 16,-5 A14,14 0 0 1 -16,-5 Z"/><circle r="2.2" cy="10"/></g>`; });
-  $('#tdials').innerHTML = h;
-  tCenter();
-}
-// Klappt ein Maß aus oder ein, rücken die Ringe sichtbar: alte Lage, dann gleiten
+function tDials(){ /* Eckmonde und Mitte zeichnet jetzt der Renderer */ }
+// Klappt ein Maß aus oder ein, rücken die Ringe sichtbar (Renderer: change 'unfold'); hier Klang und HTML
 function tUnfold(){
-  const disc = $('#tdisc'), before = {};
-  disc.querySelectorAll('.tring').forEach(g => { const r = (T.lay || {})[g.dataset.ring]; if (r) before[g.dataset.ring] = r; });
-  renderTablet();
+  tFrame(); tShow('unfold');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const gs = [...disc.querySelectorAll('.tring')];
-  gs.forEach(g => { const key = g.dataset.ring, now = T.lay[key], a = T.ang[key] || 0; g.style.transition = 'none';
-    if (before[key]) g.style.transform = `rotate(${a}deg) scale(${(before[key][0] + before[key][1]) / (now[0] + now[1])})`;
-    else { g.style.transform = `rotate(${a - 40}deg) scale(.9)`; g.style.opacity = '0'; } });
-  void disc.offsetWidth;
-  gs.forEach(g => { const a = T.ang[g.dataset.ring] || 0; g.style.transition = 'transform .55s cubic-bezier(.3,1.25,.5,1), opacity .4s';
-    g.style.transform = `rotate(${a}deg)`; g.style.opacity = ''; });
   const rat = setInterval(() => tTick(false), 70); setTimeout(() => { clearInterval(rat); tTick(true); }, 450);
-  setTimeout(() => gs.forEach(g => { g.style.transition = ''; }), 600);
 }
 const tMeasureKeys = () => tMeasures().map(m => m.key).join();
-/* Die Mitte ist der Wirkende: antippen = verschonen an/aus. Darum der Radius-Ring, wenn die Form eine Fläche hat. */
-function tCenter(){
-  const F = Z_FORM.find(f => f.id === Z.form), area = !!(F && F.rad);
-  const [r0, r1] = TB.rad, mid = (r0 + r1) / 2; let h = `<circle cx="${TC}" cy="${TC}" r="${r1}" class="tradb ${area ? 'live' : ''}"/>`;
-  [1,2,3,4].forEach((v, i) => {
-    const a0 = i * 90 - 45 + 3, a1 = i * 90 + 45 - 3, on = area && v <= Z.rad, sel = area && v === Z.rad;
-    const [lx0, ly0] = tPol(mid - 3, a0 + 4), [lx1, ly1] = tPol(mid - 3, a1 - 4), pid = 'trp' + v;
-    h += `<g class="trad ${on ? 'on' : ''} ${sel ? 'sel' : ''}" ${area ? `data-trad="${v}" role="radio" aria-checked="${sel}" tabindex="0" aria-label="radius ${v * SCHRITT_JE_KERBE} paces"` : ''}>
-      <path d="${tArc(r0, r1, a0, a1)}"/>
-      <path id="${pid}" d="M${lx0},${ly0} A${mid - 3},${mid - 3} 0 0 1 ${lx1},${ly1}" fill="none" stroke="none"/>
-      ${area ? `<text class="tradt"><textPath href="#${pid}" startOffset="50%">${v * SCHRITT_JE_KERBE} paces</textPath></text>` : ''}</g>`;
-  });
-  h += `<g class="tself ${Z.spare ? 'on' : ''}" data-tsp tabindex="0" role="switch" aria-checked="${Z.spare}" aria-label="spare myself">
-    <circle cx="${TC}" cy="${TC}" r="${TB.pool}" class="tpool"/><circle cx="${TC}" cy="${TC}" r="${TB.pool - 6}" class="tpool2"/>
-    <g transform="translate(${TC} ${TC - 6}) scale(.68)" class="tsigil"><path d="M-32,-2 A32,32 0 0 0 32,-2 A40,40 0 0 1 -32,-2 Z"/>
-      <path d="M-7,-19 A13,13 0 1 0 7,-19" fill="none" class="tsr"/><path d="M0,33 C-5,40 -5,46 0,47 C5,46 5,40 0,33 Z"/></g>
-    <text x="${TC}" y="${TC + 34}" class="tselft">${Z.spare ? 'spared' : 'not spared'}</text></g>`;
-  $('#tcenter').innerHTML = h;
+/* Die Mitte ist der Wirkende: antippen = verschonen an/aus. Darum der Radius-Ring, wenn die Form eine Fläche hat. Zeichnet der Renderer. */
+function tCenter(){ /* jetzt im Renderer (Ansicht: center) */ }
+/* Renderer wählen (CONTRACT.md Abschnitt 4): neue Ebene unsichtbar aufbauen, dann tauschen. Aufrufe laufen nacheinander. */
+let tSwap = Promise.resolve();
+window.leyUseRenderer = function(name){
+  const job = tSwap.then(() => tUseRenderer(name));
+  tSwap = job.catch(() => {});
+  return job;
+};
+async function tUseRenderer(name){
+  const disc = $('#tdisc'), make = window.LeyRenderers && window.LeyRenderers[name];
+  if (typeof make !== 'function') throw new Error(`Renderer "${name}" fehlt`);
+  const ae = document.activeElement, fr = ae && disc.contains(ae) && ae.closest('[data-ring]'), focusRing = fr ? fr.dataset.ring : null;
+  const layer = document.createElement('div'); layer.className = 'tlayer'; layer.style.visibility = 'hidden'; disc.appendChild(layer);
+  let R = null;
+  try {
+    R = make(layer, {onEvent:(type, d) => { if (T.rend === R) tOnEvent(type, d); }});
+    await R.ready;
+  } catch(e){
+    try { if (R) R.destroy(); } catch(err) {}
+    layer.remove(); throw e;
+  }
+  const old = T.rend, oldLayer = T.layer;
+  T.rend = R; T.layer = layer;
+  tShow('init');
+  layer.style.visibility = '';
+  if (old){ try { old.destroy(); } catch(e){ console.warn('Renderer destroy:', e); } }
+  if (oldLayer) oldLayer.remove();
+  disc.dataset.renderer = name;
+  if (focusRing){ const el = layer.querySelector(`[data-ring="${focusRing}"][tabindex]`); if (el) el.focus({preventScroll:true}); }
+  if (T.busy) tBusyOff();   // eine Umrüstung des alten Renderers meldet sich nicht mehr fertig
 }
 function tDialSet(c, k){
   const d = T.dials[c]; if (!d) return; const n = d.vals.length; k = ((k % n) + n) % n; const v = d.vals[k];
   if (d.key === 'key') $('#key').value = v; else Z[d.key] = v;
-  tTick(k !== d.vals.indexOf(d.cur)); tDials(); tResult();
+  tTick(k !== d.vals.indexOf(d.cur)); tDials(); tResult(); tShow('state');
   const g = $(`#tdials .tdial[data-c="${c}"]`); if (g && document.activeElement && document.activeElement.closest && document.activeElement.closest('#tdials')) g.focus();
   try { localStorage.setItem('leyzauber', JSON.stringify(Z)); } catch(err) {}
 }
@@ -2675,10 +2608,10 @@ function tResult(){
   does = gText(Z, r);
   const v = r.change, bad = r.notes.filter(n => n[0] !== 'ok'), ok = !r.notes.some(n => n[0] === 'bad');
   const fam = wFamily(Z), like = !name && G.P.known ? Z_LIKE[fam + '.' + Z.form] : '';
-  const bead = $('#tbead'); if (bead) bead.style.transform = `rotate(${tScaleA(v)}deg)`;
   const nm = tNames(T.nseed);
-  if ($('#tname')) $('#tname').textContent = name || nm.plain;
-  if ($('#tforcetxt')) $('#tforcetxt').textContent = `${fmt(v)} vanyr · about ${fmt(Math.round(v / VANYR_PRO_MANA))} mana`;
+  // Perle, Name und Kraftzeile auf der Platte zeichnet der Renderer aus der Ansicht (tView)
+  T.vForce = {vanyr:v, angle:tScaleA(v), label:`${fmt(v)} vanyr · about ${fmt(Math.round(v / VANYR_PRO_MANA))} mana`};
+  T.vPlate = {name:name || nm.plain};
   $('#tgauge').innerHTML = `
     <div class="tplate"><small>${name ? 'the tablet reads' : 'a name for it'}</small><b>${esc(name || nm.plain)}</b>
       <small>${esc(src || (like ? 'your own working, akin to ' + like : G.P.known ? 'your own working, from a path the house knows' : 'your own working; the stages are reckoned, not yet tried'))}</small>
@@ -2704,6 +2637,7 @@ function tResult(){
 }
 $('#view-tablett').addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#tdrawers')) return;
+  if (e.composedPath().includes($('#tdisc'))) return;   // die Scheibe meldet sich über den Renderer (tOnEvent); composedPath, weil der Renderer das Ziel schon ersetzt haben kann
   const dr = e.target.closest('[data-tdrawer]'); if (dr){ location.hash = dr.dataset.tdrawer; return; }
   const tb = e.target.closest('[data-tturn="front"]'); if (tb){ location.hash = 'tablett'; return; }
   const sd = e.target.closest('[data-tside]'); if (sd){ tTurnSide(sd.dataset.tside); return; }
@@ -2722,7 +2656,7 @@ $('#view-tablett').addEventListener('click', e => {
   if (b.hasAttribute('data-tcodex')){ T.codex = !T.codex; renderTablet(); return; }
   if (b.dataset.tturn === 'back'){ location.hash = 'baukasten'; return; }
   if (b.dataset.act === 'alt'){ B.alt[b.dataset.slot] = (B.alt[b.dataset.slot] || 0) + 1; renderWeave('#tweave'); saveB(); return; }
-  if (b.hasAttribute('data-tname')){ T.nseed++; tTick(false); tResult(); return; }
+  if (b.hasAttribute('data-tname')){ T.nseed++; tTick(false); tResult(); tShow('state'); return; }
   if (b.dataset.tface){ if (Z.mode !== b.dataset.tface){ Z.mode = b.dataset.tface; T.ang = {}; $('#key').value = 1; tTick(true); renderTablet(); } return; }
   if (b.hasAttribute('data-tsound')){ T.sound = !T.sound; try { localStorage.setItem('leytsound', T.sound ? '1' : '0'); } catch(err) {} renderTablet(); return; }
   if (b.dataset.tgo === 'zauber'){ $('#tweave').scrollIntoView({behavior:'smooth'}); return; }
@@ -2730,6 +2664,7 @@ $('#view-tablett').addEventListener('click', e => {
 });
 $('#view-tablett').addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('#tdrawers')) return;
+  if (e.composedPath().includes($('#tdisc'))) return;   // die Scheibe meldet sich über den Renderer (tOnEvent); composedPath, weil der Renderer das Ziel schon ersetzt haben kann
   const dl = e.target.closest && e.target.closest('.tdial'), sp = e.target.closest && e.target.closest('[data-tsp]');
   if (sp && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); Z.spare = !Z.spare; tTick(true); tCenter(); tResult(); $('#tcenter [data-tsp]').focus(); return; }
   const lv = e.target.closest && e.target.closest('[data-tside],[data-tsidetoggle]');
@@ -2745,9 +2680,9 @@ $('#view-tablett').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.tlev){ const vals = t.dataset.vals.split(',').map(Number), v = vals[+t.value];
     if (t.dataset.tlev === 'key') $('#key').value = v; else Z[t.dataset.tlev] = v;
-    tTick(false); t.nextElementSibling.textContent = T.show[t.dataset.tlev](v); tResult();
+    tTick(false); t.nextElementSibling.textContent = T.show[t.dataset.tlev](v); tResult(); tShow('state');
     try { localStorage.setItem('leyzauber', JSON.stringify(Z)); } catch(err) {} }
-  if (t.hasAttribute('data-tspare')){ Z.spare = t.checked; tTick(true); tResult(); }
+  if (t.hasAttribute('data-tspare')){ Z.spare = t.checked; tTick(true); tResult(); tShow('state'); }
 });
 
 let start = EXAMPLES[0][1];
@@ -2756,6 +2691,7 @@ $('#f').value = start;
 show();
 renderForm();
 route();
+window.leyUseRenderer('svg').catch(e => console.error('SVG-Renderer:', e));
 }
 </script>
 <script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
