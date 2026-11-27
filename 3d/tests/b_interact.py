@@ -2,7 +2,7 @@
 python3 3d/tests/b_interact.py [url] [--swiftshader]"""
 import asyncio, sys, json, math, time
 from playwright.async_api import async_playwright
-URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:8122/tests/three-test.html')
+URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:8131/tests/three-test.html')
 
 def evlog(log, start):
     return [l for l in log[start:]]

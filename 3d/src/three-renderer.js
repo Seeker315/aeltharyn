@@ -10,8 +10,9 @@ const TU = 1 / 19;                 // 1 TU = 1/19 cm (Vertrag 2)
 const DEG = Math.PI / 180;
 // Phase 2 (Orchestrator): Material-Variante per Adresse, z. B. ?v=b&veins=strong&marble=cc0 (Vorgabe: a, mid, proc)
 const QP = new URLSearchParams(location.search);
-const MAT_VARIANT = ['a', 'b', 'c'].includes(QP.get('v')) ? QP.get('v') : 'a';
-const MAT_OPTS = { veins: ['weak', 'mid', 'strong'].includes(QP.get('veins')) ? QP.get('veins') : 'mid',
+// Seekers Wahl (Phase 2): Variante b, prozeduraler Marmor, schwache Adern
+const MAT_VARIANT = ['a', 'b', 'c'].includes(QP.get('v')) ? QP.get('v') : 'b';
+const MAT_OPTS = { veins: ['weak', 'mid', 'strong'].includes(QP.get('veins')) ? QP.get('veins') : 'weak',
                    marble: QP.get('marble') === 'cc0' ? 'cc0' : 'proc' };
 const KEEP_ON_RECONF = new Set(['kind', 'form', 'dur']);
 const DUR = { select: 0.32, bead: 0.7, side: 0.6, unfold: 0.55, reconfigure: 1.6 };
@@ -27,7 +28,8 @@ function loadModules() {
       import('./materials.js').catch(() => null),
       new GLTFLoader().loadAsync(asset('../assets/tablett.glb')).catch(() => null),
       fetch(asset('../assets/tab_ringprofil.json')).then(r => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([engrave, materials, gltf, profile]) => ({ engrave, materials, gltf, profile }));
+      import('../assets/tab_ringprofil.mjs').catch(() => null),
+    ]).then(([engrave, materials, gltf, profile, ringMod]) => ({ engrave, materials, gltf, profile, ringMod }));
   }
   return modsP;
 }
@@ -85,7 +87,8 @@ function bezPts(p0, p1, p2, p3, n = 12) {
 // Drehkörper aus dem Ringprofil. u = Winkel im Uhrzeigersinn ab 12 Uhr (0..1), v = Profil-x (0 innen, 1 außen).
 // Kanten im Querschnitt scharf (jede Profilkante eigener Streifen), entlang des Umfangs weich.
 function ringGeo(profile, r0, r1, seg, geo) {
-  const P = profile.points, m = P.length, W = (r1 - r0) * TU, R0 = r0 * TU, segs = [];
+  const W = (r1 - r0) * TU, R0 = r0 * TU, segs = [];
+  const P = profile.pointsAnchored ? profile.pointsAnchored.map(([an, dx, y]) => [Math.min(1, Math.max(0, an === 'inner' ? dx / W : 1 - dx / W)), y]) : profile.points, m = P.length;
   for (let i = 0; i < m; i++) {
     const p = P[i], q = P[(i + 1) % m], dx = (q[0] - p[0]) * W, dy = q[1] - p[1], L = Math.hypot(dx, dy);
     if (L < 1e-7) continue; const nr = -dy / L, ny = dx / L; if (ny < -0.7) continue; // Unterseite weglassen
@@ -313,7 +316,21 @@ function createThree(layerEl, { onEvent } = {}) {
 
   const fixed = new THREE.Group(), ringsG = new THREE.Group(), deco = new THREE.Group();
   scene.add(fixed, ringsG, deco);
-  let E = FB_ENGRAVE, M = null, PROF = FB_PROFILE, TOP = FB_PROFILE.topY, fallbacks = [];
+  let E = FB_ENGRAVE, M = null, PROF = FB_PROFILE, TOP = FB_PROFILE.topY, RING = null, fallbacks = [];
+  // Ring-Drehkörper: Es ringArrays (feste Fase in cm, nur die Lauffläche streckt sich), sonst eigenes ringGeo
+  function ringShape(r0, r1, seg, geo) {
+    if (!RING) return ringGeo(PROF, r0, r1, seg, geo);
+    const a = RING.ringArrays(PROF, r0, r1, { segments: seg });
+    if (geo && geo.userData.vc === a.position.length / 3) {
+      geo.attributes.position.array.set(a.position); geo.attributes.normal.array.set(a.normal); geo.attributes.uv.array.set(a.uv);
+      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = geo.attributes.uv.needsUpdate = true;
+    } else {
+      geo && geo.dispose(); geo = new THREE.BufferGeometry(); geo.userData.vc = a.position.length / 3;
+      geo.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); geo.setIndex(new THREE.BufferAttribute(a.index, 1));
+    }
+    geo.computeBoundingSphere(); return geo;
+  }
   const owned = { geos: new Set(), mats: new Set(), texs: new Set() }; // was B selbst angelegt hat
   const G = g => (owned.geos.add(g), g), Mt = m => (owned.mats.add(m), m);
   let texBytes = 0; const texSize = new Map();
@@ -331,7 +348,19 @@ function createThree(layerEl, { onEvent } = {}) {
     return t;
   }
   function freeTex(t) { if (!t) return; t.dispose(); owned.texs.delete(t); texBytes -= texSize.get(t) || 0; texSize.delete(t); }
-  function bakeTextures(out) { return { color: canvasTex(out.color, false), height: canvasTex(out.height, true), w: out.w, h: out.h }; }
+  function bakeTextures(out, ink) { if (ink) inkUp(out.color); return { color: canvasTex(out.color, false), height: canvasTex(out.height, true), w: out.w, h: out.h }; }
+  // Lesbarkeit der Streifengravur (Phase 2): dünne Striche verlieren in den Mipmaps Deckung und wirken im Marmor blass.
+  // Darum Deckung angehoben (a' = 1 − (1 − a)^INK_A) und Ton zum Gravurton gezogen (INK_MIX). Abstufung (gesiegelt heller) bleibt.
+  const INK_A = 2.2, INK_MIX = .45;
+  function inkUp(cv) {
+    const ctx = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
+    const img = ctx.getImageData(0, 0, w, h), d = img.data, ink = new THREE.Color(M.engraveColor || INK);
+    const sr = ink.clone().convertLinearToSRGB(), tr = sr.r * 255, tg = sr.g * 255, tb = sr.b * 255;
+    for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (!a) continue;
+      d[i] += (tr - d[i]) * INK_MIX; d[i + 1] += (tg - d[i + 1]) * INK_MIX; d[i + 2] += (tb - d[i + 2]) * INK_MIX;
+      d[i + 3] = 255 * (1 - Math.pow(1 - a / 255, INK_A)); }
+    ctx.putImageData(img, 0, 0);
+  }
 
   /* Materialien, die B je Objekt braucht */
   let glowTex = null;
@@ -363,10 +392,15 @@ function createThree(layerEl, { onEvent } = {}) {
   function buildFixed(gltf) {
     const parts = [];
     const byName = n => { if (!gltf) return null; let o = gltf.scene.getObjectByName(n); if (!o) gltf.scene.traverse(x => { if (!o && x.name && x.name.startsWith(n)) o = x; }); return o; };
-    const take = (n, mat) => { const o = byName(n); if (!o) return null; o.removeFromParent(); o.position.set(0, 0, 0);
-      if (mat) o.traverse(x => { if (x.isMesh && !(x.userData && x.userData.keepMaterial)) x.material = mat; }); fixed.add(o); return o; };
+    // Materialien per Name auf Ds Materialien (scale_face bekommt die Skalengravur, siehe bakeScale)
+    const byMat = { marble: M.marble, moonsilver: M.moonsilver, inlay: M.inlay, gold: M.gold };
+    const take = (n, over = {}) => { const o = byName(n); if (!o) return null; o.removeFromParent(); o.position.set(0, 0, 0);
+      o.traverse(x => { if (!x.isMesh || (x.userData && x.userData.keepMaterial)) return; const nm = x.material && x.material.name;
+        const m = over[nm] || byMat[nm]; if (m) { if (x.material !== m) x.material.dispose && x.material.dispose(); x.material = m; } });
+      fixed.add(o); return o; };
     // Platte
-    if (!take('tab_platte', M.marble)) {
+    const platte = take('tab_platte');
+    if (!platte) {
       parts.push('Platte');
       const sh = roundRect(-377 * TU, -377 * TU, 754 * TU, 754 * TU, 30 * TU);
       const g = G(new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 2, curveSegments: 10 }));
@@ -378,36 +412,30 @@ function createThree(layerEl, { onEvent } = {}) {
       const lg = G(new THREE.BufferGeometry().setFromPoints(pts)), lm = Mt(new THREE.LineDashedMaterial({ color: 0x8d86a8, dashSize: 2 * TU, gapSize: 5 * TU, transparent: true, opacity: .55 }));
       const line = new THREE.Line(lg, lm); line.computeLineDistances(); fixed.add(line);
     }
-    const rahmen = take('tab_rahmen', M.moonsilver);
-    const pil = byName('tab_pilaster');
-    if (pil && rahmen) { // vier Kopien auf den Seitenmitten des Rahmens
-      pil.removeFromParent(); const box = new THREE.Box3().setFromObject(rahmen), top = box.max.y;
-      pil.traverse(x => { if (x.isMesh && !(x.userData && x.userData.keepMaterial)) x.material = M.moonsilver; });
-      [[0, -1, 0], [0, 1, 0], [-1, 0, 1], [1, 0, 1]].forEach(([sx, sz, rot]) => { const c = pil.clone();
-        c.position.set(sx * 367 * TU, top, sz * 367 * TU); c.rotation.y = rot ? Math.PI / 2 : 0; fixed.add(c); });
-    }
-    if (!take('tab_scheibenbett', M.marble)) {
+    take('tab_rahmen');
+    const pil = take('tab_pilaster');
+    if (pil) for (let k = 1; k < 4; k++) { const c = pil.clone(); c.rotation.y = k * Math.PI / 2; fixed.add(c); } // Ursprung Mitte, sitzt bei 12 Uhr
+    if (!take('tab_scheibenbett')) {
       parts.push('Scheibenbett');
       fixed.add(new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .06], [1, .06], [1, 0]] }, 0.01, 298, 96)), Mt(new THREE.MeshStandardMaterial({ color: 0xe9e5ee, roughness: .6 }))));
       fixed.add(new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .14], [1, .14], [1, 0]] }, 297, 300.5, 192)), M.moonsilver));
     }
     // Skala: Gravur zur Laufzeit; tab_skala bekommt sie, wenn es UVs nach Vertrag 8 hat, sonst baut B die Skala selbst
-    const sk = byName('tab_skala'); let skMesh = null;
-    if (sk) { sk.removeFromParent(); sk.traverse(x => { if (!skMesh && x.isMesh && x.geometry.attributes.uv) skMesh = x; }); if (skMesh) { fixed.add(sk); fx.scaleTop = new THREE.Box3().setFromObject(sk).max.y; } }
-    if (!skMesh) { parts.push('Skala');
-      skMesh = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .44], [.02, .474], [.98, .474], [1, .44], [1, 0]] }, 266, 298, 256)), M.marble);
-      fixed.add(skMesh); fx.scaleTop = .474; }
-    fx.scale = skMesh;
+    const sk = byName('tab_skala'); fx.scaleFace = [];
+    if (sk) { sk.traverse(x => { if (x.isMesh && x.material && x.material.name === 'scale_face' && x.geometry.attributes.uv) fx.scaleFace.push(x); });
+      if (fx.scaleFace.length) { take('tab_skala'); fx.scaleTop = new THREE.Box3().setFromObject(sk).max.y; } }
+    if (!fx.scaleFace.length) { parts.push('Skala');
+      const skMesh = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .44], [.02, .474], [.98, .474], [1, .44], [1, 0]] }, 266, 298, 256)), M.marble);
+      fixed.add(skMesh); fx.scaleTop = .474; fx.scaleFace = [skMesh]; }
     // Mitte: Stein, Innenring, Sigille
-    const stone = take('tab_stein', M.inlay);
+    const stone = take('tab_stein');
     fx.stoneTop = stone ? new THREE.Box3().setFromObject(stone).max.y : .42;
     if (!stone) { parts.push('Mitte');
       const g = G(new THREE.CylinderGeometry(52 * TU, 52 * TU, .42, 96)); g.translate(0, .21, 0); fixed.add(new THREE.Mesh(g, M.inlay)); }
     fx.rim = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .03], [1, .03], [1, 0]] }, 50.6, 53.4, 128)), M.moonsilver); fx.rim.position.y = fx.stoneTop; fixed.add(fx.rim);
-    const inner = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .02], [1, .02], [1, 0]] }, 45.6, 46.4, 128)), M.moonsilver); inner.position.y = fx.stoneTop; fixed.add(inner);
-    let emb = byName('tab_emblem');
-    if (emb) { emb.removeFromParent(); emb.traverse(x => { if (x.isMesh) x.material = sigilMat; }); fixed.add(emb); }
-    else {
+    if (!stone) { const inner = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .02], [1, .02], [1, 0]] }, 45.6, 46.4, 128)), M.moonsilver); inner.position.y = fx.stoneTop; fixed.add(inner); }
+    let emb = take('tab_emblem', { moonsilver: sigilMat });
+    if (!emb) {
       parts.push('Sigille');
       const T = ([x, y]) => [.68 * x, -6 + .68 * y];
       const bowl = [...arcPts(-32, -2, 32, 0, 0, 32, -2).pts, ...arcPts(32, -2, 40, 0, 1, -32, -2).pts.slice(1, -1)].map(T);
@@ -421,15 +449,15 @@ function createThree(layerEl, { onEvent } = {}) {
     // Eckmonde
     const moon = [...arcPts(-16, -5, 18, 0, 0, 16, -5).pts, ...arcPts(16, -5, 14, 0, 1, -16, -5).pts.slice(1, -1)];
     const dot = []; for (let i = 0; i < 16; i++) dot.push([2.2 * Math.cos(i / 16 * 2 * Math.PI), 10 + 2.2 * Math.sin(i / 16 * 2 * Math.PI)]);
-    for (const [cx, cy] of [[-294, -276], [294, -276], [-294, 276], [294, 276]]) {
+    if (!platte) for (const [cx, cy] of [[-294, -276], [294, -276], [-294, 276], [294, 276]]) { // im GLB als Relief der Platte
       const m = shapeMesh([moon.map(([x, y]) => [x + cx, y + cy]), dot.map(([x, y]) => [x + cx, y + cy])], .05, 0, M.moonsilver);
       owned.geos.add(m.geometry); fixed.add(m);
     }
     // Perle
-    let bead = byName('tab_perle');
-    if (bead) { bead.removeFromParent(); bead.traverse(x => { if (x.isMesh) x.material = M.gold; }); }
-    else { const g = G(new THREE.SphereGeometry(9 * TU, 32, 16)); g.scale(1, .55, 1); bead = new THREE.Mesh(g, M.gold); }
-    fx.beadPivot = new THREE.Group(); bead.position.set(0, fx.scaleTop + 9 * TU * .35, -282 * TU); fx.beadPivot.add(bead); deco.add(fx.beadPivot);
+    let bead = take('tab_perle'); fx.beadPivot = new THREE.Group(); deco.add(fx.beadPivot);
+    if (bead) { bead.removeFromParent(); fx.beadPivot.add(bead); } // Ursprung Mitte, sitzt bei 12 Uhr
+    else { const g = G(new THREE.SphereGeometry(9 * TU, 32, 16)); g.scale(1, .55, 1); bead = new THREE.Mesh(g, M.gold);
+      bead.position.set(0, fx.scaleTop + 9 * TU * .35, -282 * TU); fx.beadPivot.add(bead); }
     // Ley-Linie (Fassung, Leuchtband) und Edelstein
     fx.ley = new THREE.Group(); deco.add(fx.ley);
     const core = G(new THREE.BoxGeometry(1.6 * TU, .03, 1)); core.translate(0, 0, -.5);
@@ -441,12 +469,12 @@ function createThree(layerEl, { onEvent } = {}) {
     const P = [[0, 0, -9], [9, 0, 0], [0, 0, 11], [-9, 0, 0]].map(([x, y, z]) => [x * TU, y, z * TU]), apex = [0, .3, 0], tri = [];
     for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; tri.push(...apex, ...b, ...a); }
     gemG.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3)); gemG.computeVertexNormals(); G(gemG);
-    fx.gem = new THREE.Mesh(gemG, M.leyGlow); fx.gem.position.y = TOP + .05; deco.add(fx.gem);
+    fx.gem = new THREE.Mesh(gemG, M.leyGlow); fx.gem.position.y = Math.max(TOP, fx.scaleTop) + .02; deco.add(fx.gem); // ragt über die Skala
     // Abdunkeln der Mitte bei busy
     fx.dim = new THREE.Mesh(G(sectorGeo(0, 75, 0, 360, fx.stoneTop + .1, 96)), dimMat); fx.dim.visible = false; deco.add(fx.dim);
     // Radiusring (Laufzeit)
-    fx.radius = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .2], [.03, .24], [.97, .24], [1, .2], [1, 0]] }, 56, 74, 128)), M.marble); fixed.add(fx.radius);
-    fx.radiusTop = .24; fx.radSel = [];
+    fx.radius = new THREE.Mesh(G(ringShape(56, 74, 128)), M.marble); fixed.add(fx.radius); // Profil wie die Ringe
+    fx.radiusTop = TOP; fx.radSel = [];
     for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(G(sectorGeo(56.5, 73.5, i * 90 - 42, i * 90 + 42, fx.radiusTop + .01, 16)),
       Mt(new THREE.MeshBasicMaterial({ color: 0x7b5cff, transparent: true, opacity: .2, depthWrite: false }))); m.visible = false; deco.add(m); fx.radSel.push(m); }
     fx.marks = new THREE.Group(); deco.add(fx.marks);
@@ -460,8 +488,8 @@ function createThree(layerEl, { onEvent } = {}) {
   function bakeScale(sc) {
     const sig = JSON.stringify([sc.r0, sc.r1, sc.ticks.length, sc.marks]); if (sig === scaleSig) return; scaleSig = sig;
     if (scaleTex) { freeTex(scaleTex.color); freeTex(scaleTex.height); scaleTex.mat.dispose(); owned.mats.delete(scaleTex.mat); }
-    const tx = bakeTextures(E.scale(sc, { pxPerTU: PX_PER_TU })); tx.mat = Mt(M.ringStone({ color: tx.color, height: tx.height }));
-    fx.scale.traverse(x => { if (x.isMesh) x.material = tx.mat; }); scaleTex = tx;
+    const tx = bakeTextures(E.scale(sc, { pxPerTU: PX_PER_TU }), true); tx.mat = Mt(M.ringStone({ color: tx.color, height: tx.height }));
+    fx.scaleFace.forEach(x => { x.material = tx.mat; }); scaleTex = tx;
     // goldene Marken Lehrling/Magister als Einlage
     fx.marks.clear();
     for (const m of sc.marks || []) { const g = G(sectorGeo(sc.r0 - 1, sc.r1 - 2, m.angle - .25, m.angle + .25, fx.scaleTop + .006, 1));
@@ -470,8 +498,8 @@ function createThree(layerEl, { onEvent } = {}) {
   function bakeRadius(c) {
     const sig = JSON.stringify([c.r0, c.r1, c.area, c.options]); if (sig === radSig) return; radSig = sig;
     if (radTex) { freeTex(radTex.color); freeTex(radTex.height); radTex.mat.dispose(); owned.mats.delete(radTex.mat); }
-    if (c.r0 !== 56 || c.r1 !== 74) ringGeo({ points: [[0, 0], [0, .2], [.03, .24], [.97, .24], [1, .2], [1, 0]] }, c.r0, c.r1, 128, fx.radius.geometry);
-    const tx = bakeTextures(E.radius(c, { pxPerTU: PX_PER_TU })); tx.mat = Mt(M.ringStone({ color: tx.color, height: tx.height }));
+    if (c.r0 !== 56 || c.r1 !== 74) { const g = ringShape(c.r0, c.r1, 128, fx.radius.geometry); if (g !== fx.radius.geometry) { owned.geos.add(g); fx.radius.geometry = g; } }
+    const tx = bakeTextures(E.radius(c, { pxPerTU: PX_PER_TU }), true); tx.mat = Mt(M.ringStone({ color: tx.color, height: tx.height }));
     fx.radius.material = tx.mat; radTex = tx;
   }
 
@@ -505,7 +533,7 @@ function createThree(layerEl, { onEvent } = {}) {
     bakeTimer = setTimeout(() => { bakeTimer = 0; const e = bakeQ.shift(); if (e && !e.disposed) { doBakeRing(e); invalidate(); } if (bakeQ.length) pumpBakes(); }, 0);
   }
   function doBakeRing(e) {
-    const tex = bakeTextures(E.ring(Object.assign({}, e.rv, { r0: e.r0, r1: e.r1 }), { pxPerTU: PX_PER_TU, maxW: MAX_W }));
+    const tex = bakeTextures(E.ring(Object.assign({}, e.rv, { r0: e.r0, r1: e.r1 }), { pxPerTU: PX_PER_TU, maxW: MAX_W }), true);
     if (e.tex) { freeTex(e.tex.color); freeTex(e.tex.height); }
     if (e.mat) { e.mat.dispose(); owned.mats.delete(e.mat); }
     e.tex = tex; e.mat = Mt(M.ringStone({ color: tex.color, height: tex.height }));
@@ -515,7 +543,7 @@ function createThree(layerEl, { onEvent } = {}) {
   function makeRing(rv) {
     const e = { key: rv.key, rv, r0: rv.r0, r1: rv.r1, seg: rv.r1 < 150 ? 160 : 224, theta: -rv.sel * 360 / rv.n, offset: 0, opacity: 1,
       root: new THREE.Group(), spin: new THREE.Group(), spring: null };
-    e.geo = ringGeo(PROF, e.r0, e.r1, e.seg); owned.geos.add(e.geo);
+    e.geo = ringShape(e.r0, e.r1, e.seg); owned.geos.add(e.geo);
     e.mat = Mt(M.marble.clone()); e.mesh = new THREE.Mesh(e.geo, e.mat); e.mesh.userData.ring = rv.key;
     e.glow = new THREE.Mesh(G(sectorGeo(e.r0 + .5, e.r1 - .5, -1, 1, TOP + .012)), glowMat); e.glow.renderOrder = 1;
     e.lock = new THREE.Mesh(G(sectorGeo(e.r0, e.r1, 0, 360, TOP + .016, 128)), lockMat); e.lock.renderOrder = 1;
@@ -524,7 +552,7 @@ function createThree(layerEl, { onEvent } = {}) {
     bakeRing(e); ringState(e); return e;
   }
   function setRadii(e, r0, r1) {
-    e.r0 = r0; e.r1 = r1; ringGeo(PROF, r0, r1, e.seg, e.geo); ringState(e);
+    e.r0 = r0; e.r1 = r1; const g = ringShape(r0, r1, e.seg, e.geo); if (g !== e.geo) { owned.geos.delete(e.geo); e.geo = g; e.mesh.geometry = g; owned.geos.add(g); } ringState(e);
     if (S.focus && S.focus.key === 'ring:' + e.key) drawFocus();
   }
   function ringState(e) { // Glimmen, other, locked aus der Ansicht
@@ -963,8 +991,11 @@ function createThree(layerEl, { onEvent } = {}) {
     renderer.toneMappingExposure = M.toneMappingExposure !== undefined ? M.toneMappingExposure : 1;
     if (Array.isArray(M.lights)) M.lights.forEach(l => scene.add(l));
     else { const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-30, 60, -40); scene.add(dl, dl.target); }
-    if (mods.profile && Array.isArray(mods.profile.points) && mods.profile.points.length >= 3) { PROF = mods.profile; TOP = +mods.profile.topY || Math.max(...PROF.points.map(p => p[1])); }
+    const pp = mods.profile && (mods.profile.pointsAnchored || mods.profile.points);
+    if (Array.isArray(pp) && pp.length >= 3) { PROF = mods.profile; TOP = +PROF.topY || Math.max(...pp.map(p => p[p.length - 1])); }
     else fallbacks.push('tab_ringprofil.json (eigenes Profil mit Fase)');
+    if (mods.ringMod && typeof mods.ringMod.ringArrays === 'function' && PROF.pointsAnchored) RING = mods.ringMod;
+    else fallbacks.push('tab_ringprofil.mjs (eigener Drehkörper)');
     makeOwnMaterials();
     buildFixed(mods.gltf);
     fitCamera();
