@@ -1902,12 +1902,14 @@ const tMeasureKeys = () => tMeasures().map(m => m.key).join();
 function tCenter(){ /* jetzt im Renderer (Ansicht: center) */ }
 /* Renderer wählen (CONTRACT.md Abschnitt 4): neue Ebene unsichtbar aufbauen, dann tauschen. Aufrufe laufen nacheinander. */
 let tSwap = Promise.resolve();
-window.leyUseRenderer = function(name){
-  const job = tSwap.then(() => tUseRenderer(name));
+window.leyUseRenderer = function(name, opt = {}){
+  // opt.signal (AbortSignal): wird abgebrochen, bevor der neue Renderer bereit ist, bleibt der alte (Phase 3, Befund Zeitlimit)
+  const job = tSwap.then(() => tUseRenderer(name, opt.signal));
   tSwap = job.catch(() => {});
   return job;
 };
-async function tUseRenderer(name){
+async function tUseRenderer(name, signal){
+  if (signal && signal.aborted) throw new Error('abgebrochen');
   const disc = $('#tdisc'), make = window.LeyRenderers && window.LeyRenderers[name];
   if (typeof make !== 'function') throw new Error(`Renderer "${name}" fehlt`);
   const ae = document.activeElement, fr = ae && disc.contains(ae) && ae.closest('[data-ring]'), focusRing = fr ? fr.dataset.ring : null;
@@ -1916,6 +1918,7 @@ async function tUseRenderer(name){
   try {
     R = make(layer, {onEvent:(type, d) => { if (T.rend === R) tOnEvent(type, d); }});
     await R.ready;
+    if (signal && signal.aborted) throw new Error('abgebrochen (Zeitlimit)');
   } catch(e){
     try { if (R) R.destroy(); } catch(err) {}
     layer.remove(); throw e;

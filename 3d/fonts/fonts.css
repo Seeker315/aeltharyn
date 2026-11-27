@@ -9,4 +9,5 @@
 @font-face{font-family:"Ley Math";font-weight:400;font-display:block;src:url(noto-sans-math.woff2) format("woff2")}        /* ○◔◑◕● ~ ‖ ↺ ⌣ ψ ⊔ ╲ ⇒ — · < ◇ */
 @font-face{font-family:"Ley Symbols2";font-weight:400;font-display:block;src:url(noto-sans-symbols-2.woff2) format("woff2")} /* ✦ – */
 @font-face{font-family:"Ley Music";font-weight:400;font-display:block;src:url(noto-music.woff2) format("woff2")}            /* 𝄐 U+1D110 */
-@font-face{font-family:"Ley Sans";font-weight:400;font-display:block;src:url(noto-sans.woff2) format("woff2")}             /* ˄ ˅ (in keiner Symbolschrift) */
+@font-face{font-family:"Ley Sans";font-weight:400;font-display:block;src:url(noto-sans-700.woff2) format("woff2")}         /* ˄ ˅ (in keiner Symbolschrift), fette Noto Sans; noto-sans.woff2 ist die dünne, ungenutzt */
+@font-face{font-family:"Ley Cormorant Num";font-weight:700;font-display:block;src:url(cormorant-700-lnum.woff2) format("woff2")} /* Skalenzahlen, Versalziffern */
