@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Leywielder-Tablett · Lookdev (D)</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font:14px/1.35 Georgia,"DejaVu Serif",serif;color:#2a2438;
+    background:radial-gradient(120% 80% at 50% 0%,#fbfafc 0%,#ebe8ef 55%,#dcd8e2 100%)}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #ui{position:fixed;left:12px;top:12px;background:#f7f5faee;border:1px solid #a7a0b8;border-radius:6px;padding:8px 10px;
+    box-shadow:0 4px 14px #2a243833;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 40px)}
+  #ui label{display:flex;gap:4px;align-items:center}
+  #ui select{font:inherit}
+  #stat{font:12px/1.2 ui-monospace,monospace;color:#655e7a}
+  body.shot #ui{display:none}
+  #tag{position:fixed;right:14px;bottom:10px;font:13px Georgia,serif;color:#655e7aaa}
+  body.shot #tag{color:#655e7a}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/build/three.module.js", "three/addons/": "../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <label>Variante <select id="v"><option>a</option><option>b</option><option>c</option></select></label>
+  <label>Adern <select id="veins"><option>weak</option><option selected>mid</option><option>strong</option></select></label>
+  <label>Marmor <select id="marble"><option value="proc">prozedural</option><option value="cc0">CC0 Marble019</option></select></label>
+  <label>Kamera <select id="cam"><option value="top">Aufsicht</option><option value="close">Nahansicht schräg</option></select></label>
+  <label>Tone Mapping <select id="tm"><option>aces</option><option>agx</option><option>neutral</option></select></label>
+  <label>Seite <select id="side"><option value="then">then (violett)</option><option value="now">now (silbern)</option></select></label>
+  <span id="stat"></span>
+</div>
+<div id="tag"></div>
+<script type="module" src="./lookdev.js"></script>
+</body>
+</html>
