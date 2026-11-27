@@ -10,11 +10,12 @@ async function start() {
   if (!gl2) { console.warn('three: kein WebGL2, SVG bleibt'); return; }
   if (typeof window.leyUseRenderer !== 'function') { console.warn('three: Steuerung ohne leyUseRenderer, SVG bleibt'); return; }
   let timer;
-  const limit = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('Zeitlimit 8 s')), 8000); });
+  const ac = new AbortController();   // nach dem Zeitlimit darf three nicht mehr nachträglich einwechseln
+  const limit = new Promise((_, rej) => { timer = setTimeout(() => { ac.abort(); rej(new Error('Zeitlimit 8 s')); }, 8000); });
   try {
     await Promise.race([import('./three-renderer.js'), limit]);
     if (!window.LeyRenderers || !window.LeyRenderers.three) throw new Error('LeyRenderers.three fehlt nach dem Laden');
-    await Promise.race([window.leyUseRenderer('three'), limit]);
+    await Promise.race([window.leyUseRenderer('three', {signal: ac.signal}), limit]);
   } catch (e) {
     console.warn('three nicht geladen, SVG bleibt:', e && e.message ? e.message : e);
   } finally { clearTimeout(timer); }
