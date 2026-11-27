@@ -1,0 +1,3404 @@
+[
+ {
+  "name": "start",
+  "side": "then",
+  "busy": false,
+  "outerR": 262,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 0,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dist",
+    "label": "Reach",
+    "r0": 240,
+    "r1": 262,
+    "n": 8,
+    "sel": 1,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "4 paces",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "8 paces",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "12 paces",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "16 paces",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "20 paces",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "24 paces",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "32 paces",
+      "sealed": false
+     },
+     {
+      "id": "10",
+      "glyph": "",
+      "name": "40 paces",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲·· ●˅˅~ ∖{◑˄, ⌒}",
+  "force": {
+   "vanyr": 8.0,
+   "label": "8 vanyr · about 27 mana"
+  },
+  "plate": {
+   "name": "Frostbolt"
+  }
+ },
+ {
+  "name": "Frostbolt",
+  "side": "then",
+  "busy": false,
+  "outerR": 262,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 0,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dist",
+    "label": "Reach",
+    "r0": 240,
+    "r1": 262,
+    "n": 8,
+    "sel": 1,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "4 paces",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "8 paces",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "12 paces",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "16 paces",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "20 paces",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "24 paces",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "32 paces",
+      "sealed": false
+     },
+     {
+      "id": "10",
+      "glyph": "",
+      "name": "40 paces",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲·· ●˅˅~ ∖{◑˄, ⌒}",
+  "force": {
+   "vanyr": 8.0,
+   "label": "8 vanyr · about 27 mana"
+  },
+  "plate": {
+   "name": "Frostbolt"
+  }
+ },
+ {
+  "name": "Fireball",
+  "side": "then",
+  "busy": false,
+  "outerR": 262,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 2,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 3,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dist",
+    "label": "Reach",
+    "r0": 240,
+    "r1": 262,
+    "n": 8,
+    "sel": 2,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "4 paces",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "8 paces",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "12 paces",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "16 paces",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "20 paces",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "24 paces",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "32 paces",
+      "sealed": false
+     },
+     {
+      "id": "10",
+      "glyph": "",
+      "name": "40 paces",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "˄◔ ─2×1→ ˄◑ ─1×3→ ˄● ─2×2→╲··· ˄●~ ∖{⌒}",
+  "force": {
+   "vanyr": 9.0,
+   "label": "9 vanyr · about 30 mana"
+  },
+  "plate": {
+   "name": "Fireball"
+  }
+ },
+ {
+  "name": "Frost Nova",
+  "side": "then",
+  "busy": false,
+  "outerR": 238,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 0,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 2,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": true,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3⇒⊔·· ●˅˅ ‖ ∖{◑˄, ⌒}",
+  "force": {
+   "vanyr": 16.0,
+   "label": "16 vanyr · about 53 mana"
+  },
+  "plate": {
+   "name": "Frost Nova"
+  }
+ },
+ {
+  "name": "Blizzard",
+  "side": "then",
+  "busy": false,
+  "outerR": 264,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 90.204,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 92.204,
+    "r1": 120.612,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 122.612,
+    "r1": 149.245,
+    "n": 5,
+    "sel": 0,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 151.245,
+    "r1": 165.449,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 167.449,
+    "r1": 194.082,
+    "n": 5,
+    "sel": 4,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 196.082,
+    "r1": 220.939,
+    "n": 5,
+    "sel": 3,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dist",
+    "label": "Reach",
+    "r0": 222.939,
+    "r1": 242.469,
+    "n": 8,
+    "sel": 2,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "4 paces",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "8 paces",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "12 paces",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "16 paces",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "20 paces",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "24 paces",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "32 paces",
+      "sealed": false
+     },
+     {
+      "id": "10",
+      "glyph": "",
+      "name": "40 paces",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "reps",
+    "label": "Waves",
+    "r0": 244.469,
+    "r1": 264,
+    "n": 6,
+    "sel": 1,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "2 waves",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "3 waves",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "4 waves",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "5 waves",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "6 waves",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "8 waves",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": true,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲···⊔·· ●˅˅~ ↺···𝄐 ∖{◑˄, ⌒}",
+  "force": {
+   "vanyr": 96.0,
+   "label": "96 vanyr · about 320 mana"
+  },
+  "plate": {
+   "name": "Blizzard"
+  }
+ },
+ {
+  "name": "Arcane Missiles",
+  "side": "then",
+  "busy": false,
+  "outerR": 264,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 90.204,
+    "n": 3,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "amt",
+    "label": "How much force",
+    "r0": 92.204,
+    "r1": 120.612,
+    "n": 4,
+    "sel": 2,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "1",
+      "glyph": "✦·",
+      "name": "a spark",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "✦··",
+      "name": "a little force",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "✦···",
+      "name": "gathered force",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "✦····",
+      "name": "much force",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "Warmth",
+    "r0": 122.612,
+    "r1": 149.245,
+    "n": 1,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": true,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "x",
+      "glyph": "",
+      "name": "free force has no warmth",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Motion",
+    "r0": 151.245,
+    "r1": 165.449,
+    "n": 1,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": true,
+    "prop": false,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "x",
+      "glyph": "",
+      "name": "",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 167.449,
+    "r1": 194.082,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 196.082,
+    "r1": 220.939,
+    "n": 5,
+    "sel": 3,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dist",
+    "label": "Reach",
+    "r0": 222.939,
+    "r1": 242.469,
+    "n": 8,
+    "sel": 2,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "4 paces",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "8 paces",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "12 paces",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "16 paces",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "20 paces",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "24 paces",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "32 paces",
+      "sealed": false
+     },
+     {
+      "id": "10",
+      "glyph": "",
+      "name": "40 paces",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "reps",
+    "label": "Waves",
+    "r0": 244.469,
+    "r1": 264,
+    "n": 6,
+    "sel": 1,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "2 waves",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "",
+      "name": "3 waves",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "",
+      "name": "4 waves",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "5 waves",
+      "sealed": false
+     },
+     {
+      "id": "6",
+      "glyph": "",
+      "name": "6 waves",
+      "sealed": false
+     },
+     {
+      "id": "8",
+      "glyph": "",
+      "name": "8 waves",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "✦· ─1×½→ ✦·· ─1×4→ ✦··· ─2×2→╲··· ✦···~ ↺···𝄐 ∖{⌒}",
+  "force": {
+   "vanyr": 25.5,
+   "label": "25.5 vanyr · about 85 mana"
+  },
+  "plate": {
+   "name": "Arcane Missiles"
+  }
+ },
+ {
+  "name": "Conjure Water",
+  "side": "then",
+  "busy": false,
+  "outerR": 262,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 1,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "key",
+    "label": "The place",
+    "r0": 240,
+    "r1": 262,
+    "n": 4,
+    "sel": 1,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "0.5",
+      "glyph": "",
+      "name": "the place helps",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "an ordinary place",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "the place is against it",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "strongly against",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "○˄~ ─3◇×1→ ◑˄~ ─1×3→ ◕˅~ ─3×2⇒ ●˅ ‖ ∖{◑˄, ●˅˅, ⌒}",
+  "force": {
+   "vanyr": 12.0,
+   "label": "12 vanyr · about 40 mana"
+  },
+  "plate": {
+   "name": "Conjure Water"
+  }
+ },
+ {
+  "name": "Water to ice",
+  "side": "then",
+  "busy": false,
+  "outerR": 262,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 5,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "key",
+    "label": "The place",
+    "r0": 240,
+    "r1": 262,
+    "n": 4,
+    "sel": 1,
+    "other": null,
+    "measure": true,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "0.5",
+      "glyph": "",
+      "name": "the place helps",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "",
+      "name": "an ordinary place",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "",
+      "name": "the place is against it",
+      "sealed": false
+     },
+     {
+      "id": "5",
+      "glyph": "",
+      "name": "strongly against",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "●˅ ─2◇×2⇒ ●˅˅ ‖ ∖{⌒}",
+  "force": {
+   "vanyr": 4.0,
+   "label": "4 vanyr · about 13 mana"
+  },
+  "plate": {
+   "name": "Water to ice"
+  }
+ },
+ {
+  "name": "Kindle a candle",
+  "side": "then",
+  "busy": false,
+  "outerR": 238,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 3,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "˅ ─1×1→ ◑˄ ─1×1⇒ ●˄ ‖ ∖{˄˄, ⌒}",
+  "force": {
+   "vanyr": 2.0,
+   "label": "2 vanyr · about 7 mana"
+  },
+  "plate": {
+   "name": "Kindle a candle"
+  }
+ },
+ {
+  "name": "Sharpen a blade",
+  "side": "then",
+  "busy": false,
+  "outerR": 238,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 2,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 2,
+    "other": 2,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 4,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "formula": "◔ ─4×1→ ◑ ─2×2⇒ ● ‖ ∖{⌒} ⌣",
+  "force": {
+   "vanyr": 8.0,
+   "label": "8 vanyr · about 27 mana"
+  },
+  "plate": {
+   "name": "Sharpen a blade"
+  }
+ }
+]

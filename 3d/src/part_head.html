@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Leywielder Tablet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;600&family=Noto+Music&family=Noto+Sans+Math&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, gelehrt, eine Werkstatt der School of the Weave
+   IDEA: eine Partitur auf einem Pult: die Formel wird Stufe für Stufe ausgelegt
+   PICTURE: die ausgelegte Formel selbst, Zustände als Glyphen, Stufen als Pfeile mit Kostenbalken
+   COLOUR and TYPE: weißes Blatt, Leywielder-Blau #33407a, Gold für Kraft; Cormorant Garamond + Inter
+   LAYOUT: Eingabe oben, große Kraftzahl daneben, darunter Partitur, Prüfung, Unter der Haube */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1428);--ink:light-dark(#1a1f36,#e6e8f2);--soft:light-dark(#5a6180,#9aa1c0);
+--ley:light-dark(#33407a,#93a3ec);--gold:light-dark(#8f6a14,#dcb65c);--rule:light-dark(#dde1ee,#262d4c);
+--panel:light-dark(#f3f5fb,#161c36);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#8a5a00,#f0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,50px);color:var(--ley)}
+h2{font-size:28px;margin-bottom:12px}
+.lede{color:var(--soft);max-width:62ch;margin:8px 0 0}
+.g{font-family:"Noto Sans Math","Noto Sans Symbols 2","Noto Music","Segoe UI Symbol","Cambria Math",serif}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+label{font-size:14px;color:var(--soft);display:block;margin-bottom:6px}
+textarea{width:100%;min-height:96px;font-size:24px;line-height:1.5;padding:14px 16px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid var(--ley);outline-offset:2px}
+.keys,.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;min-height:44px;padding:0 12px}
+button:hover{border-color:var(--ley)}
+.keys button{min-width:44px;font-size:22px;padding:0 8px}
+.ex button{font-size:15px}.ex button.on{background:var(--ley);color:var(--bg);border-color:var(--ley)}
+.opts{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.opts>div{flex:1 1 180px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+.result{border-left:3px solid var(--gold);padding:4px 0 4px 20px}
+.big{font-family:"Cormorant Garamond",serif;font-size:clamp(60px,9vw,96px);line-height:1;color:var(--gold);font-weight:600}
+.big small{font-size:28px;color:var(--soft);margin-left:6px}
+.facts{margin:14px 0 0;display:grid;gap:6px}
+.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:6px 0}
+.facts b{font-weight:600;white-space:nowrap}
+.meter{margin-top:16px;font-size:14px;color:var(--soft)}
+.bar{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--ley)}
+.score{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin-top:8px}
+.node{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;min-width:130px;max-width:200px}
+.node .g{font-size:34px;color:var(--ley);line-height:1.1}
+.node p{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.node.wake{border-style:dashed}
+.arr{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 10px;min-width:96px;text-align:center}
+.arr .g{font-size:26px;color:var(--ley);line-height:1}
+.arr .n{font-size:14px;white-space:nowrap}
+.arr .c{font-size:13px;color:var(--gold);font-weight:600;white-space:nowrap}
+.arr .cb{width:70px;height:6px;background:var(--panel);border-radius:3px;margin-top:4px;overflow:hidden}
+.arr .cb i{display:block;height:100%;background:var(--gold)}
+.tail{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:14px}
+.tag .g{color:var(--ley)}
+.notes{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.notes li{padding:10px 14px;border-radius:8px;background:var(--panel);border-left:3px solid var(--ley)}
+.notes li.bad{border-color:var(--bad)}.notes li.bad b{color:var(--bad)}
+.notes li.warn{border-color:var(--warn)}.notes li.warn b{color:var(--warn)}
+.err{font-size:22px;margin-top:8px;word-break:break-all}.err mark{background:var(--bad);color:var(--bg);border-radius:3px;padding:0 2px}
+details{border-top:1px solid var(--rule);padding-top:16px}
+summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;min-height:44px}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+.tok{font-size:13px;border:1px solid var(--rule);border-radius:6px;padding:3px 8px;background:var(--panel)}
+.tok b{font-weight:600;color:var(--soft);margin-right:4px}
+pre{overflow-x:auto;background:var(--panel);padding:14px;border-radius:8px;font-size:13px;line-height:1.45}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 20px;font-size:14px}
+.legend span.g{display:inline-block;min-width:54px;color:var(--ley);font-size:18px}
+.leybox{background:#f5eee0;border-radius:12px;padding:16px;margin-top:24px;overflow-x:auto;min-height:80px}
+.leybox img{display:block;max-width:100%;height:auto;max-height:190px;margin:0 auto}
+.leybox p{margin:0;color:#5a6180;font-size:14px}
+.tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid var(--rule)}
+.tabs a{padding:10px 18px;min-height:44px;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;font-weight:600}
+.tabs a.on{color:var(--ley);border-color:var(--ley)}
+.view[hidden]{display:none}
+.bau{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.bau{grid-template-columns:minmax(0,1fr)}}
+.bauout{position:sticky;top:12px}
+@media(max-width:860px){.bauout{position:static}}
+.lvl{border-top:1px solid var(--rule);padding:18px 0}
+.lvl h3{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0 0 4px}
+.lvl h3 span{color:var(--soft);font-size:16px;font-family:Inter,sans-serif;font-weight:400;margin-left:8px}
+.lvl>p{margin:0 0 12px;font-size:14px;color:var(--soft)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.sted{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;min-width:40px;font-family:"Noto Sans Math","Noto Sans Symbols 2","Noto Music","Segoe UI Symbol",serif;font-size:18px;padding:0 10px;background:var(--bg)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button.on{background:var(--ley);color:var(--bg)}
+.seg button.t{font-family:Inter,sans-serif;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{font-size:14px}
+.stage{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-bottom:10px}
+.stage header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stage header b{font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.nums input[type=number]{width:76px;min-height:40px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin:0;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--ley)}
+.mini{min-height:36px;font-size:13px;padding:0 10px;color:var(--soft)}
+.fbig{font-size:22px;line-height:1.5;word-break:break-word;color:var(--ley);margin:6px 0 10px}
+.phase{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;border-top:1px solid var(--rule);padding:18px 0}
+@media(max-width:640px){.phase{grid-template-columns:minmax(0,1fr)}}
+.phase h3{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;margin:0;color:var(--ley)}
+.phase h3 small{display:block;font-family:Inter,sans-serif;font-size:13px;color:var(--soft);font-weight:400}
+.phase ul{margin:0 0 10px;padding-left:18px}
+.emote{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:8px}
+.emote q{flex:1;font-style:italic;quotes:none}
+.whole{background:var(--panel);border-radius:12px;padding:18px;border-top:0;margin-top:8px}
+.whole .emote{background:var(--bg)}
+.nm{max-width:320px}
+.nmrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.emote button{min-height:36px;font-size:13px;flex:none}
+.stepper{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 24px}
+.stepper li span,.stepper li button{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;border:1px solid var(--rule);color:var(--soft);background:var(--bg)}
+.stepper li.on span{background:var(--ley);color:var(--bg);border-color:var(--ley);font-weight:600}
+.stepper li.done button{color:var(--ley);border-color:var(--ley)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:18px;min-height:120px;border-radius:12px;background:var(--panel)}
+.card b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:var(--ley);line-height:1.1}
+.card span{font-size:15px;color:var(--ink)}
+.card small{margin-top:auto;font-size:13px;color:var(--gold);font-weight:600}
+.card small.miss,.empty b{color:var(--warn)}
+.card:hover{border-color:var(--ley);transform:translateY(-1px)}
+.empty{padding:16px;border-radius:10px;border:1px dashed var(--warn);background:var(--panel);font-size:15px}
+.tune{display:grid;gap:16px;margin:20px 0;padding:16px;border-radius:12px;background:var(--panel)}
+.res{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:8px}
+@media(max-width:860px){.res{grid-template-columns:minmax(0,1fr)}}
+.res label{margin-top:4px}
+.xps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.xp{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;max-width:190px}
+.xp .g{font-size:22px;color:var(--ley);line-height:1.2}
+.xp span{display:block;font-size:12.5px;line-height:1.35;color:var(--soft);margin-top:2px}
+.xp.ar{border-color:transparent;background:none}.xp.ar .g{color:var(--gold)}
+.xp.no{border-style:dashed}.xp.no .g{color:var(--bad)}
+.xp.wk{border-style:dashed}
+.seg button small{display:block;font:11px/1.2 Inter,sans-serif;color:inherit;opacity:.8;margin-top:1px}
+.seg button{padding-block:4px}
+.zstep{margin-bottom:22px}.zstep h3{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0 0 8px}
+.zstep .cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.zc{min-height:96px;padding:14px;border:2px solid transparent}.zc b{font-size:21px}.zc span{font-size:14px;color:var(--soft)}
+.zc.on{border-color:var(--ley);background:light-dark(#e6eaf7,#222a52)}
+.zoff{opacity:.55;cursor:default}.zoff:hover{transform:none}.zoff small{margin-top:6px}
+.zmodes .zc{min-height:84px}
+.zn{margin-bottom:12px}.zn .seg button{min-height:40px}
+.zout{position:sticky;top:12px}@media(max-width:860px){.zout{position:static}}
+.zknown{margin:0 0 10px;font-size:17px}.zknown b{color:var(--ley);font-family:"Cormorant Garamond",serif;font-size:26px}.zknown span{display:block;color:var(--soft);font-size:14px}
+.zdoes{font-size:17px;line-height:1.55;margin:0 0 12px;padding:14px 16px;background:var(--panel);border-radius:10px;border-left:3px solid var(--ley)}
+.zsteck{margin:0 0 6px}
+.zf{margin-top:14px;padding-top:10px}.zf summary{font-size:20px}
+@media(prefers-reduced-motion:no-preference){.node,.arr{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+
+/* Tablett: hochgeborenes Relikt, Luopan-Mechanik */
+.tfaces{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.tface{border:1px solid #6b5a9a;background:#1a1428;color:#d8d2ee;border-radius:999px;padding:0 16px;min-height:40px;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;letter-spacing:.02em}
+.tface.on{background:#3a2d63;border-color:#b9a4ff;color:#fff;box-shadow:0 0 12px #b9a4ff55}
+.tface.sealed{opacity:.5;cursor:not-allowed}.tface small{font:12px Inter,sans-serif;margin-left:8px;color:#a99}
+.tface.tsnd{margin-left:auto;font:13px Inter,sans-serif}
+.tdesk{overflow:hidden;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;
+  background:radial-gradient(120% 90% at 30% 20%,#2a2140,#120e1c 70%);border-radius:22px;padding:24px;border:1px solid #3d3160;box-shadow:inset 0 0 60px #000a}
+@media (max-width:860px){.tdesk{grid-template-columns:1fr;padding:16px}}
+.tdisc svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.tbody{fill:#17121f;stroke:#8d86a8;stroke-width:2}
+.trim{fill:#211a30;stroke:#c9c4dc;stroke-width:1.2}
+.tedge{fill:none;stroke:#c9c4dc;stroke-width:1.2;opacity:.8}
+.tband.b0{fill:#2b2142}.tband.b1{fill:#241c38}.tband.b2{fill:#2b2142}
+.tband{stroke:#c9c4dc;stroke-width:1.4}
+.tring{transform-box:view-box;transform-origin:380px 380px;transition:transform .32s cubic-bezier(.3,1.4,.5,1);cursor:grab;outline:none}
+.tring.drag{transition:none;cursor:grabbing}
+.tring:focus-visible .tband{stroke:#b9a4ff;stroke-width:2.5}
+.tsecbg{fill:transparent;transition:fill .25s}
+.tsec.on .tsecbg{fill:#b9a4ff22}
+.tdiv{stroke:#c9c4dc;stroke-width:.8;opacity:.55}
+.tg{fill:#e8e4f6;font-size:21px;text-anchor:middle;dominant-baseline:central;transition:fill .25s}
+.tsec.on .tg{fill:#fff;filter:drop-shadow(0 0 4px #b9a4ff)}
+.tl{fill:#b3abcf;font:600 9.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-anchor:middle}
+.tsec.on .tl{fill:#e0d6ff}
+.ttick{stroke:#c9c4dc;stroke-width:1}.ttick.maj{stroke-width:2}
+.tnum{fill:#e3dff0;font:600 11px "Cormorant Garamond",serif;font-size:14px;text-anchor:middle;dominant-baseline:central}
+.tmark{stroke:#d9b45a;stroke-width:2.4}
+.tmk{fill:#d9b45a;font:600 8.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-anchor:middle;dominant-baseline:central}
+.tmoon path{fill:#c9c4dc;opacity:.7}
+.tbead{transform-box:view-box;transform-origin:380px 380px;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.tbead circle{fill:#d9b45a;stroke:#fff3c8;stroke-width:1.5;filter:drop-shadow(0 0 6px #d9b45a)}
+.tpool{fill:#0e0b16;stroke:#c9c4dc;stroke-width:1.6}.tpool2{fill:none;stroke:#c9c4dc;stroke-width:.7;opacity:.6}
+.tsigil path{fill:#c9c4dc;opacity:.85}.tsigil .tsr{fill:none;stroke:#c9c4dc;stroke-width:3;stroke-linecap:round}
+.tlg{stroke:#b9a4ff;stroke-width:7;opacity:.8}.tln{stroke:#efe9ff;stroke-width:1.6}
+.tptr{fill:#efe9ff;filter:drop-shadow(0 0 4px #b9a4ff)}
+.tley{animation:tpulse 3.2s ease-in-out infinite}@keyframes tpulse{50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.tring,.tbead{transition:none}.tley{animation:none}}
+.tlevers{display:grid;gap:10px;margin-top:18px}
+.tlevers{container-type:inline-size}
+.tlev{display:grid;grid-template-columns:7.5em minmax(60px,1fr) 6.2em;align-items:center;gap:6px 12px;color:#d8d2ee}
+.tlev b{white-space:nowrap;text-align:right}
+@container (max-width:380px){.tlev{grid-template-columns:1fr auto}.tlev input{grid-column:1/-1;grid-row:2}}
+.tlev.off{opacity:.38}
+.tlevl{font:600 12px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#b3abcf}
+.tlev b{font-family:"Cormorant Garamond",serif;font-size:19px;color:#fff;min-width:0}
+.tlev input{accent-color:#b9a4ff;width:100%;min-height:32px}
+.tspare{color:#d8d2ee;font-size:15px;display:flex;gap:8px;align-items:center;min-height:40px}.tspare input{width:20px;height:20px;min-height:0;margin:0;accent-color:#b9a4ff}
+.tgauge{color:#e6e1f6}
+.tplate{border:1px solid #6b5a9a;border-radius:14px;padding:12px 16px;background:#1d1730;display:grid;gap:2px}
+.tplate small{color:#a99fc8;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tplate b{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:600;color:#fff}
+.tforce{display:flex;align-items:baseline;gap:10px;margin:16px 0 6px}
+.tforce span{font-family:"Cormorant Garamond",serif;font-size:84px;line-height:1;font-weight:600;color:#d9b45a;text-shadow:0 0 18px #d9b45a55}
+.tforce small{font-family:"Cormorant Garamond",serif;font-size:26px;color:#c9c4dc}
+.trows div{display:flex;justify-content:space-between;border-bottom:1px solid #3d3160;padding:8px 0;font-size:15px}
+.trows span{color:#b3abcf}
+.tlamp{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:15px}
+.tlamp i{width:13px;height:13px;border-radius:50%;background:#6fd3a8;box-shadow:0 0 10px #6fd3a8}
+.tlamp.bad i{background:#ff7b6b;box-shadow:0 0 10px #ff7b6b}
+.tgauge .notes{margin:10px 0 0;padding:0}.tgauge .notes li{color:#f0d9a0;background:#2a2140;border-color:#d9b45a}
+.tdoes{margin:14px 0 0;line-height:1.55;color:#e6e1f6;border-left:3px solid #b9a4ff;padding-left:14px}
+.twin{margin-top:22px}
+.tbase{fill:#1b1526;stroke:#8d86a8;stroke-width:2}
+.tbase2{fill:none;stroke:#c9c4dc;stroke-width:1;opacity:.45;stroke-dasharray:2 5}
+.tengr{fill:#d8d2ee;font:600 24px "Cormorant Garamond",serif;text-anchor:middle;dominant-baseline:central;letter-spacing:.03em}
+.tengr.tgold{fill:#d9b45a}
+.tdial{cursor:pointer;outline:none}
+.tboss{fill:#2b2142;stroke:#c9c4dc;stroke-width:1.6}.tboss2{fill:none;stroke:#c9c4dc;stroke-width:.6;opacity:.5}
+.tdial:focus-visible .tboss{stroke:#b9a4ff;stroke-width:3}
+.tdot{fill:#8d86a8;transition:r .2s}.tdot.on{fill:#efe9ff;filter:drop-shadow(0 0 4px #b9a4ff)}
+.tneedle{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.tneedle path{fill:#efe9ff;filter:drop-shadow(0 0 3px #b9a4ff)}
+.tcap{fill:#0e0b16;stroke:#c9c4dc;stroke-width:1.2}
+.tdl{fill:#b3abcf;font:600 12px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;text-anchor:middle}
+.tdl.small{font-size:9.5px}
+.tdv{fill:#fff;font:600 19px "Cormorant Garamond",serif;text-anchor:middle}
+.tidle path,.tidle circle{fill:#c9c4dc;opacity:.4}
+.tspareb{cursor:pointer;outline:none}.tspareb circle{fill:#1d1730;stroke:#8d86a8;stroke-width:1.4}
+.tspareb text.g{fill:#8d86a8;font-size:22px;text-anchor:middle;dominant-baseline:central}
+.tspareb.on circle{fill:#3a2d63;stroke:#b9a4ff;filter:drop-shadow(0 0 6px #b9a4ff)}.tspareb.on text.g{fill:#fff}
+.tspareb:focus-visible circle{stroke-width:3}
+.tof{font-family:"Cormorant Garamond",serif;font-size:19px;color:#d8d2ee;margin-top:6px}
+.tnames{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tnames button{min-height:34px;padding:0 12px;font-size:13px;background:#2b2142;color:#e6e1f6;border:1px solid #6b5a9a;border-radius:999px}
+#tfront,#tback{transition:transform .28s ease-in,opacity .28s;transform-origin:50% 0}
+.tflip{transform:perspective(1400px) rotateY(88deg);opacity:0}
+.tcodex{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 18px;padding:14px;border-radius:16px;background:#1a1428;border:1px solid #3d3160}
+.tcodex button{min-height:38px;padding:0 14px;border-radius:10px;background:#2b2142;color:#efe9ff;border:1px solid #6b5a9a;font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600}
+.tcodex button.on{border-color:#b9a4ff;box-shadow:0 0 10px #b9a4ff66}
+.tcodex small{display:block;font:12px Inter,sans-serif;color:#a99fc8;width:100%;margin-bottom:2px}
+.tscroll{margin-top:22px}
+.tbackbar{background:radial-gradient(120% 90% at 30% 20%,#2a2140,#120e1c 70%);border-radius:22px;padding:20px 24px;color:#e6e1f6;margin-bottom:18px;border:1px solid #3d3160}
+.tbackbar h2{color:#fff;margin-bottom:10px}.tbackbar .lede{color:#c9c4dc}
+.tbackbar .tfaces{margin:0}
+#tdrawers > main{padding-top:0}
+nav.tabs[hidden]{display:none}
+.tart{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;color:#e6e1f6;display:flex;flex-direction:column;justify-content:center;margin-right:auto}
+.tart small{font:12px Inter,sans-serif;color:#a99fc8;letter-spacing:.04em}
+.tsec.thing .tsecbg{fill:#0e0b1655}.tsec.thing.on .tsecbg{fill:#b9a4ff22}
+.tradb{fill:#1a1428;stroke:#c9c4dc;stroke-width:1;opacity:.6}.tradb.live{opacity:1}
+.trad path:first-child{fill:transparent;stroke:#c9c4dc;stroke-width:.5;opacity:.35}
+.trad[data-trad]{cursor:pointer;outline:none}.trad[data-trad] path:first-child{opacity:.8}
+.trad.on path:first-child{fill:#b9a4ff33}.trad.sel path:first-child{fill:#b9a4ff66;filter:drop-shadow(0 0 4px #b9a4ff)}
+.trad:focus-visible path:first-child{stroke:#fff;stroke-width:2}
+.tradt{fill:#e6e1f6;font:600 8.5px Inter,sans-serif;letter-spacing:.05em;text-anchor:middle;dominant-baseline:central}
+.tself{cursor:pointer;outline:none}
+.tself .tsigil path{fill:#8d86a8;opacity:.7;transition:fill .25s}.tself .tsigil .tsr{fill:none;stroke:#8d86a8}
+.tself.on .tsigil path{fill:#efe9ff;opacity:1;filter:drop-shadow(0 0 5px #b9a4ff)}.tself.on .tsigil .tsr{fill:none;stroke:#efe9ff}
+.tself.on .tpool{stroke:#b9a4ff;stroke-width:2.2}
+.tself:focus-visible .tpool{stroke:#fff;stroke-width:3}
+.tselft{fill:#b3abcf;font:600 8.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-anchor:middle}
+.tself.on .tselft{fill:#e0d6ff}
+.ttop{margin:0 0 18px}.ttop .leybox{margin:0}
+.ttop #tformula .fbig{margin-top:10px}
+.ttext{grid-column:1/-1;color:#e6e1f6;border-top:1px solid #3d3160;padding-top:16px}
+.ttext .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.ttext .notes li{color:#f0d9a0;background:#2a2140;border-left:3px solid #d9b45a;border-radius:10px;padding:10px 14px;margin:0}
+.ttext .tdoes{margin:0;max-width:none;font-size:17px}
+
+/* ===== Weißer Stein und Mondsilber: das Interface als hochgeborenes Gerät (27.11.) =====
+   Stein: weißer Marmor mit Korn und grauen Adern. Metall: Mondsilber, gefast. Gravur: dunkel eingeschnitten,
+   helle Kante darunter. Die Mitte des Tabletts: dunkler Einlegestein. Violett nur als Glimmen, Gold nur für Kraft.
+   (Die dunkle Steinfassung liegt lokal als part_head_stone_dark.html.) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+--bg:#eeebf1;--ink:#2a2438;--soft:#655e7a;--ley:#5b43b8;--gold:#94700f;--rule:#d3cddd;--panel:#f7f5fa;--bad:#a8261e;--warn:#7a5200}
+body{background:radial-gradient(120% 70% at 50% -10%,#ffffff 0%,transparent 60%),url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0035 .009' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38  0 0 0 0 .35  0 0 0 0 .46  0 0 0 -3 1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)' opacity='.22'/%3E%3C/svg%3E"),url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .42  0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),#e9e6ed;
+  background-attachment:fixed;background-size:auto,cover,260px 260px;background-repeat:no-repeat,no-repeat,repeat;color:var(--ink)}
+h1,h2,h3{background:none;color:#3a3150;filter:none;text-shadow:0 1px 0 #ffffffd9,0 -1px 0 #00000030}
+h1{letter-spacing:.04em}
+.lede,.hint,label{color:var(--soft)}
+button,.tface,.tcodex button,.tnames button{background:linear-gradient(180deg,#ffffff 0%,#e6e2ec 50%,#cfc9da 100%);color:#2a2438;
+  border:1px solid #9d96b0;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #00000026,0 2px 4px #2a24382e;text-shadow:0 1px 0 #ffffffcc}
+button:hover,.tface:hover{border-color:#5b43b8;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #00000026,0 0 10px #7b5cff40}
+button.on,.tface.on,[aria-pressed=true].tface,.ex button.on,.zc.on,.tcodex button.on{background:linear-gradient(180deg,#9a84f0,#6a50cf 55%,#4f38a8);color:#fff;border-color:#4a339f;
+  text-shadow:0 -1px 0 #0005;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 3px #0003,0 0 12px #7b5cff55}
+button:disabled{opacity:.5}
+input,select,textarea{background:linear-gradient(180deg,#f3f1f6,#fdfcfe);color:var(--ink);border:1px solid #b8b1c8;box-shadow:inset 0 2px 4px #2a243826,0 1px 0 #fff}
+.tdesk,.tbackbar,.tcodex,.leybox{background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .42  0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),linear-gradient(165deg,#fdfcfb 0%,#efecf2 55%,#e3dfe8 100%);border:1px solid #a7a0b8;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 10px #2a24381f,0 0 0 4px #e7e3ec,0 0 0 5px #a7a0b8,0 12px 28px #2a243833}
+.node,.zc{background:linear-gradient(180deg,#fdfcfe,#f0edf4);border-color:#c9c2d6;box-shadow:inset 0 1px 0 #fff,0 2px 5px #2a24381f}
+.leybox canvas,.leybox img{filter:saturate(.55) brightness(.75) drop-shadow(0 1px 0 #ffffffe6) drop-shadow(0 -1px 0 #0000002e)}
+.leybox p{color:var(--soft)}
+.fbig{color:#3a3150;text-shadow:0 1px 0 #fff}
+.ttop #tformula .fbig{text-shadow:0 1px 0 #fff}
+hr,.facts div,.trows div,.phase{border-color:#d3cddd}
+/* Tablett in weißem Stein */
+.tart{color:#2a2438}.tart small,.tcodex small{color:var(--soft)}
+.tbackbar h2{color:#3a3150}.tbackbar .lede{color:var(--soft)}
+.tbase{fill:#f4f1f6;stroke:url(#tmetal);stroke-width:4}.tbase2{stroke:#8d86a8;opacity:.55}
+.tbody{fill:#ece8f0;stroke:url(#tmetal);stroke-width:4}
+.trim{fill:#e6e2ec;stroke:#8d86a8}.tedge{stroke:#7f7898}
+.tband.b0,.tband.b2{fill:#f6f4f8}.tband.b1{fill:#ebe7f0}.tband{stroke:#8d86a8}
+.tdiv{stroke:#8d86a8;opacity:.6}
+.tg{fill:#3a3150}.tsec.on .tg{fill:#4a2fb0;filter:drop-shadow(0 0 3px #9a84f0)}
+.tl{fill:#6b6480}.tsec.on .tl{fill:#4a2fb0}
+.tsec.on .tsecbg{fill:#7b5cff24}.tsec.thing .tsecbg{fill:#3a315010}.tsec.thing.on .tsecbg{fill:#7b5cff24}
+.ttick{stroke:#6b6480}.tnum{fill:#3a3150}.tmark{stroke:#b08a2a}.tmk{fill:#94700f}
+.tmoon path,.tidle path,.tidle circle{fill:#8d86a8}
+.tbead circle{fill:#e2bd5c;stroke:#8a6a14;filter:drop-shadow(0 0 4px #d9b45a)}
+.tlg{stroke:#7b5cff;opacity:.5}.tln{stroke:#5b43b8}.tptr{fill:#5b43b8;filter:drop-shadow(0 0 3px #9a84f0)}
+.tengr{fill:#3a3150}.tengr.tgold{fill:#94700f}
+.tboss{fill:#f2eef5;stroke:url(#tmetal);stroke-width:2.5}.tboss2{stroke:#8d86a8}
+.tdot{fill:#a39cb6}.tdot.on{fill:#5b43b8;filter:drop-shadow(0 0 3px #9a84f0)}
+.tneedle path{fill:#3a3150;filter:none}.tcap{fill:#3a3150;stroke:#c9c2d6}
+.tdl{fill:#6b6480}.tdv{fill:#2a2438}
+.tradb{fill:#e6e2ec;stroke:#8d86a8}.trad path:first-child{stroke:#8d86a8}
+.trad.on path:first-child{fill:#7b5cff2e}.trad.sel path:first-child{fill:#7b5cff5c;filter:drop-shadow(0 0 3px #9a84f0)}
+.tradt{fill:#3a3150}
+.tpool{fill:#231b36;stroke:url(#tmetal);stroke-width:2.5}.tpool2{stroke:#c9c4dc}
+.tgauge{color:var(--ink)}
+.tplate{background:linear-gradient(180deg,#fdfcfe,#f0edf4);border-color:#b8b1c8;box-shadow:inset 0 1px 0 #fff,0 2px 5px #2a24381f}
+.tplate small{color:#6b6480}.tplate b{color:#2a2438}.tof{color:#3a3150}
+.tforce span{color:#94700f;text-shadow:0 1px 0 #fff}.tforce small{color:#6b6480}
+.trows span{color:#6b6480}.tlamp{color:var(--ink)}
+.ttext{color:var(--ink);border-color:#d3cddd}
+.ttext .notes li,.tgauge .notes li{color:#6b4e0e;background:#f7f0de;border-color:#c49a34}
+.tdoes{color:var(--ink);border-left-color:#7b5cff}
+.tlev,.tspare{color:var(--ink)}
+
+/* ===== Antik (27.11.): eine gemeißelte Tafel statt einer Webseite =====
+   Inschrift-Versalien (Cinzel) für Titel, Beschriftung und Knöpfe; Cormorant für den Text, nichts Serifenloses.
+   Keine runden Pillen und Karten: gefaste Ecken, eingravierte Doppelrahmen, Trenner mit Mondsichel. */
+body,button,input,select,textarea,.tlamp,.trows,.ttext,.tdoes,.emote,.phase,label,.hint,.lede{font-family:"Cormorant Garamond",Georgia,serif}
+body{font-size:19px;line-height:1.5}
+h1,h2,h3,.tart,.tface,button,.tplate small,.tdl,.tl,.tmk,.tradt,.tselft,label,.phase h3 small,.tcodex small{font-family:Cinzel,"Cormorant Garamond",serif;letter-spacing:.08em}
+.thead{text-align:center}.thead h1{font-size:clamp(34px,5vw,54px);font-weight:600;letter-spacing:.14em}
+.thead .lede{margin:6px auto 0;font-style:italic;font-size:20px;max-width:56ch}
+.orn{display:flex;justify-content:center;margin:10px 0 2px}.orn .ol{stroke:#8d86a8;stroke-width:1}.orn .of{fill:#8d86a8}.orn .oc{fill:none;stroke:#8d86a8;stroke-width:1.4}
+h2{font-weight:600;font-size:26px;letter-spacing:.1em}
+.lede,.hint{font-size:18px}.hint{font-style:italic}
+label{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em}
+/* Knöpfe: gefaste Steinplättchen mit eingeschnittener Inschrift */
+button,.tface,.tcodex button,.tnames button{border-radius:0;font-size:13px;text-transform:uppercase;letter-spacing:.12em;font-weight:600;padding:0 18px;
+  clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);
+  background:linear-gradient(180deg,#fdfcfb,#e4e0e9);border:1px solid #8d86a8;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #2a24381a;color:#3a3150}
+button:hover,.tface:hover{border-color:#5b43b8;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #5b43b833}
+button.on,.tface.on,[aria-pressed=true].tface,.ex button.on,.zc.on,.tcodex button.on{background:linear-gradient(180deg,#8a73e6,#5b43b8);color:#fff;
+  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #0003;text-shadow:0 0 6px #fff8}
+.keys button{font-family:"Noto Sans Math","Noto Sans Symbols 2",serif;font-size:21px;text-transform:none;letter-spacing:0;padding:0 8px}
+.tcodex button{font-family:"Cormorant Garamond",serif;font-size:19px;text-transform:none;letter-spacing:.02em}
+/* Felder: eingelassen, eckig */
+input,select,textarea{border-radius:0;font-size:19px}
+/* Paneele: keine Karten, sondern eingravierte Doppelrahmen auf derselben Tafel */
+.tdesk,.tbackbar,.tcodex,.leybox,.tplate,.node,.zc,.emote,.notes li{border-radius:0}
+.tdesk,.tbackbar,.tcodex,.leybox{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 7px #f4f1f6,inset 0 0 0 8px #b3acc3,0 0 0 1px #8d86a8;outline:none}
+.tplate{box-shadow:inset 0 0 0 5px #f8f6fa,inset 0 0 0 6px #c9c2d6;border-color:#8d86a8}
+.tplate b{font-family:Cinzel,serif;font-weight:600;letter-spacing:.08em;font-size:28px}
+.tof{font-style:italic;font-size:21px}
+.tart{font-size:17px;font-weight:600;text-transform:uppercase}.tart small{font-family:"Cormorant Garamond",serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:16px}
+.tforce span{font-family:Cinzel,serif;font-size:76px;letter-spacing:.04em}.tforce small{font-family:Cinzel,serif;font-size:20px;letter-spacing:.14em;text-transform:uppercase}
+/* Anzeigezeilen als Inschrift mit Punktleiter */
+.trows div{border:0;padding:6px 0;font-size:19px;display:flex;align-items:baseline;gap:8px}
+.trows div::after{content:"";order:1;flex:1;border-bottom:1.5px dotted #8d86a8;transform:translateY(-4px)}
+.trows span{font-style:italic;order:0}.trows b{order:2;font-family:Cinzel,serif;font-weight:600;font-size:16px;letter-spacing:.06em}
+.tlamp{font-style:italic;font-size:19px}.tlamp i{border-radius:0;transform:rotate(45deg);width:11px;height:11px;background:#5f9e86;box-shadow:0 0 0 2px #efecf2,0 0 0 3px #5f9e86}
+.tlamp.bad i{background:#b2453a;box-shadow:0 0 0 2px #efecf2,0 0 0 3px #b2453a}
+/* Hinweise: eingeritzte Randbemerkung statt gelber Kasten */
+.ttext .notes li,.tgauge .notes li,.notes li{background:none;border:0;border-left:0;padding:2px 0 2px 26px;position:relative;font-style:italic;color:#5c4510}
+.ttext .notes li::before,.notes li::before{content:"◆";position:absolute;left:4px;top:3px;color:#b08a2a;font-style:normal;font-size:13px}
+.ttext .tdoes{font-size:21px;line-height:1.55;border-left:0;padding:0 0 0 0;text-align:justify;hyphens:auto}
+.ttext .tdoes::first-letter{font-family:Cinzel,serif;font-size:2.6em;float:left;line-height:.9;margin:4px 8px 0 0;color:#4a3d6e}
+.ttext{border-top:0;background:radial-gradient(circle,#8d86a8 1px,transparent 1.3px) 50% 0/9px 9px repeat-x;padding-top:22px}
+/* Abläufe (Emotes) als Inschriftzeilen */
+.phase{border-top:0;background:linear-gradient(90deg,transparent,#b3acc3 15%,#b3acc3 85%,transparent) top/100% 1px no-repeat}
+.phase h3{font-family:Cinzel,serif;font-size:22px;letter-spacing:.12em;color:#3a3150}
+.phase h3 small{font-family:"Cormorant Garamond",serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:16px}
+.emote{background:linear-gradient(180deg,#faf9fb,#f0edf3);box-shadow:inset 0 0 0 4px #faf9fb,inset 0 0 0 5px #d3cddd;font-size:20px}
+.fbig{font-size:26px}
+
+/* ===== Pilaster (27.11.): viereckige Knöpfe mit dezenten Säulen am Rand, Paneele zwischen Pilastern ===== */
+:root{--pil-shaft:repeating-linear-gradient(90deg,#9f98b2 0 1px,#f7f5f9 1px 2.6px);--pil-cap:#8f88a5}
+button,.tface,.tcodex button,.tnames button{clip-path:none;border-radius:0}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini){position:relative;padding:0 30px;min-height:44px;
+  background:linear-gradient(180deg,#fdfcfb,#e9e5ed);border:1px solid #8f88a5;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #2a243817}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::before,
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::after{content:"";position:absolute;top:3px;bottom:3px;width:11px;pointer-events:none;
+  background:linear-gradient(var(--pil-cap),var(--pil-cap)) top/100% 3px no-repeat,
+             linear-gradient(#ffffffcc,#ffffffcc) 0 3px/100% 1px no-repeat,
+             linear-gradient(var(--pil-cap),var(--pil-cap)) 1.5px 4px/8px 2px no-repeat,
+             linear-gradient(var(--pil-cap),var(--pil-cap)) bottom/100% 3px no-repeat,
+             linear-gradient(var(--pil-cap),var(--pil-cap)) 1.5px calc(100% - 4px)/8px 2px no-repeat,
+             var(--pil-shaft) center/7px calc(100% - 12px) no-repeat}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::before{left:5px}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::after{right:5px}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini):hover{border-color:#5b43b8;background:linear-gradient(180deg,#fff,#efeaf7)}
+button.on:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini),
+button[aria-pressed=true]:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini),
+button[aria-pressed=true]:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini):hover{text-shadow:0 -1px 0 #0006;background:linear-gradient(180deg,#8f7ae8,#5b43b8);color:#fff;border-color:#4a339f;
+  --pil-shaft:repeating-linear-gradient(90deg,#c9bdff 0 1px,#6e57cc 1px 2.6px);--pil-cap:#e3dcff}
+/* Paneele stehen zwischen zwei Pilastern */
+.tdesk,.tcodex,.leybox,.tbackbar{position:relative;padding-left:46px;padding-right:46px;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #8f88a5,0 10px 26px #2a24382b}
+.tdesk::before,.tdesk::after,.tcodex::before,.tcodex::after,.leybox::before,.leybox::after,.tbackbar::before,.tbackbar::after{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none;
+  background:linear-gradient(180deg,#a59eb8,#8f88a5) top/100% 9px no-repeat,
+             linear-gradient(#fff,#fff) 0 9px/100% 1px no-repeat,
+             linear-gradient(180deg,#b9b2c9,#9f98b2) 3px 10px/20px 5px no-repeat,
+             linear-gradient(180deg,#9f98b2,#b9b2c9) 3px calc(100% - 15px)/20px 5px no-repeat,
+             linear-gradient(#fff,#fff) 0 calc(100% - 10px)/100% 1px no-repeat,
+             linear-gradient(180deg,#8f88a5,#a59eb8) bottom/100% 9px no-repeat,
+             repeating-linear-gradient(90deg,#a9a2bb 0 1.2px,#f7f5f9 1.2px 3.4px) center/16px calc(100% - 30px) no-repeat,
+             linear-gradient(90deg,#e4e0ea,#fbfaf8 50%,#e4e0ea) center/20px calc(100% - 30px) no-repeat}
+.tdesk::before,.tcodex::before,.leybox::before,.tbackbar::before{left:8px}
+.tdesk::after,.tcodex::after,.leybox::after,.tbackbar::after{right:8px}
+.leybox{padding-top:20px;padding-bottom:20px}
+@media (max-width:860px){.tdesk,.tcodex,.leybox,.tbackbar{padding-left:30px;padding-right:30px}
+  .tdesk::before,.tdesk::after,.tcodex::before,.tcodex::after,.leybox::before,.leybox::after,.tbackbar::before,.tbackbar::after{width:16px;
+  background:linear-gradient(#8f88a5,#8f88a5) top/100% 6px no-repeat,linear-gradient(#8f88a5,#8f88a5) bottom/100% 6px no-repeat,
+  repeating-linear-gradient(90deg,#a9a2bb 0 1px,#f7f5f9 1px 3px) center/10px calc(100% - 14px) no-repeat}}
+
+/* Umrüsten: die Scheiben stellen sich mechanisch um, solange ist das Tablett gesperrt */
+.tdisc.tbusy svg{pointer-events:none}
+.tdisc.tbusy .tley{animation:tbusyp .5s ease-in-out infinite;opacity:.35}
+@keyframes tbusyp{50%{opacity:.1}}
+.tdisc.tbusy #tcenter,.tdisc.tbusy #tdials{transition:opacity .3s;opacity:.35}
+#tcenter,#tdials{transition:opacity .4s}
+.tface.tsnd{font:600 13px Cinzel,'Cormorant Garamond',serif;letter-spacing:.12em;margin-left:0}
+
+/* ===== Portal-Knöpfe (27.11.): die Pilaster sind selbst der Rand; oben Architrav, unten Stufe ===== */
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini){border:0;padding:0 32px;min-height:46px;
+  --lin:#8f88a5;--lin2:#b7b0c7;--face1:#fdfcfb;--face2:#e7e3ec;
+  background:linear-gradient(180deg,var(--lin2),var(--lin)) top/100% 5px no-repeat,
+             linear-gradient(#ffffffd9,#ffffffd9) 0 5px/100% 1px no-repeat,
+             linear-gradient(180deg,var(--lin),var(--lin2)) bottom/100% 5px no-repeat,
+             linear-gradient(#2a243826,#2a243826) 0 calc(100% - 5px)/100% 1px no-repeat,
+             linear-gradient(180deg,var(--face1),var(--face2));
+  box-shadow:0 1px 2px #2a243833}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::before,button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::after{top:0;bottom:0;width:14px;
+  background:linear-gradient(180deg,var(--lin2),var(--lin)) top/100% 8px no-repeat,
+             linear-gradient(#ffffffd9,#ffffffd9) 0 8px/100% 1px no-repeat,
+             linear-gradient(180deg,var(--lin),var(--lin2)) bottom/100% 8px no-repeat,
+             var(--pil-shaft) center/9px calc(100% - 16px) no-repeat,
+             linear-gradient(90deg,#d9d4e2,#fbfaf8 50%,#d9d4e2) center/11px calc(100% - 16px) no-repeat}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::before{left:0;box-shadow:1px 0 0 #2a243826}button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini)::after{right:0;box-shadow:-1px 0 0 #2a243826}
+button:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini):hover{--lin:#6e57cc;--lin2:#a593ee;background-color:transparent}
+button.on:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini),button[aria-pressed=true]:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini),button[aria-pressed=true]:not(:is(.seg button,.keys button,.nums button)):not(.card,.zc,.mini):hover{
+  --face1:#9580ea;--face2:#5b43b8;--lin:#4a339f;--lin2:#c9bdff;color:#fff}
+
+/* Weave-Tablett: Eigenschaftsringe, Marken für "wie es ist", Hebel am Rand */
+.tring.w0 .tg,.tring.w1 .tg{font-size:17px}.tring.w2 .tg{font-size:15px}.tring.w3 .tg,.tring.w4 .tg{font-size:16px}
+.tring.w0 .tl,.tring.w1 .tl{font-size:7.5px}.tring.w3 .tl,.tring.w4 .tl{font-size:7.5px}
+.tring.locked{opacity:.35;cursor:default}
+.tmk2{fill:none;stroke:none}
+.tsec.other .tmk2{fill:#8d86a8;stroke:#fff;stroke-width:1}
+.tnow .tsec.other .tmk2{fill:#7b5cff}
+.tnow .tlg{stroke:#9d96b0}.tnow .tln{stroke:#6b6480}.tnow .tptr{fill:#6b6480;filter:none}
+.tnow .tsec.on .tsecbg{fill:#8d86a82e}.tnow .tsec.on .tg{fill:#2a2438;filter:none}
+.tslot{fill:#d9d4e2;stroke:#8d86a8;stroke-width:1}
+.tlv{cursor:pointer;outline:none}.tlvp{fill:#f4f1f6;stroke:#8d86a8;stroke-width:1.2}
+.tlv.on .tlvp{fill:#6a50cf;stroke:#4a339f;filter:drop-shadow(0 0 4px #9a84f0)}
+.tlvt{font:600 8.5px Cinzel,serif;letter-spacing:.1em;text-anchor:middle;fill:#3a3150}.tlv.on .tlvt{fill:#fff}
+.tlv.sealed{cursor:default;opacity:.45}.tlv:focus-visible .tlvp{stroke:#5b43b8;stroke-width:2.5}
+.tband.b3{fill:#e9e5ee}.tband.b4{fill:#f6f4f8}.tband.b2{fill:#e2dde9}
+
+/* Art-Ring innen, Umschalter am Kopf der Ley-Linie (27.11.) */
+.tring.w0 .tl{font-size:8px;letter-spacing:.12em}.tring.w0 .tsec.sealed .tl{fill:#a39cb6}
+.tring.w1 .tg,.tring.w2 .tg{font-size:17px}.tring.w3 .tg{font-size:14px}.tring.w4 .tg,.tring.w5 .tg{font-size:15px}
+.tring.w1 .tl,.tring.w2 .tl,.tring.w4 .tl,.tring.w5 .tl{font-size:7.2px}
+.tring.w0 .tg,.tring.w0 .tl{}
+.tband.b0{fill:#ddd8e5}.tband.b1{fill:#f6f4f8}.tband.b2{fill:#ebe7f0}.tband.b3{fill:#e2dde9}.tband.b4{fill:#f2eff5}.tband.b5{fill:#e9e5ee}
+.tsidegem{cursor:pointer;outline:none}.tgem{fill:#7b5cff;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 5px #9a84f0)}
+.tnow .tgem{fill:#c9c4dc;stroke:#6b6480;filter:none}.tsidegem:focus-visible .tgem{stroke:#2a2438;stroke-width:3}
+.tsidew{font:700 9px Cinzel,serif;letter-spacing:.16em;fill:#a39cb6;cursor:pointer;text-anchor:middle;outline:none}
+.tsidew.on{fill:#5b43b8}.tnow .tsidew.on{fill:#3a3150}.tsidew:focus-visible{fill:#2a2438;text-decoration:underline}
+
+/* Große Scheibe (27.11.): das Tablett allein über die ganze Breite, Anzeige darunter */
+.tdesk{grid-template-columns:1fr !important}
+.tleft{max-width:1040px;width:100%;margin:0 auto}
+.tgauge{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 32px;align-items:start}
+.tgauge .tplate{grid-row:span 3}
+.tgauge .tforce{margin:0}
+@media (max-width:760px){.tgauge{grid-template-columns:1fr}.tgauge .tplate{grid-row:auto}}
+.tring.w1 .tl,.tring.w2 .tl,.tring.w4 .tl,.tring.w5 .tl{font-size:8.6px}.tring.w0 .tl{font-size:9.5px}
+.tring.w1 .tg,.tring.w2 .tg{font-size:19px}.tring.w4 .tg,.tring.w5 .tg{font-size:17px}.tring.w3 .tg{font-size:16px}
+.tdl{font-size:13px}.tdv{font-size:21px}.tnum{font-size:15px}.tmk{font-size:9.5px}.tsidew{font-size:10.5px}.tradt{font-size:9.5px}.tselft{font-size:9.5px}
+
+/* Ringe nach Schlüssel statt Reihenfolge (Maße klappen aus) */
+.tring .tband{fill:#f4f1f7}
+.tring.k-kind .tband{fill:#ddd8e5}.tring.k-dens .tband,.tring.k-amt .tband{fill:#f6f4f8}.tring.k-temp .tband{fill:#ebe7f0}
+.tring.k-move .tband{fill:#e2dde9}.tring.k-form .tband{fill:#f2eff5}.tring.k-dur .tband{fill:#e9e5ee}
+.tring.measure .tband{fill:#efe9f8}.tring.measure .tl{font-size:9px;letter-spacing:.12em;fill:#4a3d6e}
+.tring.measure .tsec.on .tl{fill:#4a2fb0}
+.tring.k-dens .tg,.tring.k-amt .tg,.tring.k-temp .tg{font-size:19px}.tring.k-move .tg{font-size:16px}.tring.k-form .tg,.tring.k-dur .tg{font-size:17px}
+.tring.k-dens .tl,.tring.k-amt .tl,.tring.k-temp .tl,.tring.k-form .tl,.tring.k-dur .tl{font-size:8.6px}.tring.k-kind .tl{font-size:9.5px}
+</style>
+</head>
+<body>
+<header class="band thead" style="padding-bottom:0">
+  <h1>The Leywielder Tablet</h1>
+  <div class="orn" aria-hidden="true"><svg viewBox="0 0 240 24" width="240" height="24"><path d="M0,12 H96" class="ol"/><path d="M144,12 H240" class="ol"/><path d="M108,10 A12,12 0 0 0 132,10 A9,9 0 0 1 108,10 Z" class="of"/><circle cx="120" cy="7" r="3.2" class="oc"/><path d="M86,12 l5,-4 l5,4 l-5,4 Z M144,12 l5,-4 l5,4 l-5,4 Z" class="of"/></svg></div>
+  <p class="lede">A tablet of the house, after the old Highborne pattern. Turn the rings to say what the working should do; the formula in the script of the school of the Weave, its force and its steps follow. Beneath the face lies the mechanism.</p>
+  <nav class="tabs" aria-label="View" hidden>
+    <a href="#tablett" data-view="tablett">Tablet</a>
+    <a href="#zauber" data-view="zauber">Build a spell</a>
+    <a href="#assistent" data-view="assistent">Templates</a>
+    <a href="#baukasten" data-view="baukasten">Fine-tune</a>
+    <a href="#rechner" data-view="rechner">Calculator</a>
+  </nav>
+</header>
+
+<main class="band view" id="view-tablett" style="padding-top:8px">
+  <div id="tfront">
+  <div class="tfaces" id="tfaces" role="group" aria-label="Face of the tablet"></div>
+  <div class="tcodex" id="tcodex" hidden></div>
+  <section class="ttop"><div class="leybox" id="tley"></div><div id="tformula"></div></section>
+  <section class="tdesk">
+    <div class="tleft"><div id="tdisc" class="tdisc"></div></div>
+    <aside id="tgauge" class="tgauge" aria-live="polite"></aside>
+    <div id="ttext" class="ttext" aria-live="polite"></div>
+  </section>
+  <section class="tscroll">
+    <h2 style="margin-top:34px">How to weave it</h2>
+    <p class="lede" style="margin:0 0 16px">Five steps after chapter 4. The emotes start in lower case because WoW puts the name in front.</p>
+    <div id="tweave"></div>
+  </section>
+  <p class="hint" style="margin-top:12px">The rings, from within: what is worked (a thing or free force), how gathered, how warm, moving or still, where, how long. What stands under the ley line is what shall be; touch the gem at the head of the ley line, or the words “As it is” above it, and the same rings set the condition as it stands now (the other condition stays on the rings as small dots). The formula follows from the difference. Measures unfold as further rings when they count (reach, waves, breaths, the place); the ring round the centre is the radius; the centre itself is you. The bead on the outer scale shows the force. Remembered workings turn the rings to what the house knows; turn the tablet over for the mechanism beneath.</p>
+  </div>
+  <div id="tback" hidden>
+    <div class="tbackbar">
+      <h2>The underside</h2>
+      <div class="tfaces" role="group" aria-label="Drawer">
+        <button type="button" class="tface" data-tdrawer="baukasten">Mechanism</button>
+        <button type="button" class="tface" data-tdrawer="rechner">Plain hand</button>
+        <button type="button" class="tface" data-tdrawer="assistent">Old codex</button>
+        <button type="button" class="tface tturn" data-tturn="front">Turn it back</button>
+      </div>
+      <p class="lede" style="margin:6px 0 0">Beneath the face lies the working stage by stage. What you set on the face is laid out here; what you change here is for the master’s hand and does not turn the rings.</p>
+    </div>
+    <div id="tdrawers"></div>
+  </div>
+</main>
+
+<main class="band view" id="view-zauber" style="padding-top:8px">
+  <section class="res">
+    <div id="zform"></div>
+    <aside id="zout" class="zout" aria-live="polite"></aside>
+  </section>
+  <section style="margin-top:40px">
+    <h2>How to weave it</h2>
+    <p class="lede" style="margin:0 0 16px">Five steps after chapter 4. The emotes start in lower case because WoW puts the name in front.</p>
+    <div id="zweave"></div>
+  </section>
+</main>
+
+<main class="band view" id="view-assistent" style="padding-top:8px"><div id="wiz"></div></main>
+
+<main class="band view" id="view-baukasten" style="padding-top:8px">
+  <section class="bau">
+    <div class="bauform" id="bauform"></div>
+    <aside class="bauout" id="bauout" aria-live="polite"></aside>
+  </section>
+  <section style="margin-top:40px">
+    <h2>How to weave it</h2>
+    <p class="lede" style="margin:0 0 16px">Sequence after chapter 4: read, grasp, send, hold, release. The emotes start in lower case because WoW puts the name in front. [object] is replaced by what stands above under “Upon what”.</p>
+    <div id="weave"></div>
+  </section>
+</main>
+
+<main class="band view" id="view-rechner" style="padding-top:8px">
+  <section class="top">
+    <div>
+      <label for="f">Formula</label>
+      <textarea id="f" class="g" spellcheck="false" autocomplete="off"></textarea>
+      <div class="keys" id="keys" aria-label="Insert sign"></div>
+      <p class="hint">Keyboard shortcuts work too: <code>-3x1-></code> becomes ─3×1→, <code>=></code> ⇒, <code>||</code> ‖, <code>\</code> ∖, <code>^.</code> 𝄐 (fermata), <code>1/2</code> before the arrow ½. Dots after ╲ ╱ ⊔ &lt; ↺ ✦ 𝄐 are notches.</p>
+      <div class="ex" id="ex"></div>
+      <div class="opts">
+        <div><label for="key">Key of the place ◇ (factor for stages marked ◇)</label><input id="key" type="number" min="0.1" step="0.1" value="1"></div>
+        <div><label for="src">Store of force ◆ with ↺</label>
+          <select id="src"><option value="120">stone, 120 vanyr</option><option value="180">stone, 180 vanyr</option><option value="255">stone, 255 vanyr</option><option value="330">stone, 330 vanyr</option></select></div>
+        <div><label for="feld">Field in paces (beyond it the sending stage doubles every three paces)</label><input id="feld" type="number" min="4" step="1" value="30"></div>
+        <div><label for="rate">Holding with 𝄐: vanyr per breath (silence: 0.15)</label><input id="rate" type="number" min="0" step="0.05" value="0.15"></div>
+      </div>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+  </section>
+
+  <section style="margin-top:32px">
+    <h2>In Leywielder notation</h2>
+    <p class="lede" style="margin:0">The same formula in the house script, set as a score: conditions above, stages below, the line between. Right-click the image to save it.</p>
+    <div class="leybox" id="ley"></div>
+  </section>
+
+  <section style="margin-top:40px">
+    <h2>Score</h2>
+    <div id="score"></div>
+  </section>
+
+  <section style="margin-top:40px">
+    <h2>Check</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+
+  <section style="margin-top:40px">
+    <details>
+      <summary>Under the hood</summary>
+      <p>This is how the program works, in the same three steps as any programming language:</p>
+      <p><b>1. Lexer:</b> splits the text into signs with meaning (tokens).</p>
+      <div class="toks" id="toks"></div>
+      <p><b>2. Parser:</b> checks the grammar and builds a tree from it. Only structure here, no signs any more.</p>
+      <pre id="ast"></pre>
+      <p><b>3. Interpreter:</b> walks the tree, reckons the cost and checks the rules from chapters 7 and 9. The result stands above.</p>
+    </details>
+    <details style="margin-top:16px">
+      <summary>The signs</summary>
+      <div class="legend" id="legend"></div>
+    </details>
+  </section>
+</main>
+
+<script>
