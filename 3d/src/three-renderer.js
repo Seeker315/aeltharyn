@@ -26,7 +26,7 @@ function loadModules() {
     modsP = Promise.all([
       import('./engrave.js').catch(() => null),
       import('./materials.js').catch(() => null),
-      new GLTFLoader().loadAsync(asset('../assets/tablett.glb')).catch(() => null),
+      new GLTFLoader().loadAsync(asset('../assets/tablett.gltf.json')).catch(() => null),
       fetch(asset('../assets/tab_ringprofil.json')).then(r => r.ok ? r.json() : null).catch(() => null),
       import('../assets/tab_ringprofil.mjs').catch(() => null),
     ]).then(([engrave, materials, gltf, profile, ringMod]) => ({ engrave, materials, gltf, profile, ringMod }));
