@@ -15,6 +15,7 @@ Bauplan: `CONTRACT.md` (v2). Vorgänger: `CONTRACT-v1-2026-11-27.md`.
 | Vertrag | v2 nach unabhängiger Prüfung (16 Befunde eingearbeitet) | Seeker gab frei |
 | Zielgerät | Desktop. "Das ist für WoW-Spieler, die spielen am Computer, mobil wäre Spielerei." Handy muss laufen, wird nicht optimiert | Seeker |
 | Lesbarkeit | Inschriften mindestens 9 px bei 1366 × 768, Kamera fast senkrecht (5°), FOV um 20° | Orchestrator nach Seeker |
+| Tiefe (Nachtrag) | Seeker: "zu flach, man merkt nicht, dass es 3D ist". Kamera 15° geneigt, Sichtfeld 32°, Ringstaffel 0,08 cm je Ring mit dunklen Wänden und Kontaktkante, Maus-Parallaxe ±4°/±5°, Licht von links oben. Schrift oben 8,6 px (knapp unter 9, bewusst; 22° hätte 7,7 px). Einstellbar: `?tilt= &fov= &step=` | Seeker wählte 15° |
 | Material | Variante b: kühl, kräftigere Adern, poliertes Mondsilber | Seeker |
 | Marmor | prozedural, Adern schwach (CC0 ambientCG Marble019 bleibt als Option `marble=cc0`) | Seeker |
 | Pilaster | kanneliert (A) mit Mondsichel-Kapitell (B), beides kombiniert | Seeker |

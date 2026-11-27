@@ -315,7 +315,7 @@ function createThree(layerEl, { onEvent } = {}) {
   // Kamera: Neigung und Sichtfeld (Sichtfeld bestimmt den Abstand, also die Stärke der Perspektive).
   // Per Adresse einstellbar: ?tilt=<Grad>&fov=<Grad> (Orchestrator, nach Seekers "zu flach")
   const camQ = (k, d, lo, hi) => { const v = parseFloat(QP.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const CAM = { tilt: camQ('tilt', 22, 0, 60) * DEG, dist: 20 / Math.tan(camQ('fov', 32, 8, 70) / 2 * DEG) };
+  const CAM = { tilt: camQ('tilt', 15, 0, 60) * DEG, dist: 20 / Math.tan(camQ('fov', 32, 8, 70) / 2 * DEG) };
   // Ringstaffel: innen höher, je Ring STEP cm über dem nächsten äußeren; Radiusring und Mitte je eine Stufe darüber
   const STEP = camQ('step', .08, 0, .3), DEEP = -1.2;      // Ringböden tief unter das Bett, damit gehobene Ringe nicht schweben
   // Maus-Parallaxe: Neigung ±4°, Drehung um Y ±5°, Nachlauf ~0,4 s
