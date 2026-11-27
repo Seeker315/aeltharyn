@@ -1,0 +1,12 @@
+/* Leywielder-Tablett, Gravurschriften (Teilmengen aus @fontsource 5.3.0, OFL 1.1, siehe LICENSE-*.txt).
+   Eigene Familiennamen "Ley …", damit sie nie mit Google-Fonts-Familien der Seite verwechselt werden.
+   engrave.js lädt dieselben Dateien selbst per FontFace; diese Datei ist für Seiten, die sie per CSS wollen. */
+@font-face{font-family:"Ley Cinzel";font-weight:600;font-style:normal;font-display:block;src:url(cinzel-600.woff2) format("woff2")}
+@font-face{font-family:"Ley Cinzel";font-weight:700;font-style:normal;font-display:block;src:url(cinzel-700.woff2) format("woff2")}
+@font-face{font-family:"Ley Cormorant";font-weight:500;font-style:normal;font-display:block;src:url(cormorant-500.woff2) format("woff2")}
+@font-face{font-family:"Ley Cormorant";font-weight:600;font-style:normal;font-display:block;src:url(cormorant-600.woff2) format("woff2")}
+/* Symbolschriften: jede enthält nur die Glyphen, die sie auf dem Tablett liefert */
+@font-face{font-family:"Ley Math";font-weight:400;font-display:block;src:url(noto-sans-math.woff2) format("woff2")}        /* ○◔◑◕● ~ ‖ ↺ ⌣ ψ ⊔ ╲ ⇒ — · < ◇ */
+@font-face{font-family:"Ley Symbols2";font-weight:400;font-display:block;src:url(noto-sans-symbols-2.woff2) format("woff2")} /* ✦ – */
+@font-face{font-family:"Ley Music";font-weight:400;font-display:block;src:url(noto-music.woff2) format("woff2")}            /* 𝄐 U+1D110 */
+@font-face{font-family:"Ley Sans";font-weight:400;font-display:block;src:url(noto-sans.woff2) format("woff2")}             /* ˄ ˅ (in keiner Symbolschrift) */

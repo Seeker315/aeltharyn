@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gravur-Test (engrave.js)</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:0;background:#1b1724;color:#ddd;font:14px system-ui,sans-serif}
+  header{display:flex;gap:12px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+  #pv{display:block;width:760px;height:760px;background:#cfc9da}
+  .strips{padding:12px}
+  .strips figure{margin:0 0 14px}
+  .strips canvas{display:block;max-width:100%;background:repeating-conic-gradient(#eee 0 25%,#ccc 0 50%) 0 0/16px 16px;image-rendering:auto}
+  .strips figcaption{font:12px monospace;color:#bbb;margin:2px 0}
+  pre{font:12px monospace;white-space:pre-wrap;padding:0 12px}
+</style>
+</head>
+<body>
+<header>
+  <label>Fall <select id="case"></select></label>
+  <label>Qualität <select id="q"><option value="4,4096">Desktop 4 / 4096</option><option value="2.5,2048">Handy 2,5 / 2048</option></select></label>
+  <label>Ansicht <select id="mode"><option value="color">Farbe</option><option value="height">Höhe</option><option value="lit">Höhe beleuchtet</option></select></label>
+  <label>Vorschau px/TU <select id="pp"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+  <span id="stat"></span>
+</header>
+<canvas id="pv"></canvas>
+<pre id="info"></pre>
+<div class="strips" id="strips"></div>
+<script type="module">
+import * as E from '../src/engrave.js';
+
+const TC = 380;
+const BAND = {kind:'#ddd8e5', dens:'#f6f4f8', amt:'#f6f4f8', temp:'#ebe7f0', move:'#e2dde9', form:'#f2eff5', dur:'#e9e5ee'};
+const fixtures = await (await fetch('../src/fixtures.json')).json();
+const sel = document.querySelector('#case');
+fixtures.forEach((f, i) => sel.add(new Option(f._case, i)));
+const P = new URLSearchParams(location.search);
+if (P.has('case')) sel.value = fixtures.findIndex(f => f._case === P.get('case'));
+if (P.has('q')) document.querySelector('#q').value = P.get('q');
+if (P.has('mode')) document.querySelector('#mode').value = P.get('mode');
+if (P.has('pp')) document.querySelector('#pp').value = P.get('pp');
+
+const st = await E.ready();
+window.__engrave = { ready: st };
+
+function bake(view, pxPerTU, maxW){
+  const out = { rings: [], times: {} };
+  const t0 = performance.now();
+  for (const r of view.rings){ const a = performance.now(); const t = E.ring(r, {pxPerTU, maxW}); out.times[r.key] = +(performance.now() - a).toFixed(1); out.rings.push({r, t}); }
+  out.times.allRings = +(performance.now() - t0).toFixed(1);
+  let a = performance.now(); out.scale = E.scale(view.scale, {pxPerTU, maxW}); out.times.scale = +(performance.now() - a).toFixed(1);
+  a = performance.now(); out.radius = E.radius(view.center, {pxPerTU, maxW}); out.times.radius = +(performance.now() - a).toFixed(1);
+  a = performance.now();
+  out.texts = {
+    name: E.text(view.plate.name, {font:'name', pxPerTU}),
+    force: E.text(view.force.label, {font:'force', pxPerTU}),
+    center: E.text(view.center.label, {font:'center', pxPerTU}),
+    shall: E.text('SHALL BE', {font:'side', pxPerTU}),
+    asis: E.text('AS IT IS', {font:'side', pxPerTU}),
+  };
+  out.times.texts = +(performance.now() - a).toFixed(1);
+  return out;
+}
+
+// Speicher: RGBA 4 Byte je Texel, zwei Texturen (Farbe + Höhe), Mipmaps ×4/3
+function memory(out){
+  const all = [...out.rings.map(x => x.t), out.scale, out.radius, ...Object.values(out.texts)];
+  const texels = all.reduce((s, t) => s + t.w * t.h, 0);
+  return { textures: all.length * 2, texels, MB_ohneMip: +(texels * 4 * 2 / 2**20).toFixed(1), MB_mitMip: +(texels * 4 * 2 * 4 / 3 / 2**20).toFixed(1),
+    sizes: all.map(t => `${t.w}x${t.h}`) };
+}
+
+const PX = new WeakMap();
+function pixels(cv){ if (!PX.has(cv)) { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(cv, 0, 0); PX.set(cv, x.getImageData(0, 0, cv.width, cv.height)); } return PX.get(cv); }
+
+// Streifen per Polartransformation zurück auf den Annulus
+function paintAnnulus(dst, S, tex, r0, r1, rotDeg, mode, band){
+  const src = pixels(mode === 'color' ? tex.color : tex.height), w = tex.w, h = tex.h, d = dst.data, N = dst.width, sc = N / 760;
+  const bc = band ? [parseInt(band.slice(1,3),16), parseInt(band.slice(3,5),16), parseInt(band.slice(5,7),16)] : null;
+  const ss = 2, lo = Math.floor((TC - r1) * sc), hi = Math.ceil((TC + r1) * sc);
+  const fetchPx = (x, y) => { // bilinear, x umlaufend
+    x -= .5; y -= .5; const x0 = Math.floor(x), y0 = Math.max(0, Math.min(h - 2, Math.floor(y))), fx = x - x0, fy = Math.max(0, Math.min(1, y - y0));
+    const xa = ((x0 % w) + w) % w, xb = (xa + 1) % w, o = [0,0,0,0];
+    for (let c = 0; c < 4; c++) o[c] = (src.data[(y0*w+xa)*4+c]*(1-fx) + src.data[(y0*w+xb)*4+c]*fx)*(1-fy) + (src.data[((y0+1)*w+xa)*4+c]*(1-fx) + src.data[((y0+1)*w+xb)*4+c]*fx)*fy;
+    return o; };
+  const C = P.get('clip') ? P.get('clip').split(',').map(v => Math.round(+v * sc)) : [lo, lo, hi, hi];   // clip in TU: x0,y0,x1,y1
+  for (let py = Math.max(lo, C[1]); py < Math.min(hi, C[3]); py++) for (let px = Math.max(lo, C[0]); px < Math.min(hi, C[2]); px++){
+    const rc = Math.hypot((px + .5) / sc - TC, (py + .5) / sc - TC);
+    if (rc < r0 - 1 / sc || rc > r1 + 1 / sc) continue;
+    let acc = [0,0,0,0], n = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++){
+      const X = (px + (i + .5) / ss) / sc - TC, Y = (py + (j + .5) / ss) / sc - TC, r = Math.hypot(X, Y);
+      if (r < r0 || r > r1) continue;
+      let a = Math.atan2(X, -Y) * 180 / Math.PI - rotDeg; a = ((a % 360) + 360) % 360;
+      const v = fetchPx(a / 360 * w, (r1 - r) / (r1 - r0) * h);
+      let rgb, al;
+      if (mode === 'color'){ al = v[3] / 255; rgb = bc ? [bc[0]*(1-al)+v[0]*al, bc[1]*(1-al)+v[1]*al, bc[2]*(1-al)+v[2]*al] : v; al = bc ? 1 : al; }
+      else { rgb = [v[0], v[0], v[0]]; al = 1; }
+      acc[0] += rgb[0]; acc[1] += rgb[1]; acc[2] += rgb[2]; acc[3] += al; n++;
+    }
+    if (!n) continue;
+    const k = (py * N + px) * 4, cov = n / (ss * ss), al = acc[3] / n * cov;
+    for (let c = 0; c < 3; c++) d[k + c] = d[k + c] * (1 - al) + (acc[c] / n) * al;
+  }
+}
+
+function lit(dst){ // Höhe als Relief schattieren (Licht von oben links)
+  const N = dst.width, d = dst.data, H = new Float32Array(N*N);
+  for (let i = 0; i < N*N; i++) H[i] = d[i*4] / 255;
+  for (let y = 1; y < N-1; y++) for (let x = 1; x < N-1; x++){
+    const i = y*N+x, gx = H[i+1]-H[i-1], gy = H[i+N]-H[i-N], v = Math.max(0, Math.min(255, 200 + (-gx - gy) * 900 - (0.5 - H[i]) * 120));
+    d[i*4] = d[i*4+1] = d[i*4+2] = v; }
+}
+
+function render(){
+  const f = fixtures[+sel.value], [pxPerTU, maxW] = document.querySelector('#q').value.split(',').map(Number);
+  const mode = document.querySelector('#mode').value, pp = +document.querySelector('#pp').value;
+  const out = bake(f, pxPerTU, maxW), mem = memory(out);
+  const pv = document.querySelector('#pv'), N = 760 * pp; pv.width = pv.height = N;
+  const ctx = pv.getContext('2d');
+  ctx.fillStyle = mode === 'color' ? '#f4f1f7' : '#808080'; ctx.fillRect(0, 0, N, N);
+  ctx.fillStyle = mode === 'color' ? '#e6e2ec' : '#808080'; ctx.beginPath(); ctx.arc(TC*pp, TC*pp, 298*pp, 0, 7); ctx.fill();
+  const img = ctx.getImageData(0, 0, N, N), pm = mode === 'lit' ? 'height' : mode;
+  paintAnnulus(img, null, out.scale, 266, 298, 0, pm, mode === 'color' ? '#e6e2ec' : null);
+  const rot0 = P.get('rot') === '0';
+  for (const {r, t} of out.rings) paintAnnulus(img, null, t, r.r0, r.r1, rot0 ? 0 : -r.sel * 360 / r.n, pm, mode === 'color' ? (r.measure ? '#efe9f8' : BAND[r.key] || '#f4f1f7') : null);
+  paintAnnulus(img, null, out.radius, 56, 74, 0, pm, mode === 'color' ? '#e6e2ec' : null);
+  if (mode === 'lit') lit(img);
+  ctx.putImageData(img, 0, 0);
+  // Mitte und flache Inschriften
+  ctx.fillStyle = mode === 'color' ? '#231b36' : '#808080'; ctx.beginPath(); ctx.arc(TC*pp, TC*pp, 52*pp, 0, 7); ctx.fill();
+  const flat = (t, x, y, rot = 0) => { const c = mode === 'color' ? t.color : t.height; ctx.save(); ctx.translate(x*pp, y*pp); ctx.rotate(rot*Math.PI/180);
+    ctx.drawImage(c, -t.tuW/2*pp, -t.tuH/2*pp, t.tuW*pp, t.tuH*pp); ctx.restore(); };
+  flat(out.texts.name, TC, TC - 334); flat(out.texts.force, TC, TC + 352); flat(out.texts.center, TC, TC + 34);
+  const pol = (r, a) => [TC + r*Math.sin(a*Math.PI/180), TC - r*Math.cos(a*Math.PI/180)];
+  flat(out.texts.shall, ...pol(290, -9.5), -9.5); flat(out.texts.asis, ...pol(290, 9.5), 9.5);
+  // Ley-Linie zur Orientierung
+  if (!rot0) ctx.strokeStyle = '#7b5cff'; else ctx.strokeStyle = 'transparent'; ctx.lineWidth = 1.5*pp; ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(TC*pp, (TC-76)*pp); ctx.lineTo(TC*pp, (TC-f.outerR-2)*pp); ctx.stroke(); ctx.globalAlpha = 1;
+
+  // Rohe Streifen
+  const box = document.querySelector('#strips'); box.innerHTML = '';
+  const show = (name, t) => { const fig = document.createElement('figure'); const cap = document.createElement('figcaption');
+    cap.textContent = `${name}: ${t.w} x ${t.h}`; fig.append(cap, t.color, t.height); t.color.style.width = t.height.style.width = Math.min(1500, t.w / 2) + 'px'; box.append(fig); };
+  out.rings.forEach(({r, t}) => show(`ring ${r.key} r ${r.r0.toFixed(1)}..${r.r1.toFixed(1)} n ${r.n}`, t));
+  show('scale', out.scale); show('radius', out.radius);
+  Object.entries(out.texts).forEach(([k, t]) => show(`text ${k} (${t.tuW.toFixed(0)} x ${t.tuH.toFixed(0)} TU)`, t));
+  // Naht: Sprung zwischen letzter und erster Spalte gegen den mittleren Sprung benachbarter Spalten (Farbe-Alpha und Höhe)
+  const seam = {};
+  const seamOf = (t) => { const r = {}; for (const [k, cv] of [['color', t.color], ['height', t.height]]){ const d = pixels(cv).data, w = t.w, h = t.h, ch = k === 'color' ? 3 : 0;
+      let s = 0, inner = 0, maxS = 0; for (let y = 0; y < h; y++){ const e = Math.abs(d[(y*w + w-1)*4+ch] - d[(y*w)*4+ch]); s += e; maxS = Math.max(maxS, e);
+        inner += (Math.abs(d[(y*w+1)*4+ch] - d[(y*w)*4+ch]) + Math.abs(d[(y*w+w-1)*4+ch] - d[(y*w+w-2)*4+ch])) / 2; }
+      r[k] = { seamMean: +(s / h).toFixed(2), seamMax: maxS, neighbourMean: +(inner / h).toFixed(2) }; } return r; };
+  out.rings.forEach(({r, t}) => seam[r.key] = seamOf(t)); seam.scale = seamOf(out.scale); seam.radius = seamOf(out.radius);
+  const info = { seam, case: f._case, pxPerTU, maxW, times_ms: out.times, memory: mem, fonts: st };
+  document.querySelector('#info').textContent = JSON.stringify(info, null, 1);
+  window.__engrave = { ...window.__engrave, info, done: true };
+}
+for (const id of ['#case', '#q', '#mode', '#pp']) document.querySelector(id).addEventListener('change', () => { window.__engrave.done = false; setTimeout(render, 0); });
+render();
+</script>
+</body>
+</html>
