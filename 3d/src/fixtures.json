@@ -1,8 +1,9 @@
 [
  {
-  "name": "start",
+  "_case": "Frostbolt",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 262,
   "rings": [
    {
@@ -23,18 +24,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -57,36 +61,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -109,30 +119,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -155,12 +170,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -183,30 +200,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -229,30 +251,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -275,48 +302,56 @@
       "id": "1",
       "glyph": "",
       "name": "4 paces",
+      "short": "4 paces",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "8 paces",
+      "short": "8 paces",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "12 paces",
+      "short": "12 paces",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "16 paces",
+      "short": "16 paces",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "20 paces",
+      "short": "20 paces",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "24 paces",
+      "short": "24 paces",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "32 paces",
+      "short": "32 paces",
       "sealed": false
      },
      {
       "id": "10",
       "glyph": "",
       "name": "40 paces",
+      "short": "40 paces",
       "sealed": false
      }
     ]
@@ -329,6 +364,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -348,19 +384,220 @@
     }
    ]
   },
-  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲·· ●˅˅~ ∖{◑˄, ⌒}",
   "force": {
-   "vanyr": 8.0,
+   "vanyr": 8,
+   "angle": -72.083,
    "label": "8 vanyr · about 27 mana"
   },
   "plate": {
    "name": "Frostbolt"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲·· ●˅˅~ ∖{◑˄, ⌒}"
  },
  {
-  "name": "Frostbolt",
-  "side": "then",
+  "_case": "Frostbolt, side now",
+  "side": "now",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 262,
   "rings": [
    {
@@ -381,18 +618,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -403,8 +643,8 @@
     "r0": 94,
     "r1": 126,
     "n": 6,
-    "sel": 5,
-    "other": 1,
+    "sel": 1,
+    "other": 5,
     "measure": false,
     "locked": false,
     "prop": true,
@@ -415,36 +655,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -455,8 +701,8 @@
     "r0": 128,
     "r1": 158,
     "n": 5,
-    "sel": 0,
-    "other": 3,
+    "sel": 3,
+    "other": 0,
     "measure": false,
     "locked": false,
     "prop": true,
@@ -467,30 +713,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -501,8 +752,8 @@
     "r0": 160,
     "r1": 176,
     "n": 2,
-    "sel": 0,
-    "other": 1,
+    "sel": 1,
+    "other": 0,
     "measure": false,
     "locked": false,
     "prop": true,
@@ -513,12 +764,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -541,30 +794,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -587,30 +845,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -633,48 +896,56 @@
       "id": "1",
       "glyph": "",
       "name": "4 paces",
+      "short": "4 paces",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "8 paces",
+      "short": "8 paces",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "12 paces",
+      "short": "12 paces",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "16 paces",
+      "short": "16 paces",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "20 paces",
+      "short": "20 paces",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "24 paces",
+      "short": "24 paces",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "32 paces",
+      "short": "32 paces",
       "sealed": false
      },
      {
       "id": "10",
       "glyph": "",
       "name": "40 paces",
+      "short": "40 paces",
       "sealed": false
      }
     ]
@@ -687,6 +958,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -706,19 +978,220 @@
     }
    ]
   },
-  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲·· ●˅˅~ ∖{◑˄, ⌒}",
   "force": {
-   "vanyr": 8.0,
+   "vanyr": 8,
+   "angle": -72.083,
    "label": "8 vanyr · about 27 mana"
   },
   "plate": {
    "name": "Frostbolt"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲·· ●˅˅~ ∖{◑˄, ⌒}"
  },
  {
-  "name": "Fireball",
+  "_case": "Fireball",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 262,
   "rings": [
    {
@@ -739,18 +1212,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -773,36 +1249,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -825,30 +1307,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -871,12 +1358,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -899,30 +1388,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -945,30 +1439,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -991,48 +1490,56 @@
       "id": "1",
       "glyph": "",
       "name": "4 paces",
+      "short": "4 paces",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "8 paces",
+      "short": "8 paces",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "12 paces",
+      "short": "12 paces",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "16 paces",
+      "short": "16 paces",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "20 paces",
+      "short": "20 paces",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "24 paces",
+      "short": "24 paces",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "32 paces",
+      "short": "32 paces",
       "sealed": false
      },
      {
       "id": "10",
       "glyph": "",
       "name": "40 paces",
+      "short": "40 paces",
       "sealed": false
      }
     ]
@@ -1045,6 +1552,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -1064,19 +1572,220 @@
     }
    ]
   },
-  "formula": "˄◔ ─2×1→ ˄◑ ─1×3→ ˄● ─2×2→╲··· ˄●~ ∖{⌒}",
   "force": {
-   "vanyr": 9.0,
+   "vanyr": 9,
+   "angle": -67.67,
    "label": "9 vanyr · about 30 mana"
   },
   "plate": {
    "name": "Fireball"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "˄◔ ─2×1→ ˄◑ ─1×3→ ˄● ─2×2→╲··· ˄●~ ∖{⌒}"
  },
  {
-  "name": "Frost Nova",
+  "_case": "Frost Nova",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 238,
   "rings": [
    {
@@ -1097,18 +1806,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -1131,36 +1843,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -1183,30 +1901,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -1229,12 +1952,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -1257,30 +1982,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -1303,30 +2033,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -1339,6 +2074,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -1358,19 +2094,1264 @@
     }
    ]
   },
-  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3⇒⊔·· ●˅˅ ‖ ∖{◑˄, ⌒}",
   "force": {
-   "vanyr": 16.0,
+   "vanyr": 16,
+   "angle": -46.111,
    "label": "16 vanyr · about 53 mana"
   },
   "plate": {
    "name": "Frost Nova"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─1×1→ ◑˄~ ─1×3⇒⊔·· ●˅˅ ‖ ∖{◑˄, ⌒}"
  },
  {
-  "name": "Blizzard",
+  "_case": "Frost Nova, radius 4",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
+  "outerR": 238,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "short": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "short": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "short": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "short": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "short": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "short": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "short": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "short": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "short": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 0,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "short": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "short": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "short": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "short": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "short": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "short": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "short": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 2,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "short": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "short": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "short": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "short": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "short": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "short": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "short": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "short": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "short": "Bound",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": true,
+   "area": true,
+   "rad": 4,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "label": "spared",
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "force": {
+   "vanyr": 64,
+   "angle": 5.834,
+   "label": "64 vanyr · about 213 mana"
+  },
+  "plate": {
+   "name": "Lasting Frost Circle"
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─1×1→ ◑˄~ ─1×3⇒⊔···· ●˅˅ ‖ ∖{◑˄, ⌒}"
+ },
+ {
+  "_case": "Frost Nova, radius 4, not spared",
+  "side": "then",
+  "busy": false,
+  "reduceMotion": false,
+  "outerR": 238,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "short": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "short": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "short": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 5,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "short": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "short": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "short": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "short": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "short": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "short": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 0,
+    "other": 3,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "short": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "short": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "short": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "short": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "short": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 1,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "short": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "short": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 2,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "short": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "short": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "short": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "short": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "short": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 1,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "short": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "short": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "short": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "short": "Bound",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": false,
+   "area": true,
+   "rad": 4,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "label": "not spared",
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "force": {
+   "vanyr": 64,
+   "angle": 5.834,
+   "label": "64 vanyr · about 213 mana"
+  },
+  "plate": {
+   "name": "Lasting Frost Circle"
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─1×1→ ◑˄~ ─1×3⇒⊔···· ●˅˅ ‖ ∖{◑˄}"
+ },
+ {
+  "_case": "Blizzard",
+  "side": "then",
+  "busy": false,
+  "reduceMotion": false,
   "outerR": 264,
   "rings": [
    {
@@ -1391,18 +3372,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -1425,36 +3409,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -1477,30 +3467,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -1523,12 +3518,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -1551,30 +3548,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -1597,30 +3599,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -1643,48 +3650,56 @@
       "id": "1",
       "glyph": "",
       "name": "4 paces",
+      "short": "4 paces",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "8 paces",
+      "short": "8 paces",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "12 paces",
+      "short": "12 paces",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "16 paces",
+      "short": "16 paces",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "20 paces",
+      "short": "20 paces",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "24 paces",
+      "short": "24 paces",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "32 paces",
+      "short": "32 paces",
       "sealed": false
      },
      {
       "id": "10",
       "glyph": "",
       "name": "40 paces",
+      "short": "40 paces",
       "sealed": false
      }
     ]
@@ -1707,36 +3722,42 @@
       "id": "2",
       "glyph": "",
       "name": "2 waves",
+      "short": "2 waves",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "3 waves",
+      "short": "3 waves",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "4 waves",
+      "short": "4 waves",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "5 waves",
+      "short": "5 waves",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "6 waves",
+      "short": "6 waves",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "8 waves",
+      "short": "8 waves",
       "sealed": false
      }
     ]
@@ -1749,6 +3770,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -1768,19 +3790,220 @@
     }
    ]
   },
-  "formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲···⊔·· ●˅˅~ ↺···𝄐 ∖{◑˄, ⌒}",
   "force": {
-   "vanyr": 96.0,
+   "vanyr": 96,
+   "angle": 21.027,
    "label": "96 vanyr · about 320 mana"
   },
   "plate": {
    "name": "Blizzard"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─1×1→ ◑˄~ ─1×3→ ●˅˅ ─2×2→╲···⊔·· ●˅˅~ ↺···𝄐 ∖{◑˄, ⌒}"
  },
  {
-  "name": "Arcane Missiles",
+  "_case": "Arcane Missiles",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 264,
   "rings": [
    {
@@ -1801,18 +4024,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -1835,24 +4061,28 @@
       "id": "1",
       "glyph": "✦·",
       "name": "a spark",
+      "short": "a spark",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "✦··",
       "name": "a little force",
+      "short": "a little force",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "✦···",
       "name": "gathered force",
+      "short": "gathered force",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "✦····",
       "name": "much force",
+      "short": "much force",
       "sealed": false
      }
     ]
@@ -1864,7 +4094,7 @@
     "r1": 149.245,
     "n": 1,
     "sel": 0,
-    "other": 0,
+    "other": null,
     "measure": false,
     "locked": true,
     "prop": false,
@@ -1875,6 +4105,7 @@
       "id": "x",
       "glyph": "",
       "name": "free force has no warmth",
+      "short": "free force has no war…",
       "sealed": false
      }
     ]
@@ -1886,7 +4117,7 @@
     "r1": 165.449,
     "n": 1,
     "sel": 0,
-    "other": 0,
+    "other": null,
     "measure": false,
     "locked": true,
     "prop": false,
@@ -1897,6 +4128,7 @@
       "id": "x",
       "glyph": "",
       "name": "",
+      "short": "",
       "sealed": false
      }
     ]
@@ -1919,30 +4151,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -1965,30 +4202,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -2011,48 +4253,56 @@
       "id": "1",
       "glyph": "",
       "name": "4 paces",
+      "short": "4 paces",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "8 paces",
+      "short": "8 paces",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "12 paces",
+      "short": "12 paces",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "16 paces",
+      "short": "16 paces",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "20 paces",
+      "short": "20 paces",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "24 paces",
+      "short": "24 paces",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "32 paces",
+      "short": "32 paces",
       "sealed": false
      },
      {
       "id": "10",
       "glyph": "",
       "name": "40 paces",
+      "short": "40 paces",
       "sealed": false
      }
     ]
@@ -2075,36 +4325,42 @@
       "id": "2",
       "glyph": "",
       "name": "2 waves",
+      "short": "2 waves",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "",
       "name": "3 waves",
+      "short": "3 waves",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "",
       "name": "4 waves",
+      "short": "4 waves",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "5 waves",
+      "short": "5 waves",
       "sealed": false
      },
      {
       "id": "6",
       "glyph": "",
       "name": "6 waves",
+      "short": "6 waves",
       "sealed": false
      },
      {
       "id": "8",
       "glyph": "",
       "name": "8 waves",
+      "short": "8 waves",
       "sealed": false
      }
     ]
@@ -2117,6 +4373,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -2136,19 +4393,220 @@
     }
    ]
   },
-  "formula": "✦· ─1×½→ ✦·· ─1×4→ ✦··· ─2×2→╲··· ✦···~ ↺···𝄐 ∖{⌒}",
   "force": {
    "vanyr": 25.5,
+   "angle": -28.646,
    "label": "25.5 vanyr · about 85 mana"
   },
   "plate": {
    "name": "Arcane Missiles"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "✦· ─1×½→ ✦·· ─1×4→ ✦··· ─2×2→╲··· ✦···~ ↺···𝄐 ∖{⌒}"
  },
  {
-  "name": "Conjure Water",
+  "_case": "Conjure Water",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 262,
   "rings": [
    {
@@ -2169,18 +4627,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -2203,36 +4664,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -2255,30 +4722,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -2301,12 +4773,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -2329,30 +4803,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -2375,30 +4854,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -2421,24 +4905,28 @@
       "id": "0.5",
       "glyph": "",
       "name": "the place helps",
+      "short": "the place helps",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "",
       "name": "an ordinary place",
+      "short": "an ordinary place",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "the place is against it",
+      "short": "the place is against …",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "strongly against",
+      "short": "strongly against",
       "sealed": false
      }
     ]
@@ -2451,6 +4939,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -2470,19 +4959,220 @@
     }
    ]
   },
-  "formula": "○˄~ ─3◇×1→ ◑˄~ ─1×3→ ◕˅~ ─3×2⇒ ●˅ ‖ ∖{◑˄, ●˅˅, ⌒}",
   "force": {
-   "vanyr": 12.0,
+   "vanyr": 12,
+   "angle": -56.89,
    "label": "12 vanyr · about 40 mana"
   },
   "plate": {
    "name": "Conjure Water"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "○˄~ ─3◇×1→ ◑˄~ ─1×3→ ◕˅~ ─3×2⇒ ●˅ ‖ ∖{◑˄, ●˅˅, ⌒}"
  },
  {
-  "name": "Water to ice",
+  "_case": "Water to ice",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 262,
   "rings": [
    {
@@ -2503,18 +5193,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -2537,36 +5230,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -2589,30 +5288,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -2635,12 +5339,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -2663,30 +5369,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -2709,30 +5420,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -2755,24 +5471,28 @@
       "id": "0.5",
       "glyph": "",
       "name": "the place helps",
+      "short": "the place helps",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "",
       "name": "an ordinary place",
+      "short": "an ordinary place",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "",
       "name": "the place is against it",
+      "short": "the place is against …",
       "sealed": false
      },
      {
       "id": "5",
       "glyph": "",
       "name": "strongly against",
+      "short": "strongly against",
       "sealed": false
      }
     ]
@@ -2785,6 +5505,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -2804,19 +5525,220 @@
     }
    ]
   },
-  "formula": "●˅ ─2◇×2⇒ ●˅˅ ‖ ∖{⌒}",
   "force": {
-   "vanyr": 4.0,
+   "vanyr": 4,
+   "angle": -98.055,
    "label": "4 vanyr · about 13 mana"
   },
   "plate": {
    "name": "Water to ice"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "●˅ ─2◇×2⇒ ●˅˅ ‖ ∖{⌒}"
  },
  {
-  "name": "Kindle a candle",
+  "_case": "Kindle a candle",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 238,
   "rings": [
    {
@@ -2837,18 +5759,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -2871,36 +5796,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -2923,30 +5854,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -2969,12 +5905,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -2997,30 +5935,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -3043,30 +5986,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -3079,6 +6027,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -3098,19 +6047,220 @@
     }
    ]
   },
-  "formula": "˅ ─1×1→ ◑˄ ─1×1⇒ ●˄ ‖ ∖{˄˄, ⌒}",
   "force": {
-   "vanyr": 2.0,
+   "vanyr": 2,
+   "angle": -124.028,
    "label": "2 vanyr · about 7 mana"
   },
   "plate": {
    "name": "Kindle a candle"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "˅ ─1×1→ ◑˄ ─1×1⇒ ●˄ ‖ ∖{˄˄, ⌒}"
  },
  {
-  "name": "Sharpen a blade",
+  "_case": "Sharpen a blade",
   "side": "then",
   "busy": false,
+  "reduceMotion": false,
   "outerR": 238,
   "rings": [
    {
@@ -3131,18 +6281,21 @@
       "id": "thing",
       "glyph": "",
       "name": "a thing",
+      "short": "a thing",
       "sealed": false
      },
      {
       "id": "spark",
       "glyph": "",
       "name": "free force",
+      "short": "free force",
       "sealed": false
      },
      {
       "id": "psi",
       "glyph": "",
       "name": "read · sealed",
+      "short": "read · sealed",
       "sealed": true
      }
     ]
@@ -3165,36 +6318,42 @@
       "id": "null",
       "glyph": "–",
       "name": "any",
+      "short": "any",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "○",
       "name": "scattered",
+      "short": "scattered",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "◔",
       "name": "a little gathered",
+      "short": "a little gathered",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "◑",
       "name": "half gathered",
+      "short": "half gathered",
       "sealed": false
      },
      {
       "id": "3",
       "glyph": "◕",
       "name": "nearly gathered",
+      "short": "nearly gathered",
       "sealed": false
      },
      {
       "id": "4",
       "glyph": "●",
       "name": "fully gathered",
+      "short": "fully gathered",
       "sealed": false
      }
     ]
@@ -3217,30 +6376,35 @@
       "id": "-2",
       "glyph": "˅˅",
       "name": "cold twice over",
+      "short": "cold twice over",
       "sealed": false
      },
      {
       "id": "-1",
       "glyph": "˅",
       "name": "cool",
+      "short": "cool",
       "sealed": false
      },
      {
       "id": "0",
       "glyph": "·",
       "name": "neither",
+      "short": "neither",
       "sealed": false
      },
      {
       "id": "1",
       "glyph": "˄",
       "name": "warm",
+      "short": "warm",
       "sealed": false
      },
      {
       "id": "2",
       "glyph": "˄˄",
       "name": "hot",
+      "short": "hot",
       "sealed": false
      }
     ]
@@ -3263,12 +6427,14 @@
       "id": "false",
       "glyph": "—",
       "name": "still",
+      "short": "still",
       "sealed": false
      },
      {
       "id": "true",
       "glyph": "~",
       "name": "moving",
+      "short": "moving",
       "sealed": false
      }
     ]
@@ -3291,30 +6457,35 @@
       "id": "here",
       "glyph": "·",
       "name": "Here, before me",
+      "short": "Here, before me",
       "sealed": false
      },
      {
       "id": "bolt",
       "glyph": "╲",
       "name": "Bolt at a target",
+      "short": "Bolt at a target",
       "sealed": false
      },
      {
       "id": "nova",
       "glyph": "⊔",
       "name": "Area around me",
+      "short": "Area around me",
       "sealed": false
      },
      {
       "id": "cone",
       "glyph": "<",
       "name": "Cone before me",
+      "short": "Cone before me",
       "sealed": false
      },
      {
       "id": "zone",
       "glyph": "╲⊔",
       "name": "Area at the target",
+      "short": "Area at the target",
       "sealed": false
      }
     ]
@@ -3337,30 +6508,35 @@
       "id": "once",
       "glyph": "~",
       "name": "Once, then it falls",
+      "short": "Once, then it falls",
       "sealed": false
      },
      {
       "id": "stay",
       "glyph": "‖",
       "name": "Stays put",
+      "short": "Stays put",
       "sealed": false
      },
      {
       "id": "hold",
       "glyph": "𝄐",
       "name": "Held",
+      "short": "Held",
       "sealed": false
      },
      {
       "id": "repeat",
       "glyph": "↺",
       "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
       "sealed": false
      },
      {
       "id": "bind",
       "glyph": "⌣",
       "name": "Bound",
+      "short": "Bound",
       "sealed": false
      }
     ]
@@ -3373,6 +6549,7 @@
    "r0": 56,
    "r1": 74,
    "pool": 52,
+   "label": "spared",
    "options": [
     {
      "v": 1,
@@ -3392,13 +6569,736 @@
     }
    ]
   },
-  "formula": "◔ ─4×1→ ◑ ─2×2⇒ ● ‖ ∖{⌒} ⌣",
   "force": {
-   "vanyr": 8.0,
+   "vanyr": 8,
+   "angle": -72.083,
    "label": "8 vanyr · about 27 mana"
   },
   "plate": {
    "name": "Sharpen a blade"
-  }
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "◔ ─4×1→ ◑ ─2×2⇒ ● ‖ ∖{⌒} ⌣"
+ },
+ {
+  "_case": "leer (then = now)",
+  "side": "then",
+  "busy": false,
+  "reduceMotion": false,
+  "outerR": 238,
+  "rings": [
+   {
+    "key": "kind",
+    "label": "What is worked",
+    "r0": 76,
+    "r1": 92,
+    "n": 3,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": true,
+    "items": [
+     {
+      "id": "thing",
+      "glyph": "",
+      "name": "a thing",
+      "short": "a thing",
+      "sealed": false
+     },
+     {
+      "id": "spark",
+      "glyph": "",
+      "name": "free force",
+      "short": "free force",
+      "sealed": false
+     },
+     {
+      "id": "psi",
+      "glyph": "",
+      "name": "read · sealed",
+      "short": "read · sealed",
+      "sealed": true
+     }
+    ]
+   },
+   {
+    "key": "dens",
+    "label": "How gathered",
+    "r0": 94,
+    "r1": 126,
+    "n": 6,
+    "sel": 2,
+    "other": 2,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "null",
+      "glyph": "–",
+      "name": "any",
+      "short": "any",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "○",
+      "name": "scattered",
+      "short": "scattered",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "◔",
+      "name": "a little gathered",
+      "short": "a little gathered",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "◑",
+      "name": "half gathered",
+      "short": "half gathered",
+      "sealed": false
+     },
+     {
+      "id": "3",
+      "glyph": "◕",
+      "name": "nearly gathered",
+      "short": "nearly gathered",
+      "sealed": false
+     },
+     {
+      "id": "4",
+      "glyph": "●",
+      "name": "fully gathered",
+      "short": "fully gathered",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "temp",
+    "label": "How warm",
+    "r0": 128,
+    "r1": 158,
+    "n": 5,
+    "sel": 2,
+    "other": 2,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "-2",
+      "glyph": "˅˅",
+      "name": "cold twice over",
+      "short": "cold twice over",
+      "sealed": false
+     },
+     {
+      "id": "-1",
+      "glyph": "˅",
+      "name": "cool",
+      "short": "cool",
+      "sealed": false
+     },
+     {
+      "id": "0",
+      "glyph": "·",
+      "name": "neither",
+      "short": "neither",
+      "sealed": false
+     },
+     {
+      "id": "1",
+      "glyph": "˄",
+      "name": "warm",
+      "short": "warm",
+      "sealed": false
+     },
+     {
+      "id": "2",
+      "glyph": "˄˄",
+      "name": "hot",
+      "short": "hot",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "move",
+    "label": "Moving or still",
+    "r0": 160,
+    "r1": 176,
+    "n": 2,
+    "sel": 0,
+    "other": 0,
+    "measure": false,
+    "locked": false,
+    "prop": true,
+    "thin": true,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "false",
+      "glyph": "—",
+      "name": "still",
+      "short": "still",
+      "sealed": false
+     },
+     {
+      "id": "true",
+      "glyph": "~",
+      "name": "moving",
+      "short": "moving",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "form",
+    "label": "Where",
+    "r0": 178,
+    "r1": 208,
+    "n": 5,
+    "sel": 0,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "here",
+      "glyph": "·",
+      "name": "Here, before me",
+      "short": "Here, before me",
+      "sealed": false
+     },
+     {
+      "id": "bolt",
+      "glyph": "╲",
+      "name": "Bolt at a target",
+      "short": "Bolt at a target",
+      "sealed": false
+     },
+     {
+      "id": "nova",
+      "glyph": "⊔",
+      "name": "Area around me",
+      "short": "Area around me",
+      "sealed": false
+     },
+     {
+      "id": "cone",
+      "glyph": "<",
+      "name": "Cone before me",
+      "short": "Cone before me",
+      "sealed": false
+     },
+     {
+      "id": "zone",
+      "glyph": "╲⊔",
+      "name": "Area at the target",
+      "short": "Area at the target",
+      "sealed": false
+     }
+    ]
+   },
+   {
+    "key": "dur",
+    "label": "How long",
+    "r0": 210,
+    "r1": 238,
+    "n": 5,
+    "sel": 4,
+    "other": null,
+    "measure": false,
+    "locked": false,
+    "prop": false,
+    "thin": false,
+    "labelOnly": false,
+    "items": [
+     {
+      "id": "once",
+      "glyph": "~",
+      "name": "Once, then it falls",
+      "short": "Once, then it falls",
+      "sealed": false
+     },
+     {
+      "id": "stay",
+      "glyph": "‖",
+      "name": "Stays put",
+      "short": "Stays put",
+      "sealed": false
+     },
+     {
+      "id": "hold",
+      "glyph": "𝄐",
+      "name": "Held",
+      "short": "Held",
+      "sealed": false
+     },
+     {
+      "id": "repeat",
+      "glyph": "↺",
+      "name": "Repeats while I hold",
+      "short": "Repeats while I hold",
+      "sealed": false
+     },
+     {
+      "id": "bind",
+      "glyph": "⌣",
+      "name": "Bound",
+      "short": "Bound",
+      "sealed": false
+     }
+    ]
+   }
+  ],
+  "center": {
+   "spare": false,
+   "area": false,
+   "rad": 2,
+   "r0": 56,
+   "r1": 74,
+   "pool": 52,
+   "label": "not spared",
+   "options": [
+    {
+     "v": 1,
+     "label": "4 paces"
+    },
+    {
+     "v": 2,
+     "label": "8 paces"
+    },
+    {
+     "v": 3,
+     "label": "12 paces"
+    },
+    {
+     "v": 4,
+     "label": "16 paces"
+    }
+   ]
+  },
+  "force": {
+   "vanyr": 8,
+   "angle": -72.083,
+   "label": "8 vanyr · about 27 mana"
+  },
+  "plate": {
+   "name": "Sharpen a blade"
+  },
+  "scale": {
+   "r0": 266,
+   "r1": 298,
+   "max": 3000,
+   "ticks": [
+    {
+     "v": 1,
+     "angle": -150,
+     "major": true,
+     "label": "1"
+    },
+    {
+     "v": 2,
+     "angle": -124.028,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3,
+     "angle": -108.835,
+     "major": true,
+     "label": "3"
+    },
+    {
+     "v": 4,
+     "angle": -98.055,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 5,
+     "angle": -89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 6,
+     "angle": -82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 7,
+     "angle": -77.086,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 8,
+     "angle": -72.083,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 9,
+     "angle": -67.67,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 10,
+     "angle": -63.722,
+     "major": true,
+     "label": "10"
+    },
+    {
+     "v": 20,
+     "angle": -37.749,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 30,
+     "angle": -22.557,
+     "major": true,
+     "label": "30"
+    },
+    {
+     "v": 40,
+     "angle": -11.777,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 50,
+     "angle": -3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 60,
+     "angle": 3.416,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 70,
+     "angle": 9.192,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 80,
+     "angle": 14.195,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 90,
+     "angle": 18.609,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 100,
+     "angle": 22.557,
+     "major": true,
+     "label": "100"
+    },
+    {
+     "v": 200,
+     "angle": 48.529,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 300,
+     "angle": 63.722,
+     "major": true,
+     "label": "300"
+    },
+    {
+     "v": 400,
+     "angle": 74.501,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 500,
+     "angle": 82.862,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 600,
+     "angle": 89.694,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 700,
+     "angle": 95.47,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 800,
+     "angle": 100.474,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 900,
+     "angle": 104.887,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 1000,
+     "angle": 108.835,
+     "major": true,
+     "label": "1,000"
+    },
+    {
+     "v": 2000,
+     "angle": 134.807,
+     "major": false,
+     "label": ""
+    },
+    {
+     "v": 3000,
+     "angle": 150,
+     "major": true,
+     "label": "3,000"
+    }
+   ],
+   "marks": [
+    {
+     "v": 30,
+     "angle": -22.557,
+     "label": "apprentice"
+    },
+    {
+     "v": 2500,
+     "angle": 143.168,
+     "label": "magister"
+    }
+   ]
+  },
+  "_formula": "◔",
+  "_note": "leere Formel: force und plate tragen den letzten Stand weiter (Vertrag 3)"
  }
 ]
