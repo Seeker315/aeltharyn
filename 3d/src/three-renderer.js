@@ -14,6 +14,7 @@ const QP = new URLSearchParams(location.search);
 const MAT_VARIANT = ['a', 'b', 'c'].includes(QP.get('v')) ? QP.get('v') : 'b';
 const MAT_OPTS = { veins: ['weak', 'mid', 'strong'].includes(QP.get('veins')) ? QP.get('veins') : 'weak',
                    marble: QP.get('marble') === 'cc0' ? 'cc0' : 'proc' };
+const EXPOSURE_K = +(QP.get('exp') || 1);
 const KEEP_ON_RECONF = new Set(['kind', 'form', 'dur']);
 const DUR = { select: 0.32, bead: 0.7, side: 0.6, unfold: 0.55, reconfigure: 1.6 };
 const ZETA = 0.62, SETTLE = 5.5;   // Feder: Dämpfung und Abklingmaß (e^-5.5 ≈ 0,4 % Rest am Ende)
@@ -340,7 +341,7 @@ function createThree(layerEl, { onEvent } = {}) {
     const t = new THREE.CanvasTexture(cv);
     if (isHeight) { t.colorSpace = THREE.NoColorSpace; t.format = THREE.RedFormat; } else t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
-    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
     owned.texs.add(t); const b = Math.round(cv.width * cv.height * (isHeight ? 1 : 4) * 4 / 3); texSize.set(t, b); texBytes += b;
     renderer.initTexture(t);
@@ -348,17 +349,57 @@ function createThree(layerEl, { onEvent } = {}) {
     return t;
   }
   function freeTex(t) { if (!t) return; t.dispose(); owned.texs.delete(t); texBytes -= texSize.get(t) || 0; texSize.delete(t); }
-  function bakeTextures(out, ink) { if (ink) inkUp(out.color); return { color: canvasTex(out.color, false), height: canvasTex(out.height, true), w: out.w, h: out.h }; }
-  // Lesbarkeit der Streifengravur (Phase 2): dünne Striche verlieren in den Mipmaps Deckung und wirken im Marmor blass.
-  // Darum Deckung angehoben (a' = 1 − (1 − a)^INK_A) und Ton zum Gravurton gezogen (INK_MIX). Abstufung (gesiegelt heller) bleibt.
-  const INK_A = 2.2, INK_MIX = .45;
+  // Streifen: Texeldichte isotrop (Phase 3). C zeichnet radial ~4× dichter als entlang des Umfangs; an den Bilddiagonalen
+  // wählte die GPU dadurch zu grobe Mip-Stufen. Höhe darum auf np2((r1 − r0) · w / (2π·r1)), mindestens 32.
+  function isoStrip(out, r0, r1) {
+    const want = Math.max(32, np2((r1 - r0) * out.w / (2 * Math.PI * r1)));
+    if (!(want < out.h)) return out;
+    const shrink = cv => { const c = mkCanvas(out.w, want), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(cv, 0, 0, out.w, want); try { cv.width = cv.height = 1; } catch (e) {} return c; };
+    return Object.assign({}, out, { color: shrink(out.color), height: shrink(out.height), h: want });
+  }
+  function bakeTextures(out, ink, r0, r1) {
+    if (r1 && QP.get('iso') !== '0') out = isoStrip(out, r0, r1);   // ?iso=0 nur zum Vergleich
+    if (ink) inkUp(out.color);
+    return { color: canvasTex(out.color, false), height: canvasTex(out.height, true), w: out.w, h: out.h };
+  }
+  // ringStone (D) setzt needsUpdate, wenn Anisotropie oder Farbraum anders sind; die Canvas sind dann schon freigegeben.
+  // Darum die Versionsnummern danach zurücksetzen (hochgeladen ist längst) und unsere Anisotropie behalten.
+  function stoneFor(tex) {
+    const keep = [tex.color, tex.height].map(t => [t, t.version, t.source.version, t.anisotropy]);
+    const m = M.ringStone({ color: tex.color, height: tex.height });
+    for (const [t, v, sv, an] of keep) { t.version = v; t.source.version = sv; t.anisotropy = an; }
+    return lightRing(m);
+  }
+  // Ringe heller als der Plattenmarmor (Phase 3): weniger Adern, hellerer Grund, damit die Gravur ≥ 7:1 erreicht
+  const RING_BODY_B = new THREE.Color('#eef0f5'), RING_VEIN = .3;
+  function lightRing(m) {
+    const orig = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => { if (orig) orig.call(m, sh, r);
+      if (sh.uniforms.uVeinK) { sh.uniforms.uVeinK = { value: sh.uniforms.uVeinK.value * RING_VEIN }; sh.uniforms.uFineK = { value: sh.uniforms.uFineK.value * RING_VEIN };
+        sh.uniforms.uBodyB = { value: RING_BODY_B }; } };
+    return m;
+  }
+  // Lesbarkeit der Streifengravur: Deckung angehoben (a' = 1 − (1 − a)^INK_A); Ton nach Helligkeit zum Gravurton gezogen:
+  // Inschrift, Glyphe, Kanten voll dunkel, gesiegelte (helle) Felder bleiben sichtbar heller.
+  const INK_A = 3.2, INK_GROW = .95, INK_DARK = '#201a33';
   function inkUp(cv) {
     const ctx = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
-    const img = ctx.getImageData(0, 0, w, h), d = img.data, ink = new THREE.Color(M.engraveColor || INK);
+    const img = ctx.getImageData(0, 0, w, h), d = img.data, ink = new THREE.Color(INK_DARK);
     const sr = ink.clone().convertLinearToSRGB(), tr = sr.r * 255, tg = sr.g * 255, tb = sr.b * 255;
     for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (!a) continue;
-      d[i] += (tr - d[i]) * INK_MIX; d[i + 1] += (tg - d[i + 1]) * INK_MIX; d[i + 2] += (tb - d[i + 2]) * INK_MIX;
+      const L = (d[i] + d[i + 1] + d[i + 2]) / 765, q = Math.min(1, Math.max(0, (L - .5) / .3)), k = .92 * (1 - q * q * (3 - 2 * q)) + .25 * q * q * (3 - 2 * q);
+      d[i] += (tr - d[i]) * k; d[i + 1] += (tg - d[i + 1]) * k; d[i + 2] += (tb - d[i + 2]) * k;
       d[i + 3] = 255 * (1 - Math.pow(1 - a / 255, INK_A)); }
+    // leicht verbreitern (3×3-Maximum, 85 %): Striche der kleinen Inschriften sind sonst nur gut ein Bildpunkt breit
+    const src = new Uint8ClampedArray(w * h); for (let i = 0; i < w * h; i++) src[i] = d[i * 4 + 3];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; let m = 0;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) { const v = src[yy * w + ((x + dx + w) % w)]; if (v > m) m = v; } }
+      const nv = Math.max(src[i], m * INK_GROW); if (nv > src[i]) { if (!src[i]) { const j = i * 4; let best = -1;
+          for (let dy = -1; dy <= 1 && best < 0; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; const k = yy * w + ((x + dx + w) % w); if (src[k] === m) { best = k; break; } }
+          if (best >= 0) { d[j] = d[best * 4]; d[j + 1] = d[best * 4 + 1]; d[j + 2] = d[best * 4 + 2]; } }
+        d[i * 4 + 3] = nv; } }
     ctx.putImageData(img, 0, 0);
   }
 
@@ -373,6 +414,21 @@ function createThree(layerEl, { onEvent } = {}) {
     glowTex = new THREE.CanvasTexture(c); glowTex.colorSpace = THREE.SRGBColorSpace; owned.texs.add(glowTex); return glowTex;
   }
   let glowMat, glowMatNow, lockMat, dimMat, focusMat, leyLineMat, leyLineMatNow, leyHaloMat, sigilMat, rimOn, markThen, markNow;
+  let frameMat, moonMat, bandMat, bandMatNow, gemNowMat, gemEdge, gemEdgeNow;
+  // Klon mit Ds Shader-Eingriff (clone() übernimmt onBeforeCompile nicht)
+  const cloneMat = m => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; return Mt(c); };
+  // Gravur des gewählten Felds: dieselbe Farbtextur als Maske, violett und kräftig, mit leichtem Glimmen aus einer groben Mip-Stufe
+  function inkMaterial() {
+    return Mt(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+      uniforms: { map: { value: null }, ink: { value: new THREE.Color('#4a2fb0') }, glow: { value: new THREE.Color('#9a84f0') }, glowK: { value: .55 }, op: { value: 1 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D map; uniform vec3 ink; uniform vec3 glow; uniform float glowK; uniform float op; varying vec2 vUv;
+        void main(){ float a = texture2D(map, vUv).a; float g = clamp(texture2D(map, vUv, 2.5).a * 2.0, 0.0, 1.0) * glowK;
+          float al = max(a, g); if (al < .004) discard; gl_FragColor = vec4(mix(glow, ink, a / max(al, 1e-3)), al * op);
+          #include <colorspace_fragment>
+        }` }));
+  }
   function makeOwnMaterials() {
     const basic = o => Mt(new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false }, o)));
     if (M.selectGlow) { glowMat = M.selectGlow; glowMatNow = M.selectGlow; }
@@ -380,9 +436,19 @@ function createThree(layerEl, { onEvent } = {}) {
     lockMat = basic({ color: 0x2a2438, opacity: .12 });
     dimMat = basic({ color: 0xece8f0, opacity: .65 });
     focusMat = basic({ color: 0x7b5cff, opacity: .95 });
-    leyLineMat = Mt(M.leyGlow.clone()); leyLineMatNow = Mt(M.leyGlowNow.clone()); leyLineMat.transparent = leyLineMatNow.transparent = true;
-    leyHaloMat = basic({ color: 0x7b5cff, opacity: .5, map: glowTexture() });
-    sigilMat = Mt(M.moonsilver.clone());
+    leyLineMat = Mt(M.leyGlow.clone()); leyLineMat.transparent = true; leyLineMat.depthWrite = false;
+    leyLineMatNow = basic({ color: 0x6b6480, toneMapped: false });                       // SVG: Linie #6b6480 bei "as it is"
+    leyHaloMat = basic({ color: 0x7b5cff, opacity: .35, map: glowTexture(), toneMapped: false });
+    sigilMat = cloneMat(M.moonsilver);
+    // Rahmen und Pilaster: Ds Silber spiegelte bei senkrechter Kamera die helle Umgebung als reines Weiß (255) und die Wände schwarz.
+    // Eigener Klon: dunkler und rauer, so bleibt Schattierung.
+    frameMat = cloneMat(M.moonsilver);
+    if (frameMat.color) frameMat.color.set('#a9a6ba'); frameMat.roughness = .62 / .75; if ('anisotropy' in frameMat) frameMat.anisotropy = 0; frameMat.envMapIntensity = .85;
+    moonMat = Mt(new THREE.MeshStandardMaterial({ color: '#8d86a8', roughness: .55, metalness: .25 }));   // Eckmonde dezent wie im SVG
+    bandMat = basic({ color: 0x7b5cff, opacity: .14, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    bandMatNow = basic({ color: 0x8d86a8, opacity: .18, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    gemNowMat = Mt(new THREE.MeshStandardMaterial({ color: '#c9c4dc', roughness: .35, metalness: .45 }));
+    gemEdge = basic({ color: 0xffffff, opacity: .95, toneMapped: false }); gemEdgeNow = basic({ color: 0x6b6480, opacity: 1, toneMapped: false });
     rimOn = M.leyGlow;
     markThen = M.moonsilver; markNow = M.leyGlow;
   }
@@ -399,7 +465,7 @@ function createThree(layerEl, { onEvent } = {}) {
         const m = over[nm] || byMat[nm]; if (m) { if (x.material !== m) x.material.dispose && x.material.dispose(); x.material = m; } });
       fixed.add(o); return o; };
     // Platte
-    const platte = take('tab_platte');
+    const platte = take('tab_platte', { moonsilver: moonMat });
     if (!platte) {
       parts.push('Platte');
       const sh = roundRect(-377 * TU, -377 * TU, 754 * TU, 754 * TU, 30 * TU);
@@ -412,8 +478,8 @@ function createThree(layerEl, { onEvent } = {}) {
       const lg = G(new THREE.BufferGeometry().setFromPoints(pts)), lm = Mt(new THREE.LineDashedMaterial({ color: 0x8d86a8, dashSize: 2 * TU, gapSize: 5 * TU, transparent: true, opacity: .55 }));
       const line = new THREE.Line(lg, lm); line.computeLineDistances(); fixed.add(line);
     }
-    take('tab_rahmen');
-    const pil = take('tab_pilaster');
+    take('tab_rahmen', { moonsilver: frameMat });
+    const pil = take('tab_pilaster', { moonsilver: frameMat });
     if (pil) for (let k = 1; k < 4; k++) { const c = pil.clone(); c.rotation.y = k * Math.PI / 2; fixed.add(c); } // Ursprung Mitte, sitzt bei 12 Uhr
     if (!take('tab_scheibenbett')) {
       parts.push('Scheibenbett');
@@ -428,7 +494,7 @@ function createThree(layerEl, { onEvent } = {}) {
       const skMesh = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .44], [.02, .474], [.98, .474], [1, .44], [1, 0]] }, 266, 298, 256)), M.marble);
       fixed.add(skMesh); fx.scaleTop = .474; fx.scaleFace = [skMesh]; }
     // Mitte: Stein, Innenring, Sigille
-    const stone = take('tab_stein');
+    const stone = take('tab_stein', { moonsilver: frameMat });
     fx.stoneTop = stone ? new THREE.Box3().setFromObject(stone).max.y : .42;
     if (!stone) { parts.push('Mitte');
       const g = G(new THREE.CylinderGeometry(52 * TU, 52 * TU, .42, 96)); g.translate(0, .21, 0); fixed.add(new THREE.Mesh(g, M.inlay)); }
@@ -460,16 +526,22 @@ function createThree(layerEl, { onEvent } = {}) {
       bead.position.set(0, fx.scaleTop + 9 * TU * .35, -282 * TU); fx.beadPivot.add(bead); }
     // Ley-Linie (Fassung, Leuchtband) und Edelstein
     fx.ley = new THREE.Group(); deco.add(fx.ley);
-    const core = G(new THREE.BoxGeometry(1.6 * TU, .03, 1)); core.translate(0, 0, -.5);
-    fx.leyCore = new THREE.Mesh(core, leyLineMat); fx.leyCore.position.y = TOP + .04;
+    // Kern 1,6 TU flach knapp über der Lauffläche, Glimmen darunter; Band und Gravur des gewählten Felds liegen darüber
+    const core = G(new THREE.PlaneGeometry(1.6 * TU, 1)); core.rotateX(-Math.PI / 2); core.translate(0, 0, -.5);
+    fx.leyCore = new THREE.Mesh(core, leyLineMat); fx.leyCore.position.y = TOP + .002; fx.leyCore.renderOrder = 2;
     const halo = G(new THREE.PlaneGeometry(1, 1)); halo.rotateX(-Math.PI / 2); halo.translate(0, 0, -.5);
-    fx.leyHalo = new THREE.Mesh(halo, leyHaloMat); fx.leyHalo.position.y = TOP + .025; fx.leyHalo.scale.x = 8 * TU;
+    fx.leyHalo = new THREE.Mesh(halo, leyHaloMat); fx.leyHalo.position.y = TOP + .001; fx.leyHalo.scale.x = 6 * TU; fx.leyHalo.renderOrder = 1;
     fx.ley.add(fx.leyHalo, fx.leyCore);
     const gemG = new THREE.BufferGeometry(); // Raute: Spitze außen (+9), Seiten ±9, innen −11, First 0,3 cm
     const P = [[0, 0, -9], [9, 0, 0], [0, 0, 11], [-9, 0, 0]].map(([x, y, z]) => [x * TU, y, z * TU]), apex = [0, .3, 0], tri = [];
     for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; tri.push(...apex, ...b, ...a); }
     gemG.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3)); gemG.computeVertexNormals(); G(gemG);
     fx.gem = new THREE.Mesh(gemG, M.leyGlow); fx.gem.position.y = Math.max(TOP, fx.scaleTop) + .02; deco.add(fx.gem); // ragt über die Skala
+    { // Kante um den Edelstein (SVG: Rand weiß bei then, #6b6480 bei now)
+      const rh = (k) => new THREE.Path([[0, -9], [9, 0], [0, 11], [-9, 0], [0, -9]].map(([x, z]) => new THREE.Vector2(x * k * TU, -z * k * TU)));
+      const sh = new THREE.Shape(rh(1.22).getPoints()); sh.holes.push(rh(.98));
+      const g = G(new THREE.ShapeGeometry(sh)); g.rotateX(-Math.PI / 2);
+      fx.gemEdge = new THREE.Mesh(g, gemEdge); fx.gemEdge.position.y = .004; fx.gemEdge.renderOrder = 3; fx.gem.add(fx.gemEdge); }
     // Abdunkeln der Mitte bei busy
     fx.dim = new THREE.Mesh(G(sectorGeo(0, 75, 0, 360, fx.stoneTop + .1, 96)), dimMat); fx.dim.visible = false; deco.add(fx.dim);
     // Radiusring (Laufzeit)
@@ -488,7 +560,7 @@ function createThree(layerEl, { onEvent } = {}) {
   function bakeScale(sc) {
     const sig = JSON.stringify([sc.r0, sc.r1, sc.ticks.length, sc.marks]); if (sig === scaleSig) return; scaleSig = sig;
     if (scaleTex) { freeTex(scaleTex.color); freeTex(scaleTex.height); scaleTex.mat.dispose(); owned.mats.delete(scaleTex.mat); }
-    const tx = bakeTextures(E.scale(sc, { pxPerTU: PX_PER_TU }), true); tx.mat = Mt(M.ringStone({ color: tx.color, height: tx.height }));
+    const tx = bakeTextures(E.scale(sc, { pxPerTU: PX_PER_TU }), true, sc.r0, sc.r1); tx.mat = Mt(stoneFor(tx));
     fx.scaleFace.forEach(x => { x.material = tx.mat; }); scaleTex = tx;
     // goldene Marken Lehrling/Magister als Einlage
     fx.marks.clear();
@@ -499,7 +571,7 @@ function createThree(layerEl, { onEvent } = {}) {
     const sig = JSON.stringify([c.r0, c.r1, c.area, c.options]); if (sig === radSig) return; radSig = sig;
     if (radTex) { freeTex(radTex.color); freeTex(radTex.height); radTex.mat.dispose(); owned.mats.delete(radTex.mat); }
     if (c.r0 !== 56 || c.r1 !== 74) { const g = ringShape(c.r0, c.r1, 128, fx.radius.geometry); if (g !== fx.radius.geometry) { owned.geos.add(g); fx.radius.geometry = g; } }
-    const tx = bakeTextures(E.radius(c, { pxPerTU: PX_PER_TU }), true); tx.mat = Mt(M.ringStone({ color: tx.color, height: tx.height }));
+    const tx = bakeTextures(E.radius(c, { pxPerTU: PX_PER_TU }), true, c.r0, c.r1); tx.mat = Mt(stoneFor(tx));
     fx.radius.material = tx.mat; radTex = tx;
   }
 
@@ -533,10 +605,10 @@ function createThree(layerEl, { onEvent } = {}) {
     bakeTimer = setTimeout(() => { bakeTimer = 0; const e = bakeQ.shift(); if (e && !e.disposed) { doBakeRing(e); invalidate(); } if (bakeQ.length) pumpBakes(); }, 0);
   }
   function doBakeRing(e) {
-    const tex = bakeTextures(E.ring(Object.assign({}, e.rv, { r0: e.r0, r1: e.r1 }), { pxPerTU: PX_PER_TU, maxW: MAX_W }), true);
+    const tex = bakeTextures(E.ring(Object.assign({}, e.rv, { r0: e.r0, r1: e.r1 }), { pxPerTU: PX_PER_TU, maxW: MAX_W }), true, e.r0, e.r1);
     if (e.tex) { freeTex(e.tex.color); freeTex(e.tex.height); }
     if (e.mat) { e.mat.dispose(); owned.mats.delete(e.mat); }
-    e.tex = tex; e.mat = Mt(M.ringStone({ color: tex.color, height: tex.height }));
+    e.tex = tex; e.mat = Mt(stoneFor(tex)); e.inkMat.uniforms.map.value = tex.color;
     e.mesh.material = e.mat; e.sig = ringSig(e.rv); e.bakedR = [e.r0, e.r1];
     setOpacity(e, e.opacity);
   }
@@ -545,10 +617,11 @@ function createThree(layerEl, { onEvent } = {}) {
       root: new THREE.Group(), spin: new THREE.Group(), spring: null };
     e.geo = ringShape(e.r0, e.r1, e.seg); owned.geos.add(e.geo);
     e.mat = Mt(M.marble.clone()); e.mesh = new THREE.Mesh(e.geo, e.mat); e.mesh.userData.ring = rv.key;
-    e.glow = new THREE.Mesh(G(sectorGeo(e.r0 + .5, e.r1 - .5, -1, 1, TOP + .012)), glowMat); e.glow.renderOrder = 1;
+    e.glow = new THREE.Mesh(G(sectorGeo(e.r0 + .5, e.r1 - .5, -1, 1, TOP + .004)), bandMat); e.glow.renderOrder = 3;  // Band des gewählten Felds
+    e.inkMat = inkMaterial(); e.ink = new THREE.Mesh(G(sectorGeo(e.r0, e.r1, -1, 1, TOP + .006, 48)), e.inkMat); e.ink.renderOrder = 4; e.ink.visible = false;
     e.lock = new THREE.Mesh(G(sectorGeo(e.r0, e.r1, 0, 360, TOP + .016, 128)), lockMat); e.lock.renderOrder = 1;
     e.mark = new THREE.Mesh(G(new THREE.CylinderGeometry(2.8 * TU, 2.8 * TU, .04, 20)), markThen);
-    e.root.add(e.spin, e.glow, e.lock); e.spin.add(e.mesh, e.mark); ringsG.add(e.root);
+    e.root.add(e.spin, e.lock); e.spin.add(e.mesh, e.mark, e.glow, e.ink); ringsG.add(e.root);
     bakeRing(e); ringState(e); return e;
   }
   function setRadii(e, r0, r1) {
@@ -557,10 +630,18 @@ function createThree(layerEl, { onEvent } = {}) {
   }
   function ringState(e) { // Glimmen, other, locked aus der Ansicht
     const rv = e.rv, n = rv.items.length, step = 360 / n;
-    const gh = Math.min(step / 2 - .6, 16 / ((e.r0 + e.r1) / 2) / DEG); // höchstens etwa 32 TU Bogen
-    sectorGeo(e.r0 + .4, e.r1 - .4, -gh, gh, TOP + .012, 24, e.glow.geometry);
-    e.glow.material = S.side === 'now' ? glowMatNow : glowMat; e.glow.visible = e.opacity >= 1 && !rv.locked;
-    sectorGeo(e.r0, e.r1, 0, 360, TOP + .016, 128, e.lock.geometry); e.lock.visible = !!rv.locked && e.opacity >= 1;
+    // wie SVG .tsec.on: Band über die ganze Ringbreite im gewählten Feld (dreht mit), Gravur dort violett
+    const ac = rv.sel * step, ah = step / 2 - Math.min(step / 4, .9 / (e.r1 * DEG));
+    const swapGeo = (m, g) => { if (g !== m.geometry) { owned.geos.delete(m.geometry); m.geometry = g; owned.geos.add(g); } };
+    swapGeo(e.glow, sectorGeo(e.r0 + .6, e.r1 - .6, ac - ah, ac + ah, TOP + .004, 24, e.glow.geometry));
+    e.glow.material = S.side === 'now' ? bandMatNow : bandMat; e.glow.visible = e.opacity >= 1;
+    const ir0 = e.r0 + 1.6, ir1 = e.r1 - 1.6, ih = step / 2 - Math.min(step / 4, 1.4 / (e.r1 * DEG)), nseg = 48;
+    swapGeo(e.ink, sectorGeo(ir0, ir1, ac - ih, ac + ih, TOP + .006, nseg, e.ink.geometry));
+    { const uv = e.ink.geometry.attributes.uv; for (let i = 0; i <= nseg; i++) { const u = (ac - ih + 2 * ih * i / nseg) / 360;
+        uv.setXY(i * 2, u, (ir0 - e.r0) / (e.r1 - e.r0)); uv.setXY(i * 2 + 1, u, (ir1 - e.r0) / (e.r1 - e.r0)); } uv.needsUpdate = true; }
+    const isNow = S.side === 'now'; e.inkMat.uniforms.ink.value.set(isNow ? '#2a2438' : '#4a2fb0'); e.inkMat.uniforms.glowK.value = isNow ? 0 : .3;
+    e.ink.visible = e.opacity >= 1 && !!e.tex && !rv.locked;
+    swapGeo(e.lock, sectorGeo(e.r0, e.r1, 0, 360, TOP + .016, 128, e.lock.geometry)); e.lock.visible = !!rv.locked && e.opacity >= 1;
     const hasOther = rv.prop && rv.other !== null && rv.other !== undefined;
     e.mark.visible = hasOther && e.opacity >= 1;
     if (hasOther) { const a = rv.other * step * DEG, r = (e.r1 - 4) * TU; e.mark.position.set(r * Math.sin(a), TOP + .005, -r * Math.cos(a)); }
@@ -569,13 +650,14 @@ function createThree(layerEl, { onEvent } = {}) {
   function setOpacity(e, o) {
     e.opacity = o; const tr = o < 1;
     if (e.mat.transparent !== tr) { e.mat.transparent = tr; e.mat.needsUpdate = true; }
-    e.mat.opacity = o; e.glow.visible = o >= 1 && !e.rv.locked; e.mark.visible = o >= 1 && e.rv.prop && e.rv.other != null;
+    e.mat.opacity = o; e.glow.visible = o >= 1; e.ink.visible = o >= 1 && !!e.tex && !e.rv.locked; e.mark.visible = o >= 1 && e.rv.prop && e.rv.other != null;
     if (e.lock) e.lock.visible = o >= 1 && !!e.rv.locked;
   }
   function disposeRing(e) {
     e.disposed = true; const qi = bakeQ.indexOf(e); if (qi >= 0) bakeQ.splice(qi, 1);
     ringsG.remove(e.root);
-    for (const m of [e.mesh, e.glow, e.lock, e.mark]) { m.geometry.dispose(); owned.geos.delete(m.geometry); }
+    for (const m of [e.mesh, e.glow, e.lock, e.mark, e.ink]) { m.geometry.dispose(); owned.geos.delete(m.geometry); }
+    e.inkMat.dispose(); owned.mats.delete(e.inkMat);
     if (e.tex) { freeTex(e.tex.color); freeTex(e.tex.height); } if (e.mat) { e.mat.dispose(); owned.mats.delete(e.mat); }
     S.leaving.delete(e); S.springs.delete(e);
   }
@@ -671,8 +753,8 @@ function createThree(layerEl, { onEvent } = {}) {
     S.side = view.side; S.busy = !!view.busy;
     const isNow = view.side === 'now';
     fx.leyCore.material = isNow ? leyLineMatNow : leyLineMat;
-    leyHaloMat.color.set(isNow ? 0x9d96b0 : 0x7b5cff);
-    fx.gem.material = isNow ? M.leyGlowNow : M.leyGlow;
+    leyHaloMat.color.set(isNow ? 0x9d96b0 : 0x7b5cff); S.haloBase = isNow ? .25 : .35;
+    fx.gem.material = isNow ? gemNowMat : M.leyGlow; fx.gemEdge.material = isNow ? gemEdgeNow : gemEdge;
     for (const e of S.rings.values()) ringState(e);
     // Mitte
     const c = view.center;
@@ -730,19 +812,29 @@ function createThree(layerEl, { onEvent } = {}) {
     return active;
   }
   function pulse(t) {
-    if (S.freeze) t = 0;
+    if (S.freeze || S.restF || (!S.busy && now() - S.lastInput > IDLE_STOP)) t = 0;
     let f = 1;
     if (S.busy) f = .225 + .125 * Math.cos(2 * Math.PI * t / .5);
     else if (!S.reduce) f = 1 - .25 * (.5 - .5 * Math.cos(2 * Math.PI * t / 3.2));
-    leyLineMat.opacity = leyLineMatNow.opacity = f; leyHaloMat.opacity = .5 * f;
+    leyLineMat.opacity = leyLineMatNow.opacity = f; leyHaloMat.opacity = (S.haloBase || .35) * f; S.lastF = f;
   }
+  // Leerlauf: höchstens 4 Bilder je Sekunde und nur, wenn sich die Helligkeit merklich ändert; nicht im Hintergrund,
+  // nicht bei reduceMotion; 20 s nach der letzten Eingabe ruht das Pulsieren (Linie voll) bis zur nächsten Eingabe.
   let pulseTimer = 0;
-  function pulseLoop() { // langsames Pulsieren mit niedriger Rate, nur wenn sonst nichts läuft
+  const IDLE_STOP = 20;
+  function pulseLoop() {
     clearTimeout(pulseTimer); if (dead) return;
-    pulseTimer = setTimeout(pulseLoop, S.busy ? 60 : 125);
-    if (S.raf || document.hidden || (S.reduce && !S.busy) || !isReady) return;
-    pulse(now()); render();
+    pulseTimer = setTimeout(pulseLoop, S.busy ? 60 : 250);
+    if (S.raf || document.hidden || !isReady) return;
+    const t = now(), sleeping = !S.busy && (S.reduce || t - S.lastInput > IDLE_STOP);
+    const before = S.lastF;
+    if (sleeping) { if (before === 1) return; S.restF = true; }
+    pulse(sleeping ? 0 : t); S.restF = false;
+    if (before !== undefined && Math.abs(S.lastF - before) < .02) return;
+    render();
   }
+  S.lastInput = now();
+  const touch = () => { const idle = now() - S.lastInput > IDLE_STOP; S.lastInput = now(); if (idle) pulseLoop(); };
   function kick() { if (!S.raf && !dead) S.raf = requestAnimationFrame(frame); }
   function invalidate() { kick(); }
   function frame() { S.raf = 0; if (dead) return; const active = step(now()); render(); if (active) kick(); }
@@ -755,6 +847,7 @@ function createThree(layerEl, { onEvent } = {}) {
   function show(view, change = 'init') {
     if (dead || !view) return;
     if (!isReady) { S.pending = [view, change]; return; }
+    S.lastInput = now();
     const sameKeys = S.view && S.view.rings.map(r => r.key).join() === view.rings.map(r => r.key).join();
     if (change === 'state' && S.anim && sameKeys) return showStateDuringAnim(view);
     if (S.anim) finishAnim(true);
@@ -900,8 +993,9 @@ function createThree(layerEl, { onEvent } = {}) {
     [canvas, 'webglcontextrestored', () => { if (!S.view) return; scaleSig = radSig = ''; for (const k of Object.keys(S.texts)) { S.texts[k].str = null; }
       for (const e of S.rings.values()) bakeRing(e); applyState(S.view); invalidate(); }],
     [document, 'visibilitychange', () => { if (!document.hidden) invalidate(); }],
+    [wrap, 'pointerdown', () => touch()], [wrap, 'pointermove', () => touch()], [wrap, 'keydown', () => touch()], [wrap, 'wheel', () => touch(), { passive: true }],
   ];
-  for (const [t, n, f] of L) t.addEventListener(n, f);
+  for (const [t, n, f, o] of L) t.addEventListener(n, f, o);
 
   /* ---------- Tastatur und aria: Stellvertreter ---------- */
   const proxies = new Map();
@@ -988,7 +1082,11 @@ function createThree(layerEl, { onEvent } = {}) {
     if (!M.envMap && !M._fallback) { const fb = fallbackMaterials(renderer); M.envMap = fb.envMap; }
     scene.environment = M.envMap || null;
     renderer.toneMapping = M.toneMapping !== undefined ? M.toneMapping : THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = M.toneMappingExposure !== undefined ? M.toneMappingExposure : 1;
+    // Phase 3: Neutral statt ACES. ACES drückt Weiß auf etwa 224, der Gravurkontrast blieb darum unter 7:1;
+    // Neutral hält den Marmor nahe am SVG-Weiß (gemessen: Inschriften an Achsen 10,7:1, Diagonalen 9,2:1). ?tm=aces zum Vergleich.
+    if (QP.get('tm') !== 'aces') renderer.toneMapping = THREE.NeutralToneMapping;
+    // Phase 3: etwas heller belichtet, damit Marmorgrund und Ringe nahe am SVG-Weiß liegen (Gravurkontrast)
+    renderer.toneMappingExposure = (M.toneMappingExposure !== undefined ? M.toneMappingExposure : 1) * EXPOSURE_K;
     if (Array.isArray(M.lights)) M.lights.forEach(l => scene.add(l));
     else { const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-30, 60, -40); scene.add(dl, dl.target); }
     const pp = mods.profile && (mods.profile.pointsAnchored || mods.profile.points);
