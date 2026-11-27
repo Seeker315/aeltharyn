@@ -1,0 +1,36 @@
+{
+ "name": "Ringprofil Vorschlag A",
+ "units": "x: Anteil der Ringbreite 0..1 (innen -> aussen), y: cm ab Plattenoberseite",
+ "order": "clockwise (x nach aussen, y nach oben); fuer THREE.LatheGeometry umkehren (three erwartet gegen den Uhrzeigersinn)",
+ "refWidthTU": 24.0,
+ "refWidthCm": 1.26316,
+ "points": [
+  [0.01979, -0.3],
+  [0.01979, 0.04],
+  [0.05938, 0.04],
+  [0.05938, 0.065],
+  [0.08708, 0.1],
+  [0.9525, 0.1],
+  [0.98021, 0.065],
+  [0.98021, -0.3]
+ ],
+ "topY": 0.1,
+ "bottomY": -0.3,
+ "bevelCm": 0.035,
+ "bevelHeightCm": 0.035,
+ "stepWidthCm": 0.05,
+ "stepDepthCm": 0.06,
+ "fugeCm": 0.05,
+ "pointsAnchored": [
+  ["inner", 0.025, -0.3],
+  ["inner", 0.025, 0.04],
+  ["inner", 0.075, 0.04],
+  ["inner", 0.075, 0.065],
+  ["inner", 0.11, 0.1],
+  ["outer", 0.06, 0.1],
+  ["outer", 0.025, 0.065],
+  ["outer", 0.025, -0.3]
+ ],
+ "recipe": "Fuer einen Ring r0..r1 (TU): W = (r1-r0)/19 cm. Jeder Punkt in pointsAnchored [anker, dx, y]: x = dx bei inner, x = W - dx bei outer; Radius = r0/19 + x (cm), Hoehe = y (cm, absolut). Fase, Stufe und halbe Fuge bleiben fest, nur die flache Laufflaeche (Punkt 4 -> 5) streckt sich. points ist nur das Beispiel fuer refWidthTU, nicht skalieren. Fertig umgesetzt in tab_ringprofil.mjs (ringGeometry/ringArrays): Querschnittkanten hart, Umlauf weich, Vorderseiten aussen, x = r sin a, z = -r cos a, uv.x = a/360 ab 12 Uhr im Uhrzeigersinn, uv.y radial 0 innen .. 1 aussen. THREE.LatheGeometry nicht direkt verwenden: sie glaettet die Profilecken, braucht gegen den Uhrzeigersinn und beginnt u bei 6 Uhr gegen den Uhrzeigersinn.",
+ "minWidthCm": 0.22
+}
