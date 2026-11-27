@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>three-Renderer, Einzeltest (B)</title>
+<style>
+  body{margin:0;background:#f4f1f6;color:#2a2438;font:14px/1.4 system-ui,sans-serif}
+  .wrap{display:flex;gap:18px;align-items:flex-start;padding:16px}
+  #tdisc{flex:none;width:min(58.5vw,1000px)}
+  .tlayer{width:100%}
+  .panel{flex:1;min-width:240px;max-width:520px}
+  .panel h2{font-size:15px;margin:10px 0 6px}
+  .panel button{margin:2px;padding:4px 8px;font:inherit;font-size:12px;border:1px solid #8d86a8;background:#fff;border-radius:4px;cursor:pointer}
+  .panel button.on{background:#5b43b8;color:#fff}
+  #log{height:300px;overflow:auto;background:#fff;border:1px solid #ccc;padding:6px;font:12px/1.35 ui-monospace,monospace;white-space:pre-wrap}
+  label{font-size:12px;margin-right:8px}
+  @media (max-width:700px){.wrap{flex-direction:column}#tdisc{width:100%}}
+</style>
+<script type="importmap">{"imports": {"three": "../vendor/three/build/three.module.js", "three/addons/": "../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="wrap">
+  <div id="tdisc" class="tdisc"><div class="tlayer" id="layer"></div></div>
+  <div class="panel">
+    <h2>Ansichten (fixtures.json)</h2>
+    <div id="cases"></div>
+    <label>change für Ansichten <select id="chg"><option value="auto">auto (wie die Steuerung)</option><option>init</option><option>state</option><option>select</option><option>side</option><option>unfold</option><option>reconfigure</option></select></label>
+    <h2>Bedienen</h2>
+    <button id="bSide">Seite wechseln (side)</button>
+    <button id="bUnfold">unfold: Frost Nova ↔ Blizzard</button>
+    <button id="bReconf">reconfigure: Art wechseln</button>
+    <button id="bBusy">busy an/aus (state)</button>
+    <button id="bTwice">2× show schnell</button>
+    <button id="bReduce">reduceMotion: aus</button>
+    <button id="bRe">Renderer neu (destroy + neu)</button>
+    <h2>Protokoll</h2>
+    <div id="log"></div>
+  </div>
+</div>
+<script>window.LeyRenderers = window.LeyRenderers || {};</script>
+<script type="module">
+import '../src/three-renderer.js';
+const $ = s => document.querySelector(s);
+const F = await (await fetch('../src/fixtures.json')).json();
+const byCase = n => structuredClone(F.find(f => f._case === n));
+const logEl = $('#log'), t0 = performance.now(), LOG = [];
+function log(...a) { const line = ((performance.now() - t0) / 1000).toFixed(3) + '  ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
+  LOG.push(line); logEl.textContent += line + '\n'; logEl.scrollTop = 1e9; }
+let R = null, cur = null, reduce = false, busyAfterReconf = false;
+const measureKeys = v => v.rings.filter(r => r.measure).map(r => r.key).join();
+const kindOf = v => (v.rings.find(r => r.key === 'kind') || {}).sel;
+function show(view, change) {
+  view.reduceMotion = reduce; cur = view; log('show', change, view._case || '');
+  R.show(structuredClone(view), change);
+}
+function onEvent(type, data) {
+  log('  ←', type, data);
+  if (type === 'anim') { if (busyAfterReconf && data.change === 'reconfigure') { busyAfterReconf = false; const v = structuredClone(cur); v.busy = false; show(v, 'state'); } return; }
+  if (type === 'detent') return;
+  const v = structuredClone(cur);
+  if (type === 'ring') {
+    const r = v.rings.find(x => x.key === data.key); if (!r) return show(v, 'select');
+    const it = r.items[data.k];
+    if (data.key === 'kind') {
+      if (it.sealed || data.k === r.sel) return show(v, 'select');
+      return reconf(data.k === 1 ? 'Arcane Missiles' : 'Frostbolt');
+    }
+    if (!it.sealed) r.sel = data.k;
+    return show(v, 'select');
+  }
+  if (type === 'center') { v.center.spare = !v.center.spare; v.center.label = v.center.spare ? 'spared' : 'not spared'; return show(v, 'select'); }
+  if (type === 'radius') { v.center.rad = data.v; return show(v, 'select'); }
+  if (type === 'side') { const want = data.side || (v.side === 'then' ? 'now' : 'then'); if (want !== v.side) flipSide(v); return show(v, 'side'); }
+}
+function flipSide(v) { v.side = v.side === 'then' ? 'now' : 'then'; for (const r of v.rings) if (r.prop && r.other !== null) { const s = r.sel; r.sel = r.other; r.other = s; } }
+function reconf(name) { const v = byCase(name); v.busy = true; busyAfterReconf = true; show(v, 'reconfigure'); }
+function autoChange(next) {
+  if (!cur) return 'init';
+  if (kindOf(next) !== kindOf(cur)) return 'reconfigure';
+  if (measureKeys(next) !== measureKeys(cur)) return 'unfold';
+  return 'init';
+}
+async function build() {
+  if (R) R.destroy();
+  R = LeyRenderers.three($('#layer'), { onEvent });
+  window.T.R = R;
+  const tr = performance.now(); await R.ready; log('ready', Math.round(performance.now() - tr) + ' ms', 'Rückfälle:', R._debug.fallbacks.join(' | ') || 'keine');
+  const v = cur || byCase('Frostbolt'); cur = null; show(v, 'init');
+}
+for (const f of F) { const b = document.createElement('button'); b.textContent = f._case; b.onclick = () => {
+  const v = structuredClone(f); const c = $('#chg').value === 'auto' ? autoChange(v) : $('#chg').value;
+  if (c === 'reconfigure') { v.busy = true; busyAfterReconf = true; }
+  show(v, c); }; $('#cases').appendChild(b); }
+$('#bSide').onclick = () => { const v = structuredClone(cur); flipSide(v); show(v, 'side'); };
+$('#bUnfold').onclick = () => { show(byCase(cur && cur._case === 'Blizzard' ? 'Frost Nova' : 'Blizzard'), 'unfold'); };
+$('#bReconf').onclick = () => reconf(kindOf(cur) === 1 ? 'Frostbolt' : 'Arcane Missiles');
+$('#bBusy').onclick = () => { const v = structuredClone(cur); v.busy = !v.busy; show(v, 'state'); };
+$('#bTwice').onclick = () => { show(byCase('Fireball'), 'select'); setTimeout(() => show(byCase('Frostbolt'), 'select'), 60); };
+$('#bReduce').onclick = e => { reduce = !reduce; e.target.textContent = 'reduceMotion: ' + (reduce ? 'an' : 'aus'); };
+$('#bRe').onclick = build;
+window.T = { F, byCase, show, log, LOG, get cur() { return cur; }, build, reconf, flipSide };
+await build();
+window.T.ok = true;
+</script>
+</body>
+</html>
