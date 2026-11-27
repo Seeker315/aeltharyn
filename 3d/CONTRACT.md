@@ -1,6 +1,6 @@
 # Vertrag: Leywielder-Tablett, Logik und Darstellung getrennt (v2)
 
-Stand 27.11.2026. v1 liegt daneben (`CONTRACT-v1-2026-11-27.md`); v2 arbeitet den unabhängigen Prüfbericht ein (16 Befunde). Gilt für alles unter `/3d/`. Die Seite im Repo-Wurzelordner bleibt unangetastet, bis Seeker den Prototyp freigibt.
+Stand 27.11.2026. v1 liegt daneben (`CONTRACT-v1-2026-11-27.md`); v2 arbeitet den unabhängigen Prüfbericht ein (16 Befunde). **Zielgerät ist der Desktop** (Seeker: für WoW-Spieler am Computer, mobil ist Nebensache). Das Handy muss laufen, wird aber nicht optimiert. Gilt für alles unter `/3d/`. Die Seite im Repo-Wurzelordner bleibt unangetastet, bis Seeker den Prototyp freigibt.
 
 ## 1. Grundsatz
 
@@ -57,15 +57,18 @@ Testdaten: `3d/src/fixtures.json` (Start, alle neun Codex-Werke, Frostbolt auf S
 
 `3d/index.html` legt vor allen Skripten `window.LeyRenderers = {}` an.
 ```js
-const R = LeyRenderers[name](containerEl, { onEvent });   // containerEl = #tdisc
-await R.ready;            // Schriften, Texturen, GLB geladen; danach setzt der Renderer containerEl.dataset.renderer = name
+const R = LeyRenderers[name](layerEl, { onEvent });   // layerEl = eigenes <div class="tlayer"> in #tdisc, von der Steuerung angelegt
+await R.ready;            // Schriften, Texturen, GLB geladen
 R.show(view, change);
-R.destroy();              // gibt Texturen, Geometrien, Listener frei; containerEl leer
+R.destroy();              // gibt Texturen, Geometrien, Listener frei; leert nur layerEl
 ```
+Der Renderer fasst nur seinen `layerEl` an, nie `#tdisc` selbst. Die Ebene füllt die Breite, Höhe nach Seitenverhältnis 1:1.
 - `svg-renderer.js`: klassisches Skript, trägt `LeyRenderers.svg` ein.
 - `three-renderer.js`: ES-Modul, importiert `three` über die Importmap und `engrave.js`, `materials.js` als ES-Module; trägt `LeyRenderers.three` ein und feuert `window.dispatchEvent(new Event('ley-three-ready'))`.
 - CSS, das ein Renderer braucht, setzt er selbst per JS (`<style data-ley="three">`); `part_head.html` gehört A.
-- Steuerung: `leyUseRenderer(name)` (A) baut den Renderer, übergibt die aktuelle Ansicht mit `init`, setzt den Fokus auf denselben Ring wie vorher. Laden, Zeitlimit, Umschalten in `index.html` (Orchestrator).
+- Steuerung (A): `window.leyUseRenderer(name) -> Promise`. Legt eine neue Ebene an (zunächst unsichtbar, `visibility:hidden`, über der alten), baut den Renderer, wartet auf `ready`, zeigt die aktuelle Ansicht mit `init`, macht die neue Ebene sichtbar, zerstört die alte samt Ebene, setzt `#tdisc.dataset.renderer = name` und den Fokus auf denselben Ring wie vorher. Scheitert `ready`, wird die neue Ebene entfernt, die alte bleibt, das Promise wird abgelehnt. Beim Start ruft die Steuerung selbst `leyUseRenderer('svg')`.
+- Laden von three, Zeitlimit 8 s und Bedingungen (Abschnitt 14) in `3d/src/loader.js` (Orchestrator). `3d/build.py` (Orchestrator) setzt `3d/index.html` zusammen: Teile von A plus `window.LeyRenderers = {}`, `src/svg-renderer.js` vor dem Inline-Block, Importmap und `src/loader.js` vor `</body>`.
+- Importmap: `"three": "./vendor/three/build/three.module.js"`, `"three/addons/": "./vendor/three/examples/jsm/"`. B legt three 0.187.0 genau so unter `3d/vendor/three/` ab.
 
 ## 5. Wann show kommt, und welches change
 
@@ -125,7 +128,7 @@ export function text(str, {font, sizeTU, pxPerTU}) -> {color, height, w, h} // f
 ```
 - Streifen: **Canvas-x 0..w = u 0..1 = Winkel 0..360° im Uhrzeigersinn**, x = 0 genau bei 12 Uhr, also in der **Mitte von Feld 0**: Feld 0 wird umlaufend gezeichnet (halb am Anfang, halb am Ende), die Naht ist unsichtbar.
 - **Canvas-y 0 = Außenkante, y = h = Innenkante.** three-Textur mit `flipY = true` (Vorgabe): v = 1 außen, v = 0 innen. Die Lathe-Geometrie von B hat v = 0 innen, v = 1 außen.
-- Größe: `w = min(maxW, nächste Zweierpotenz von 2π·r1·pxPerTU)`, `h = max(64, nächste Zweierpotenz von (r1−r0)·pxPerTU·2)`. B wählt `pxPerTU` (Handy 2,5, sonst 4) und `maxW` (Handy 2048, sonst 4096).
+- Größe: `w = min(maxW, nächste Zweierpotenz von 2π·r1·pxPerTU)`, `h = max(64, nächste Zweierpotenz von (r1−r0)·pxPerTU·2)`. B wählt `pxPerTU` (Desktop 4, Handy 2,5) und `maxW` (Desktop 4096, Handy 2048).
 - `color`: sRGB, Grundton transparent (der Stein kommt aus dem Material), Gravur dunkel; `height`: Graustufe linear, Mittelgrau 0,5 = Oberfläche, dunkler = eingeschnitten. Die Bump-Stärke setzt D im Material.
 - Inhalt je Ring nach Anhang B. **Nicht** in der Textur: gewählt, other, locked, busy, Fokus (macht B).
 - Neu backen, wenn sich `items` oder `n` ändern (Artwechsel, neuer Maß-Ring). Ändern sich nur r0/r1 (unfold), streckt B die vorhandene Textur und backt nach Ende der Animation einmal neu. Nach dem Hochladen gibt B die Canvas-Referenzen frei, auf `destroy` und Neubacken `dispose()`.
@@ -157,23 +160,29 @@ GLB `3d/assets/tablett.glb`, Y oben, 1 Einheit = 1 cm, Ursprung im Scheibenmitte
 |---|---|
 | `3d/CONTRACT*.md`, `3d/index.html`, `3d/build.py`, `3d/README.md`, `3d/tests/probe.py`, `3d/src/fixtures.json`, `3d/src/*_line.txt` | Orchestrator |
 | `3d/src/script.js`, `3d/src/part_head.html`, `3d/src/part_tail.html`, `3d/src/svg-renderer.js` | A |
+| `3d/src/loader.js` | Orchestrator |
 | `3d/src/three-renderer.js`, `3d/vendor/**`, `3d/tests/three-test.html` | B |
 | `3d/src/engrave.js`, `3d/fonts/**`, `3d/tests/engrave-test.html` | C |
-| `3d/src/materials.js`, `3d/lookdev/**` | D |
+| `3d/src/materials.js`, `3d/lookdev/**`, `3d/textures/**` | D |
 | `3d/blender/**`, `3d/assets/**` | E |
 
-Lesen darf jeder alles, insbesondere `3d/src/script.js` und `3d/src/part_head.html` als Vorlage für das heutige Aussehen. Schreiben nur in eigene Dateien. Wer etwas in einer fremden Datei braucht, schreibt es in seinen Bericht. Testseiten laufen über `python3 -m http.server` (fetch der Testdaten), nicht über file://.
+Dazu gehören jedem Agenten Hilfsdateien `3d/tests/<Buchstabe>_*` (z. B. `3d/tests/b_stub.js`). Lesen darf jeder alles, insbesondere `3d/src/script.js` und `3d/src/part_head.html` als Vorlage für das heutige Aussehen. Schreiben nur in eigene Dateien. Wer etwas in einer fremden Datei braucht, schreibt es in seinen Bericht. Testseiten laufen über `python3 -m http.server` (fetch der Testdaten), nicht über file://.
 
 ## 12. Abnahme
 
-- Alle neun Proben grün in beiden Renderern: `python3 3d/tests/probe.py <url>?r=svg` und `?r=three`. Die Probe wartet, bis `#tdisc[data-renderer]` dem gewünschten Renderer entspricht, und bricht sonst ab.
+- Alle neun Proben grün in beiden Renderern: `python3 3d/tests/probe.py <url>?r=svg --renderer svg` und `<url>?r=three --renderer three`. Die Probe wartet, bis `#tdisc[data-renderer]` dem gewünschten Renderer entspricht, und bricht sonst ab.
+- Desktop zuerst: 1920 × 1080 und 1366 × 768. Handy (390 px) nur Rauchtest: lädt, bedienbar, keine Fehler.
 - Keine Konsolenfehler.
 - Rückfall ohne WebGL und mit reduzierter Bewegung: SVG, voll bedienbar.
 - Lesbarkeit bei 390 px: siehe 13.
 
-## 13. Lesbarkeit (offen, Seeker entscheidet)
+## 13. Lesbarkeit (entschieden: Desktop)
 
-Bei 390 px Breite ist die Scheibe etwa 330 px breit, 0,43 px je TU; eine Inschrift von 8,6 TU wird 3,7 px hoch. Schon das heutige SVG ist dort nicht lesbar. Kriterium für den three-Renderer: **Inschriften der Ringe mindestens 8 CSS-px hoch** im Ablesebereich. Der SVG-Rückfall bleibt wie heute.
+Ziel ist der Desktop. Bei 1366 px Breite ist die Scheibe heute etwa 800 px breit, gut 1 px je TU; Inschriften (8,6 TU) werden rund 9 px hoch. Kriterium für den three-Renderer: **Inschriften der Ringe mindestens 9 CSS-px hoch bei 1366 × 768**, Glyphen mindestens 18 px, die ganze Scheibe samt Name und Kraftzeile passt bei 1920 × 1080 ohne Scrollen ins Fenster. Kamera fast senkrecht von oben (Neigung höchstens 12°), enges Sichtfeld (FOV um 20°), damit die Ringe außen nicht verzerren. Am Handy keine Sonderlösung.
+
+## 14. Wahl des Renderers
+
+`loader.js` lädt three nur, wenn WebGL2 verfügbar ist, `prefers-reduced-motion` nicht gesetzt ist und die Adresse nicht `?r=svg` enthält. `?r=three` erzwingt den Versuch (auch bei reduzierter Bewegung). Scheitert three (Fehler, Zeitlimit 8 s), bleibt SVG stehen, mit `console.warn`, nicht `console.error`. Bis three bereit ist, zeigt SVG die Scheibe.
 
 ## Anhang A: feste Lage (TU, 1 TU = 1/19 cm)
 
