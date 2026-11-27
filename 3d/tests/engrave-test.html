@@ -43,6 +43,9 @@ if (P.has('pp')) document.querySelector('#pp').value = P.get('pp');
 const st = await E.ready();
 window.__engrave = { ready: st };
 
+// ?half=1: Streifenhöhe vor der Vorschau halbieren, wie B es ggf. vor dem Hochladen tut
+function halve(t){ for (const k of ['color', 'height']){ const c = document.createElement('canvas'); c.width = t.w; c.height = t.h / 2; const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(t[k], 0, 0, t.w, t.h / 2); t[k] = c; } t.h /= 2; return t; }
 function bake(view, pxPerTU, maxW){
   const out = { rings: [], times: {} };
   const t0 = performance.now();
@@ -59,6 +62,7 @@ function bake(view, pxPerTU, maxW){
     asis: E.text('AS IT IS', {font:'side', pxPerTU}),
   };
   out.times.texts = +(performance.now() - a).toFixed(1);
+  if (P.get('half') === '1'){ out.rings.forEach(x => halve(x.t)); halve(out.scale); halve(out.radius); }
   return out;
 }
 

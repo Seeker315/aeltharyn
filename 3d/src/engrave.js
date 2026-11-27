@@ -19,7 +19,8 @@ const FONT_FILES = [
   ['Ley Math', 'noto-sans-math.woff2', '400'],
   ['Ley Symbols2', 'noto-sans-symbols-2.woff2', '400'],
   ['Ley Music', 'noto-music.woff2', '400'],
-  ['Ley Sans', 'noto-sans.woff2', '400'],
+  ['Ley Sans', 'noto-sans-700.woff2', '400'],        // fette Noto Sans für ˄ ˅, unter Gewicht 400 eingetragen (dünne bleibt als noto-sans.woff2 liegen)
+  ['Ley Cormorant Num', 'cormorant-700-lnum.woff2', '700'], // Cormorant 700, Versalziffern fest in der cmap (Skalenzahlen)
 ];
 // Welche Glyphe aus welcher Schrift kommt (per fonttools cmap geprüft). ˄˅ hat keine der drei Symbolschriften.
 const GLYPH_SOURCE = {
@@ -35,6 +36,7 @@ const FAM = {
   'cinzel-700': ['700', '"Ley Cinzel","Cinzel","Cormorant Garamond",serif'],
   cormorant: ['600', '"Ley Cormorant","Cormorant Garamond",Georgia,serif'],
   'cormorant-500': ['500', '"Ley Cormorant","Cormorant Garamond",Georgia,serif'],
+  num: ['700', '"Ley Cormorant Num","Ley Cormorant","Cormorant Garamond",Georgia,serif'],
   glyph: ['400', GLYPH_FAMILY],
 };
 
@@ -45,10 +47,14 @@ const INK = {
 };
 // Schnitttiefe 0..1 (Höhe = 0,5 − 0,4·Tiefe)
 const CUT = { glyph: 1, label: 0.8, sealed: 0.45, divider: 0.5, edge: 0.55, tick: 0.8, num: 0.9, mark: 0.9, markText: 0.8, moon: 0.7, outline: 0.4 };
-const MIN_LINE_PX = 1.5;
+const MIN_LINE_PX = 1.5;      // quer zur Linie in x (Streifenbreite bleibt)
+const MIN_LINE_PY = 3;        // quer zur Linie in y: B halbiert ggf. die Streifenhöhe, danach bleiben 1,5 Texel
 
 /* Anhang B */
 const GLYPH_TU = { dens: 19, amt: 19, temp: 19, move: 16, form: 17, dur: 17 };
+const GLYPH_BOLD = 0.03;   // Noto Sans Math gibt es nur in 400: Kontur von 0,03 em macht die Glyphen so kräftig wie im SVG
+// Inschriften in Cinzel 700: bei 8,6 bis 9,5 TU wirkt 600 auf dem Bildschirm dünner als das SVG
+const LABEL_FONT = 'cinzel-700';
 const LABEL = (ring) => ring.measure ? { size: 9, ls: 0.12, ink: INK.measure }
   : ring.key === 'kind' ? { size: 9.5, ls: 0.12, ink: INK.label }
   : { size: 8.6, ls: 0.08, ink: INK.label };
@@ -77,6 +83,7 @@ export function ready() {
         document.fonts.load('700 20px "Ley Cinzel"', 'SHALL BE'),
         document.fonts.load('500 20px "Ley Cormorant"', 'Frostbolt'),
         document.fonts.load('600 20px "Ley Cormorant"', '1,000'),
+        document.fonts.load('700 20px "Ley Cormorant Num"', '1,000 3'),
         ...Object.entries(GLYPH_SOURCE).map(([fam, txt]) => document.fonts.load(`400 20px "${fam}"`, txt)),
       ]), timeout]);
       status.loaded = true;
@@ -109,7 +116,7 @@ function verifyGlyphs() {
   };
   for (const [fam, txt] of Object.entries(GLYPH_SOURCE)) check(fam, 400, [...txt]);
   check('Ley Cinzel', 600, 'AEGMQRSW1,·…'); check('Ley Cinzel', 700, 'SHALBEIT');
-  check('Ley Cormorant', 600, 'Fgy1,03'); check('Ley Cormorant', 500, 'Fgy');
+  check('Ley Cormorant', 600, 'Fgy1,03'); check('Ley Cormorant', 500, 'Fgy'); check('Ley Cormorant Num', 700, '0123456789,');
   return miss;
 }
 
@@ -224,7 +231,7 @@ function radialLine(S, ang, rA, rB, widthTU, ink, cut, alpha = 1) {
 
 // Bogen bei Radius r (Mitte der Linie) von a0 bis a1 (Grad), Breite in TU (mindestens 1,5 Texel)
 function arcLine(S, r, a0, a1, widthTU, ink, cut, alpha = 1) {
-  const rgb = hex(ink), hw = Math.max(MIN_LINE_PX, widthTU * S.sy) / 2 / S.sy;
+  const rgb = hex(ink), hw = Math.max(MIN_LINE_PY, widthTU * S.sy) / 2 / S.sy;
   const yA = Math.floor((S.r1 - (r + hw)) * S.sy), yB = Math.ceil((S.r1 - (r - hw)) * S.sy) - 1;
   const xA = a0 / 360 * S.w, xB = a1 / 360 * S.w;
   for (let y = Math.max(0, yA); y <= Math.min(S.h - 1, yB); y++) {
@@ -239,13 +246,13 @@ function arcLine(S, r, a0, a1, widthTU, ink, cut, alpha = 1) {
 
 // Kanten innen am Rand des Streifens
 function edges(S, inner = true, outer = true) {
-  const wTU = 0.8, inset = Math.max(wTU, MIN_LINE_PX / S.sy) / 2;
+  const wTU = 0.8, inset = Math.max(wTU, MIN_LINE_PY / S.sy) / 2;
   if (outer) arcLine(S, S.r1 - inset, 0, 360, wTU, INK.line, CUT.edge, 0.85);
   if (inner) arcLine(S, S.r0 + inset, 0, 360, wTU, INK.line, CUT.edge, 0.85);
 }
 
 // Text starr, waagrecht zentriert, Grundlinie 'middle' (wie dominant-baseline central), als Stempel
-function textStamp(S, str, fontKey, sizeTU, ang, rc, ink, cut, { ls = 0, rot = 0, inkCenter = false } = {}) {
+function textStamp(S, str, fontKey, sizeTU, ang, rc, ink, cut, { ls = 0, rot = 0, inkCenter = false, bold = 0 } = {}) {
   const ctx = measureCtx(fontStr(fontKey, 100));
   const k = sizeTU / 100, chars = [...str], lsPx = ls * 100;
   const mm = ctx.measureText(str), total = mm.width + lsPx * (chars.length - 1);
@@ -254,11 +261,13 @@ function textStamp(S, str, fontKey, sizeTU, ang, rc, ink, cut, { ls = 0, rot = 0
   // inkCenter: Tintenmitte statt Em-Mitte auf rc (˄ ˅ sitzen sonst weit über der Mitte)
   const dy = inkCenter ? (mm.actualBoundingBoxAscent - mm.actualBoundingBoxDescent) / 2 : 0;
   const u = Math.max(0, mm.actualBoundingBoxAscent - dy) * k + 1, d = Math.max(0, mm.actualBoundingBoxDescent + dy) * k + 1;
-  const big = Math.hypot(Math.max(l, r), Math.max(u, d));
-  const ext = rot ? { l: big, r: big, u: big, d: big } : { l, r, u, d };
+  const bw = bold * sizeTU;                                   // Kunstfett: Kontur um die Füllung, Breite in TU
+  const big = Math.hypot(Math.max(l, r), Math.max(u, d)) + bw;
+  const ext = rot ? { l: big, r: big, u: big, d: big } : { l: l + bw, r: r + bw, u: u + bw, d: d + bw };
   stamp(S, (c) => {
     if (rot) c.rotate(rot);
     c.scale(k, k); c.font = fontStr(fontKey, 100); c.textBaseline = 'middle'; c.textAlign = 'left';
+    if (bw) { c.lineWidth = bold * 100; c.lineJoin = 'round'; c.strokeText(str, x0, dy); }
     if (!lsPx) { c.fillText(str, x0, dy); return; }
     // Zeichenabstand ohne ctx.letterSpacing: Lage aus Präfixbreiten (Unterschneidung bleibt)
     let pre = '';
@@ -327,12 +336,14 @@ export function ring(rg, { pxPerTU = 4, maxW = 4096 } = {}) {
     const a = k * step;
     if (n > 1) radialLine(S, a - step / 2, r0, r1, 0.8, INK.line, CUT.divider, 0.7);
     if (!rg.labelOnly && it.glyph) {
-      const size = GLYPH_TU[rg.key] || 17;
-      textStamp(S, it.glyph, 'glyph', size, a, rg.thin ? mid : r0 + wd * 0.66, INK.glyph, CUT.glyph, { inkCenter: true });
+      // ˄ ˅ sind Modifikatorzeichen und nur halb so hoch wie die übrigen Glyphen (Tinte gemessen: 0,25 em
+      // gegen 0,48 em in der heutigen Rückfallschrift); darum größer gesetzt.
+      const size = (GLYPH_TU[rg.key] || 17) * (/^[˄˅]+$/.test(it.glyph) ? 1.9 : 1);
+      textStamp(S, it.glyph, 'glyph', size, a, rg.thin ? mid : r0 + wd * 0.66, INK.glyph, CUT.glyph, { inkCenter: true, bold: /^[˄˅]+$/.test(it.glyph) ? 0 : GLYPH_BOLD });   // ˄ ˅ kommen schon aus der fetten Noto Sans
     }
     if (!rg.thin && it.short) {
       const lr = rg.labelOnly ? mid - 3 : r0 + wd * 0.2;
-      arcText(S, it.short.toUpperCase(), 'cinzel', lab.size, lab.ls, lr, a - step / 2 + 2, a + step / 2 - 2,
+      arcText(S, it.short.toUpperCase(), LABEL_FONT, lab.size, lab.ls, lr, a - step / 2 + 2, a + step / 2 - 2,
         it.sealed ? INK.sealed : lab.ink, it.sealed ? CUT.sealed : CUT.label);
     }
   });
@@ -342,13 +353,25 @@ export function ring(rg, { pxPerTU = 4, maxW = 4096 } = {}) {
 export function scale(sc, { pxPerTU = 4, maxW = 4096 } = {}) {
   const { r0, r1 } = sc, S = makeStrip(r0, r1, pxPerTU, maxW);
   edges(S);
+  const marks = sc.marks || [];
   for (const t of sc.ticks) {
     radialLine(S, t.angle, r0 + 2, r0 + (t.major ? 10 : 6), t.major ? 2 : 1, INK.tick, CUT.tick);
-    if (t.major && t.label) textStamp(S, t.label, 'cormorant', 15, t.angle, r0 + 20, INK.num, CUT.num);
   }
-  for (const m of sc.marks || []) {
-    radialLine(S, m.angle, r0 - 1, r1 - 2, 2.4, INK.goldLine, CUT.mark);
-    textStamp(S, m.label.toUpperCase(), 'cinzel', 9.5, m.angle, r1 - 7, INK.gold, CUT.markText, { ls: 0.08 });
+  // Marke Lehrling/Magister: goldener Strich über die Skalenbreite bis unter das Wort (das Wort bleibt frei lesbar)
+  for (const m of marks) {
+    radialLine(S, m.angle, r0 - 1, r1 - 12.5, 2.4, INK.goldLine, CUT.mark);
+    textStamp(S, m.label.toUpperCase(), LABEL_FONT, 9.5, m.angle, r1 - 7, INK.gold, CUT.markText, { ls: 0.08 });
+  }
+  // Zahlen: Cormorant 700 mit Versalziffern, 15 TU (Ziffernhöhe gemessen 9,5 TU), Mitte bei r0 + 20.
+  // Fällt eine Zahl auf eine Marke (30 = Lehrling), rückt sie neben den Strich und etwas nach innen,
+  // damit weder der Strich sie überdeckt noch sie das Wort berührt.
+  for (const t of sc.ticks) {
+    if (!(t.major && t.label)) continue;
+    let ang = t.angle, rr = r0 + 20;
+    const half = measureCtx(fontStr('num', 15)).measureText(t.label).width / 2;   // 15 px = 15 TU
+    const hit = marks.find(m => Math.abs(m.angle - t.angle) * D2R * rr < half + 3);
+    if (hit) { rr = r0 + 16; ang = hit.angle + (half + 3.2) / rr / D2R; }
+    textStamp(S, t.label, 'num', 15, ang, rr, INK.num, CUT.num, { inkCenter: true });
   }
   const moon = new Path2D('M-7,-2 A8,8 0 0 0 7,-2 A6,6 0 0 1 -7,-2 Z');
   for (const a of [170, 190]) stamp(S, (c) => { c.rotate(Math.PI); c.fill(moon); }, { l: 9, r: 9, u: 9, d: 9 }, a, r0 + 22, INK.moon, CUT.moon, 0.85);
@@ -360,12 +383,12 @@ export function radius(center, { pxPerTU = 4, maxW = 4096 } = {}) {
   arcLine(S, r1 - 0.5, 0, 360, 1, INK.line, CUT.edge, 0.85);           // .tradb: Umriss außen
   const opts = center.options || [1, 2, 3, 4].map(v => ({ v, label: `${v * 4} paces` }));
   opts.forEach((o, i) => {
-    const a0 = i * 90 - 45 + 3, a1 = i * 90 + 45 - 3, inset = Math.max(0.5, MIN_LINE_PX / S.sy) / 2 + 0.6;
+    const a0 = i * 90 - 45 + 3, a1 = i * 90 + 45 - 3, inset = Math.max(0.6, MIN_LINE_PY / S.sy) / 2 + 0.6;
     radialLine(S, a0, r0, r1, 0.6, INK.line, CUT.outline, 0.8);
     radialLine(S, a1, r0, r1, 0.6, INK.line, CUT.outline, 0.8);
     arcLine(S, r0 + inset, a0, a1, 0.6, INK.line, CUT.outline, 0.8);
     arcLine(S, r1 - inset - 1, a0, a1, 0.6, INK.line, CUT.outline, 0.8);
-    if (center.area) arcText(S, o.label, 'cinzel', 9.5, 0.08, mid - 3, a0 + 4, a1 - 4, INK.glyph, CUT.label);
+    if (center.area) arcText(S, o.label, LABEL_FONT, 9.5, 0.08, mid - 3, a0 + 4, a1 - 4, INK.glyph, CUT.label);
   });
   return finish(S);
 }
@@ -377,7 +400,7 @@ export function radius(center, { pxPerTU = 4, maxW = 4096 } = {}) {
 const PRESET = {
   name: { font: 'cormorant', sizeTU: 24, letterSpacing: 0.03, ink: INK.glyph },
   force: { font: 'cormorant', sizeTU: 24, letterSpacing: 0.03, ink: INK.gold },
-  center: { font: 'cinzel', sizeTU: 9.5, letterSpacing: 0.08, upper: true, ink: '#e0d6ff' },
+  center: { font: 'cinzel-700', sizeTU: 9.5, letterSpacing: 0.08, upper: true, ink: '#e0d6ff' },
   side: { font: 'cinzel-700', sizeTU: 10.5, letterSpacing: 0.16, ink: INK.sealed, arcR: 290 },
 };
 export function text(str, opt = {}) {
