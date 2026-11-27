@@ -312,7 +312,10 @@ function createThree(layerEl, { onEvent } = {}) {
   renderer.shadowMap.enabled = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(20, 1, 80, 160);
-  const CAM = { tilt: 5 * DEG, dist: 20 / Math.tan(10 * DEG) };
+  // Kamera: Neigung und Sichtfeld (Sichtfeld bestimmt den Abstand, also die Stärke der Perspektive).
+  // Per Adresse einstellbar: ?tilt=<Grad>&fov=<Grad> (Orchestrator, nach Seekers "zu flach")
+  const camQ = (k, d, lo, hi) => { const v = parseFloat(QP.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const CAM = { tilt: camQ('tilt', 5, 0, 60) * DEG, dist: 20 / Math.tan(camQ('fov', 20, 8, 70) / 2 * DEG) };
   camera.up.set(0, 0, -1);
 
   const fixed = new THREE.Group(), ringsG = new THREE.Group(), deco = new THREE.Group();
@@ -903,7 +906,7 @@ function createThree(layerEl, { onEvent } = {}) {
     let l = Infinity, r = -Infinity, b = Infinity, tp = -Infinity;
     for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, Math.max(box.max.y, 0)]) for (const z of [box.min.z, box.max.z]) {
       v.set(x, y, z).applyMatrix4(inv); const tx = v.x / -v.z, ty = v.y / -v.z; l = Math.min(l, tx); r = Math.max(r, tx); b = Math.min(b, ty); tp = Math.max(tp, ty); }
-    const s = Math.max(r - l, tp - b) / 2 * 1.035, cx = (l + r) / 2, cy = (b + tp) / 2, n = d - 40, f = d + 40;
+    const s = Math.max(r - l, tp - b) / 2 * 1.035, cx = (l + r) / 2, cy = (b + tp) / 2, n = Math.max(2, d - 40), f = d + 40;
     camera.near = n; camera.far = f;
     camera.projectionMatrix.makePerspective((cx - s) * n, (cx + s) * n, (cy + s) * n, (cy - s) * n, n, f);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
@@ -1126,6 +1129,7 @@ function createThree(layerEl, { onEvent } = {}) {
     get cssW() { return cssW; }, get top() { return TOP; }, get texBytes() { return texBytes; }, pxPerTU: PX_PER_TU, maxW: MAX_W,
     freezePulse(on = true) { S.freeze = on; invalidate(); },
     setTilt(deg) { CAM.tilt = deg * DEG; fitCamera(); S.dirtyProxies = true; invalidate(); },
+    setCam(tiltDeg, fovDeg) { CAM.tilt = tiltDeg * DEG; CAM.dist = 20 / Math.tan(fovDeg / 2 * DEG); fitCamera(); S.dirtyProxies = true; invalidate(); },
   } });
   return api;
 }
