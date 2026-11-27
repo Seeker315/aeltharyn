@@ -48,3 +48,8 @@ sheet('emblem.png', 'Emblem (tab_emblem): Sichel als Schale, offener Ring, Tropf
 sheet('pilaster_vergleich.png', 'Pilaster (20 x 23 TU, auf dem Rahmen, Ansicht bei 12 Uhr)',
       [('pilaster_a_schraeg.png', 'A: kanneliert, schlichtes Kapitell, schraeg'), ('pilaster_a_aufsicht.png', 'A: von oben'),
        ('pilaster_b_schraeg.png', 'B (Vorschlag): glatt, Mondsichel-Kapitell, schraeg'), ('pilaster_b_aufsicht.png', 'B: von oben')], 2)
+sheet('pilaster_abc.png', 'Pilaster A, B, C (C = Seekers Wahl: Kanneluren von A, Mondsichel-Kapitell von B; in tablett.glb)',
+      [('pilaster_a_schraeg.png', 'A: kanneliert, schraeg'), ('pilaster_a_aufsicht.png', 'A: von oben'),
+       ('pilaster_b_schraeg.png', 'B: glatt, Mondsichel, schraeg'), ('pilaster_b_aufsicht.png', 'B: von oben'),
+       ('pilaster_c_schraeg.png', 'C: kanneliert + Mondsichel, schraeg'), ('pilaster_c_aufsicht.png', 'C: von oben')], 2, cw=600,
+      sub='Kanneluren tiefer als A (Halbkreis r 2,2 TU statt 0,7 x 1,9); von oben deckt das Kapitell den Schaft ganz ab')

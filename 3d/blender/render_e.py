@@ -184,7 +184,7 @@ def do_emblem():
 
 
 def do_pilaster():
-    for pil in ('a', 'b'):
+    for pil in os.environ.get('E_PILASTER', 'a b').split():
         B.reset()
         M, objs = B.build_all(pil)
         tune_materials(M)

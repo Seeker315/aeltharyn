@@ -3,7 +3,7 @@
 Aufruf (bpy 4.2 als Python-Modul):
     /root/b42/bin/python 3d/blender/build_tablet.py
 Umgebungsvariablen:
-    TAB_PILASTER = b | a      Pilasterstil (b, Vorschlag: flach, Mondsichel-Kapitell; a: kanneliert, schlichtes Kapitell)
+    TAB_PILASTER = c | b | a  Pilasterstil (c, Seekers Wahl: kanneliert mit Mondsichel-Kapitell; b: glatt, Mondsichel; a: kanneliert, schlichtes Kapitell)
     TAB_GLB      = Pfad       Ausgabe GLB  (Vorgabe 3d/assets/tablett.glb)
     TAB_BLEND    = Pfad       Ausgabe .blend (Vorgabe 3d/blender/tablett.blend, leer = keine)
     TAB_PROFILE  = 1          schreibt zusätzlich die Ringprofile nach 3d/assets/
@@ -367,6 +367,34 @@ def build_pilaster(M, style):
         box_bm(bm, -9 * TU, 9 * TU, yc - dep / 2 + 0.6 * TU, yc + dep / 2 - 0.2 * TU, zs - 0.01, zn)
         # Abakus mit Fase
         box_bm(bm, -hw, hw, yc - dep / 2 - 0.6 * TU, yc + dep / 2, zn - 0.005, z + PIL_H, ch=0.8 * TU)
+    elif style == 'c':
+        # Seekers Wahl: Kanneluren wie A (drei, tiefer: Halbkreis r 2,2 TU) und Mondsichel-Kapitell wie B
+        zb, zs, zn, za = z + 3 * TU, z + 17.3 * TU, z + 18.3 * TU, z + PIL_H - 1.2 * TU
+        box_bm(bm, -hw, hw, yc - dep / 2, yc + dep / 2, z - 0.01, zb, ch=0.6 * TU)
+        sw = 8.2 * TU
+        y_in, y_out = yc - dep / 2 + 0.9 * TU, yc + dep / 2 - 0.4 * TU
+        sec = [(sw, y_out), (-sw, y_out), (-sw, y_in)]
+        fr = 2.2 * TU
+        for cx in (-5.3 * TU, 0.0, 5.3 * TU):
+            for i in range(17):
+                a = math.pi - math.pi * i / 16                  # volle Halbkreis-Kehle (Tiefe 1,0 r)
+                sec.append((cx + fr * math.cos(a), y_in + fr * math.sin(a)))
+        sec.append((sw, y_in))
+        vs = loft(bm, [[(x, y, zb - 0.01) for x, y in sec], [(x, y, zs) for x, y in sec]])
+        cap(bm, vs[0])
+        cap(bm, vs[-1])
+        box_bm(bm, -9 * TU, 9 * TU, yc - dep / 2 + 0.6 * TU, yc + dep / 2 - 0.2 * TU, zs - 0.01, zn)
+        box_bm(bm, -hw, hw, yc - dep / 2 - 0.4 * TU, yc + dep / 2, zn - 0.005, za, ch=0.5 * TU)
+        cres = crescent_svg(15.0, n=32)
+        ys = [y for _, y in cres]
+        mid = (min(ys) + max(ys)) / 2
+        poly = [(x * TU, yc + (mid - y) * TU) for x, y in cres]
+        rb = curve_relief('pcres', [poly], za - 0.02, 1.2 * TU + 0.02, 0.012, M)
+        me = bpy.data.meshes.new('tmp')
+        rb.to_mesh(me)
+        rb.free()
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
     else:
         # Flach: glatter Schaft, schmale Basis, Abakus mit Mondsichel-Relief (Schale zur Scheibenmitte)
         zb, za = z + 2 * TU, z + 19.5 * TU
@@ -630,7 +658,7 @@ def export_glb(path, objs):
 
 
 def main():
-    pil = os.environ.get('TAB_PILASTER', 'b')
+    pil = os.environ.get('TAB_PILASTER', 'c')
     glb = os.environ.get('TAB_GLB', os.path.join(ASSETS, 'tablett.glb'))
     blend = os.environ.get('TAB_BLEND', os.path.join(HERE, 'tablett.blend'))
     os.makedirs(ASSETS, exist_ok=True)
