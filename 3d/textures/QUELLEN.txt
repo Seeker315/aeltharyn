@@ -1,0 +1,15 @@
+Texturen des Leywielder-Tabletts (Agent D, Lookdev)
+
+Prozedural, gebacken mit 3d/lookdev/bake_textures.py (fester Samen 19271127):
+  marble_mask_2048.webp   linear  R Wolken, G Hauptadern, B feine Adern (Einfaerben im Shader, materials.js)
+  marble_nr_2048.webp     linear  RG Normale (z im Shader), B Rauheitsfaktor
+  silver_brush_1024.webp  linear  RG Normale des Schliffs (Strich laengs u), B Rauheitsfaktor
+  inlay_color_1024.webp   sRGB    dunkler Einlegestein
+
+CC0-Variante (materials.js: opts.marble = 'cc0'):
+  cc0_marble019_color_2048.webp  sRGB
+  cc0_marble019_nr_2048.webp     linear, gepackt wie oben
+  Quelle: ambientCG "Marble019" (https://ambientcg.com/view?id=Marble019), Lizenz CC0 1.0 Universal
+  (https://docs.ambientcg.com/license/). Bezogen ueber den GitHub-Spiegel
+  zuujis-cc0/ambientcg-materials-marble (Datei Marble019/2K-JPG/*, SHA-256 gegen dessen MANIFEST.tsv geprueft),
+  mit bake_textures.py --cc0 nach WebP umgepackt.
