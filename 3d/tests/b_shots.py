@@ -1,7 +1,7 @@
 """B: Screenshots und Messungen der three-Testseite. Aufruf: python3 3d/tests/b_shots.py [url] [--swiftshader]"""
 import asyncio, sys, json
 from playwright.async_api import async_playwright
-URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:8122/tests/three-test.html')
+URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:8131/tests/three-test.html')
 import os
 OUT = os.environ.get('BOUT', '/home/claude/out/b/')
 async def main():
