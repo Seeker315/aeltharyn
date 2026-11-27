@@ -315,16 +315,36 @@ function createThree(layerEl, { onEvent } = {}) {
   // Kamera: Neigung und Sichtfeld (Sichtfeld bestimmt den Abstand, also die Stärke der Perspektive).
   // Per Adresse einstellbar: ?tilt=<Grad>&fov=<Grad> (Orchestrator, nach Seekers "zu flach")
   const camQ = (k, d, lo, hi) => { const v = parseFloat(QP.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const CAM = { tilt: camQ('tilt', 5, 0, 60) * DEG, dist: 20 / Math.tan(camQ('fov', 20, 8, 70) / 2 * DEG) };
+  const CAM = { tilt: camQ('tilt', 22, 0, 60) * DEG, dist: 20 / Math.tan(camQ('fov', 32, 8, 70) / 2 * DEG) };
+  // Ringstaffel: innen höher, je Ring STEP cm über dem nächsten äußeren; Radiusring und Mitte je eine Stufe darüber
+  const STEP = camQ('step', .08, 0, .3), DEEP = -1.2;      // Ringböden tief unter das Bett, damit gehobene Ringe nicht schweben
+  // Maus-Parallaxe: Neigung ±4°, Drehung um Y ±5°, Nachlauf ~0,4 s
+  const PAR = { tilt: 4 * DEG, yaw: 5 * DEG, tau: .13, x: 0, y: 0, tx: 0, ty: 0, moving: false };
   camera.up.set(0, 0, -1);
 
   const fixed = new THREE.Group(), ringsG = new THREE.Group(), deco = new THREE.Group();
   scene.add(fixed, ringsG, deco);
   let E = FB_ENGRAVE, M = null, PROF = FB_PROFILE, TOP = FB_PROFILE.topY, RING = null, fallbacks = [];
   // Ring-Drehkörper: Es ringArrays (feste Fase in cm, nur die Lauffläche streckt sich), sonst eigenes ringGeo
-  function ringShape(r0, r1, seg, geo) {
-    if (!RING) return ringGeo(PROF, r0, r1, seg, geo);
-    const a = RING.ringArrays(PROF, r0, r1, { segments: seg });
+  let PROF_DEEP = null;
+  function deepProfile() { // Böden der Ringe auf DEEP; nur die Unterkante, Lauffläche und Fasen bleiben
+    if (PROF_DEEP && PROF_DEEP.src === PROF) return PROF_DEEP;
+    const P = JSON.parse(JSON.stringify(PROF)), key = P.pointsAnchored ? 'pointsAnchored' : 'points';
+    const ys = P[key].map(q => q[q.length - 1]), lo = Math.min(...ys);
+    P[key].forEach(q => { if (q[q.length - 1] <= lo + 1e-6) q[q.length - 1] = DEEP; });
+    P.src = PROF; return (PROF_DEEP = P);
+  }
+  // Seitenwände dunkler (Vertex-Farbe nach Normalenrichtung), damit jede Stufe als Kante liest
+  function wallTone(geo) {
+    const n = geo.attributes.normal.array, cnt = n.length / 3;
+    let c = geo.attributes.color; if (!c || c.count !== cnt) { c = new THREE.BufferAttribute(new Float32Array(cnt * 3), 3); geo.setAttribute('color', c); }
+    for (let i = 0; i < cnt; i++) { const ny = n[i * 3 + 1], k = ny > .9 ? 1 : ny > .3 ? .86 : .66; c.array[i * 3] = c.array[i * 3 + 1] = c.array[i * 3 + 2] = k; }
+    c.needsUpdate = true; return geo;
+  }
+  function ringShape(r0, r1, seg, geo) { return wallTone(ringShapeRaw(r0, r1, seg, geo)); }
+  function ringShapeRaw(r0, r1, seg, geo) {
+    if (!RING) return ringGeo(deepProfile(), r0, r1, seg, geo);
+    const a = RING.ringArrays(deepProfile(), r0, r1, { segments: seg });
     if (geo && geo.userData.vc === a.position.length / 3) {
       geo.attributes.position.array.set(a.position); geo.attributes.normal.array.set(a.normal); geo.attributes.uv.array.set(a.uv);
       geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = geo.attributes.uv.needsUpdate = true;
@@ -417,7 +437,7 @@ function createThree(layerEl, { onEvent } = {}) {
     glowTex = new THREE.CanvasTexture(c); glowTex.colorSpace = THREE.SRGBColorSpace; owned.texs.add(glowTex); return glowTex;
   }
   let glowMat, glowMatNow, lockMat, dimMat, focusMat, leyLineMat, leyLineMatNow, leyHaloMat, sigilMat, rimOn, markThen, markNow;
-  let frameMat, moonMat, bandMat, bandMatNow, gemNowMat, gemEdge, gemEdgeNow;
+  let frameMat, moonMat, bandMat, bandMatNow, gemNowMat, gemEdge, gemEdgeNow, contactMat;
   // Klon mit Ds Shader-Eingriff (clone() übernimmt onBeforeCompile nicht)
   const cloneMat = m => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; return Mt(c); };
   // Gravur des gewählten Felds: dieselbe Farbtextur als Maske, violett und kräftig, mit leichtem Glimmen aus einer groben Mip-Stufe
@@ -451,6 +471,10 @@ function createThree(layerEl, { onEvent } = {}) {
     bandMat = basic({ color: 0x7b5cff, opacity: .14, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     bandMatNow = basic({ color: 0x8d86a8, opacity: .18, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     gemNowMat = Mt(new THREE.MeshStandardMaterial({ color: '#c9c4dc', roughness: .35, metalness: .45 }));
+    { const c = mkCanvas(4, 64), x = c.getContext('2d'), g = x.createLinearGradient(0, 64, 0, 0); // v 0 innen (dunkel) → 1 außen
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 4, 64);
+      const t = new THREE.CanvasTexture(c); owned.texs.add(t);
+      contactMat = basic({ color: 0x1a1428, opacity: .32, alphaMap: t, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); }
     gemEdge = basic({ color: 0xffffff, opacity: .95, toneMapped: false }); gemEdgeNow = basic({ color: 0x6b6480, opacity: 1, toneMapped: false });
     rimOn = M.leyGlow;
     markThen = M.moonsilver; markNow = M.leyGlow;
@@ -498,12 +522,18 @@ function createThree(layerEl, { onEvent } = {}) {
       fixed.add(skMesh); fx.scaleTop = .474; fx.scaleFace = [skMesh]; }
     // Mitte: Stein, Innenring, Sigille
     const stone = take('tab_stein', { moonsilver: frameMat });
+    fx.centerG = new THREE.Group(); deco.add(fx.centerG); fx.radiusG = new THREE.Group(); deco.add(fx.radiusG);
+    fx.centerLift = fx.radiusLift = 0;
     fx.stoneTop = stone ? new THREE.Box3().setFromObject(stone).max.y : .42;
     if (!stone) { parts.push('Mitte');
       const g = G(new THREE.CylinderGeometry(52 * TU, 52 * TU, .42, 96)); g.translate(0, .21, 0); fixed.add(new THREE.Mesh(g, M.inlay)); }
-    fx.rim = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .03], [1, .03], [1, 0]] }, 50.6, 53.4, 128)), M.moonsilver); fx.rim.position.y = fx.stoneTop; fixed.add(fx.rim);
-    if (!stone) { const inner = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .02], [1, .02], [1, 0]] }, 45.6, 46.4, 128)), M.moonsilver); inner.position.y = fx.stoneTop; fixed.add(inner); }
-    let emb = take('tab_emblem', { moonsilver: sigilMat });
+    else { stone.removeFromParent(); fx.centerG.add(stone); }
+    fx.stoneBot = stone ? new THREE.Box3().setFromObject(stone).min.y : 0;
+    { const g = G(new THREE.CylinderGeometry(51.95 * TU, 51.95 * TU, 1, 96, 1, true)); g.translate(0, .5, 0); // Sockel unter der gehobenen Mitte
+      fx.pedestal = new THREE.Mesh(g, M.inlay); fx.pedestal.position.y = -.316; fx.pedestal.scale.y = .001; fixed.add(fx.pedestal); }
+    fx.rim = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .03], [1, .03], [1, 0]] }, 50.6, 53.4, 128)), M.moonsilver); fx.rim.position.y = fx.stoneTop; fx.centerG.add(fx.rim);
+    if (!stone) { const inner = new THREE.Mesh(G(ringGeo({ points: [[0, 0], [0, .02], [1, .02], [1, 0]] }, 45.6, 46.4, 128)), M.moonsilver); inner.position.y = fx.stoneTop; fx.centerG.add(inner); }
+    let emb = take('tab_emblem', { moonsilver: sigilMat }); if (emb) { emb.removeFromParent(); fx.centerG.add(emb); }
     if (!emb) {
       parts.push('Sigille');
       const T = ([x, y]) => [.68 * x, -6 + .68 * y];
@@ -512,7 +542,7 @@ function createThree(layerEl, { onEvent } = {}) {
       A.pts.forEach(([x, y]) => { const dx = x - A.cx, dy = y - A.cy, l = Math.hypot(dx, dy); outer.push([A.cx + dx * (l + 1.5) / l, A.cy + dy * (l + 1.5) / l]); inn.push([A.cx + dx * (l - 1.5) / l, A.cy + dy * (l - 1.5) / l]); });
       const ring = [...outer, ...inn.reverse()].map(T);
       const drop = [...bezPts([0, 33], [-5, 40], [-5, 46], [0, 47]), ...bezPts([0, 47], [5, 46], [5, 40], [0, 33]).slice(1, -1)].map(T);
-      emb = shapeMesh([bowl, ring, drop], .06, fx.stoneTop, sigilMat); owned.geos.add(emb.geometry); fixed.add(emb);
+      emb = shapeMesh([bowl, ring, drop], .06, fx.stoneTop, sigilMat); owned.geos.add(emb.geometry); fx.centerG.add(emb);
     }
     fx.emblem = emb;
     // Eckmonde
@@ -534,7 +564,7 @@ function createThree(layerEl, { onEvent } = {}) {
     fx.leyCore = new THREE.Mesh(core, leyLineMat); fx.leyCore.position.y = TOP + .002; fx.leyCore.renderOrder = 2;
     const halo = G(new THREE.PlaneGeometry(1, 1)); halo.rotateX(-Math.PI / 2); halo.translate(0, 0, -.5);
     fx.leyHalo = new THREE.Mesh(halo, leyHaloMat); fx.leyHalo.position.y = TOP + .001; fx.leyHalo.scale.x = 6 * TU; fx.leyHalo.renderOrder = 1;
-    fx.ley.add(fx.leyHalo, fx.leyCore);
+    fx.ley.add(fx.leyHalo, fx.leyCore); fx.ley.visible = false; // Ley-Linie liegt jetzt je Ring (Staffel)
     const gemG = new THREE.BufferGeometry(); // Raute: Spitze außen (+9), Seiten ±9, innen −11, First 0,3 cm
     const P = [[0, 0, -9], [9, 0, 0], [0, 0, 11], [-9, 0, 0]].map(([x, y, z]) => [x * TU, y, z * TU]), apex = [0, .3, 0], tri = [];
     for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; tri.push(...apex, ...b, ...a); }
@@ -546,12 +576,13 @@ function createThree(layerEl, { onEvent } = {}) {
       const g = G(new THREE.ShapeGeometry(sh)); g.rotateX(-Math.PI / 2);
       fx.gemEdge = new THREE.Mesh(g, gemEdge); fx.gemEdge.position.y = .004; fx.gemEdge.renderOrder = 3; fx.gem.add(fx.gemEdge); }
     // Abdunkeln der Mitte bei busy
-    fx.dim = new THREE.Mesh(G(sectorGeo(0, 75, 0, 360, fx.stoneTop + .1, 96)), dimMat); fx.dim.visible = false; deco.add(fx.dim);
+    fx.dim = new THREE.Mesh(G(sectorGeo(0, 75, 0, 360, fx.stoneTop + .1, 96)), dimMat); fx.dim.visible = false; fx.centerG.add(fx.dim);
     // Radiusring (Laufzeit)
-    fx.radius = new THREE.Mesh(G(ringShape(56, 74, 128)), M.marble); fixed.add(fx.radius); // Profil wie die Ringe
+    fx.radius = new THREE.Mesh(G(ringShape(56, 74, 128)), M.marble); fx.radiusG.add(fx.radius); // Profil wie die Ringe
+    fx.radiusContact = new THREE.Mesh(G(sectorGeo(56.05, 60.5, 0, 360, TOP + .003, 128)), contactMat); fx.radiusContact.renderOrder = 1; fx.radiusG.add(fx.radiusContact);
     fx.radiusTop = TOP; fx.radSel = [];
     for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(G(sectorGeo(56.5, 73.5, i * 90 - 42, i * 90 + 42, fx.radiusTop + .01, 16)),
-      Mt(new THREE.MeshBasicMaterial({ color: 0x7b5cff, transparent: true, opacity: .2, depthWrite: false }))); m.visible = false; deco.add(m); fx.radSel.push(m); }
+      Mt(new THREE.MeshBasicMaterial({ color: 0x7b5cff, transparent: true, opacity: .2, depthWrite: false }))); m.visible = false; fx.radiusG.add(m); fx.radSel.push(m); }
     fx.marks = new THREE.Group(); deco.add(fx.marks);
     fx.focus = new THREE.Group(); deco.add(fx.focus);
     if (parts.length && gltf) console.warn('three: tablett.glb ohne', parts.join(', '), '- einfache Geometrie');
@@ -575,21 +606,21 @@ function createThree(layerEl, { onEvent } = {}) {
     if (radTex) { freeTex(radTex.color); freeTex(radTex.height); radTex.mat.dispose(); owned.mats.delete(radTex.mat); }
     if (c.r0 !== 56 || c.r1 !== 74) { const g = ringShape(c.r0, c.r1, 128, fx.radius.geometry); if (g !== fx.radius.geometry) { owned.geos.add(g); fx.radius.geometry = g; } }
     const tx = bakeTextures(E.radius(c, { pxPerTU: PX_PER_TU }), true, c.r0, c.r1); tx.mat = Mt(stoneFor(tx));
-    fx.radius.material = tx.mat; radTex = tx;
+    tx.mat.vertexColors = true; fx.radius.material = tx.mat; radTex = tx;
   }
 
   /* flache Inschriften (Name, Kraftzeile, Mitte, SHALL BE, AS IT IS): B nimmt die Deckkraft als Maske, Farbe setzt B */
   function inscription(key, str, opt) {
     let t = S.texts[key];
     if (t && t.str === str && t.sig === opt.sig) { t.mat.color.set(opt.color); return t; }
-    if (t) { deco.remove(t.mesh); t.mesh.geometry.dispose(); owned.geos.delete(t.mesh.geometry); freeTex(t.tex.color); freeTex(t.tex.height); t.mat.dispose(); owned.mats.delete(t.mat); }
+    if (t) { t.mesh.removeFromParent(); t.mesh.geometry.dispose(); owned.geos.delete(t.mesh.geometry); freeTex(t.tex.color); freeTex(t.tex.height); t.mat.dispose(); owned.mats.delete(t.mat); }
     if (!str) { delete S.texts[key]; return null; }
     const out = E.text(str, { font: opt.font, sizeTU: opt.sizeTU, pxPerTU: PX_PER_TU });
     const tuW = out.tuW || out.w / PX_PER_TU, tuH = out.tuH || out.h / PX_PER_TU, tex = bakeTextures(out);
     const mat = Mt(maskMap(new THREE.MeshStandardMaterial({ color: opt.color, map: tex.color, bumpMap: tex.height, bumpScale: .8,
       transparent: true, depthWrite: false, metalness: opt.metal || 0, roughness: opt.metal ? .35 : .6, polygonOffset: true, polygonOffsetFactor: -2 })));
     const geo = G(textGeo(tuW, tuH, opt.y, opt.place));
-    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 2; deco.add(mesh);
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 2; (key === 'center' ? fx.centerG : deco).add(mesh);
     t = S.texts[key] = { str, sig: opt.sig, tex, mat, mesh, w: tuW, h: tuH, place: opt.place }; return t;
   }
 
@@ -611,7 +642,7 @@ function createThree(layerEl, { onEvent } = {}) {
     const tex = bakeTextures(E.ring(Object.assign({}, e.rv, { r0: e.r0, r1: e.r1 }), { pxPerTU: PX_PER_TU, maxW: MAX_W }), true, e.r0, e.r1);
     if (e.tex) { freeTex(e.tex.color); freeTex(e.tex.height); }
     if (e.mat) { e.mat.dispose(); owned.mats.delete(e.mat); }
-    e.tex = tex; e.mat = Mt(stoneFor(tex)); e.inkMat.uniforms.map.value = tex.color;
+    e.tex = tex; e.mat = Mt(stoneFor(tex)); e.mat.vertexColors = true; e.inkMat.uniforms.map.value = tex.color;
     e.mesh.material = e.mat; e.sig = ringSig(e.rv); e.bakedR = [e.r0, e.r1];
     setOpacity(e, e.opacity);
   }
@@ -619,14 +650,22 @@ function createThree(layerEl, { onEvent } = {}) {
     const e = { key: rv.key, rv, r0: rv.r0, r1: rv.r1, seg: rv.r1 < 150 ? 160 : 224, theta: -rv.sel * 360 / rv.n, offset: 0, opacity: 1,
       root: new THREE.Group(), spin: new THREE.Group(), spring: null };
     e.geo = ringShape(e.r0, e.r1, e.seg); owned.geos.add(e.geo);
-    e.mat = Mt(M.marble.clone()); e.mesh = new THREE.Mesh(e.geo, e.mat); e.mesh.userData.ring = rv.key;
+    e.mat = cloneMat(M.marble); e.mat.vertexColors = true; e.mesh = new THREE.Mesh(e.geo, e.mat); e.mesh.userData.ring = rv.key;
+    e.lift = 0; e.liftFrom = 0; e.liftTo = 0; e.sink = 0;
+    // Ley-Linie je Ring auf dessen Höhe (Kern, Glimmen, senkrechter Übergang zum nächsten äußeren Ring)
+    e.leyCore = new THREE.Mesh(G(new THREE.PlaneGeometry(1, 1)), leyLineMat); e.leyCore.geometry.rotateX(-Math.PI / 2); e.leyCore.renderOrder = 2;
+    e.leyHalo = new THREE.Mesh(G(new THREE.PlaneGeometry(1, 1)), leyHaloMat); e.leyHalo.geometry.rotateX(-Math.PI / 2); e.leyHalo.renderOrder = 1;
+    e.leyStep = new THREE.Mesh(G(new THREE.PlaneGeometry(1, 1)), leyLineMat); e.leyStep.renderOrder = 2;
+    // weiche Kontaktkante am Fuß der höheren inneren Stufe, auf diesem Ring an der Innenkante
+    e.contact = new THREE.Mesh(G(sectorGeo(e.r0, e.r0 + 4, 0, 360, TOP + .003, 128)), contactMat); e.contact.renderOrder = 1;
     e.glow = new THREE.Mesh(G(sectorGeo(e.r0 + .5, e.r1 - .5, -1, 1, TOP + .004)), bandMat); e.glow.renderOrder = 3;  // Band des gewählten Felds
     e.inkMat = inkMaterial(); e.ink = new THREE.Mesh(G(sectorGeo(e.r0, e.r1, -1, 1, TOP + .006, 48)), e.inkMat); e.ink.renderOrder = 4; e.ink.visible = false;
     e.lock = new THREE.Mesh(G(sectorGeo(e.r0, e.r1, 0, 360, TOP + .016, 128)), lockMat); e.lock.renderOrder = 1;
     e.mark = new THREE.Mesh(G(new THREE.CylinderGeometry(2.8 * TU, 2.8 * TU, .04, 20)), markThen);
-    e.root.add(e.spin, e.lock); e.spin.add(e.mesh, e.mark, e.glow, e.ink); ringsG.add(e.root);
-    bakeRing(e); ringState(e); return e;
+    e.root.add(e.spin, e.lock, e.leyCore, e.leyHalo, e.leyStep, e.contact); e.spin.add(e.mesh, e.mark, e.glow, e.ink); ringsG.add(e.root);
+    e.fresh = true; bakeRing(e); ringState(e); return e;
   }
+  const swapGeo = (m, g) => { if (g !== m.geometry) { owned.geos.delete(m.geometry); m.geometry = g; owned.geos.add(g); } };
   function setRadii(e, r0, r1) {
     e.r0 = r0; e.r1 = r1; const g = ringShape(r0, r1, e.seg, e.geo); if (g !== e.geo) { owned.geos.delete(e.geo); e.geo = g; e.mesh.geometry = g; owned.geos.add(g); } ringState(e);
     if (S.focus && S.focus.key === 'ring:' + e.key) drawFocus();
@@ -635,7 +674,6 @@ function createThree(layerEl, { onEvent } = {}) {
     const rv = e.rv, n = rv.items.length, step = 360 / n;
     // wie SVG .tsec.on: Band über die ganze Ringbreite im gewählten Feld (dreht mit), Gravur dort violett
     const ac = rv.sel * step, ah = step / 2 - Math.min(step / 4, .9 / (e.r1 * DEG));
-    const swapGeo = (m, g) => { if (g !== m.geometry) { owned.geos.delete(m.geometry); m.geometry = g; owned.geos.add(g); } };
     swapGeo(e.glow, sectorGeo(e.r0 + .6, e.r1 - .6, ac - ah, ac + ah, TOP + .004, 24, e.glow.geometry));
     e.glow.material = S.side === 'now' ? bandMatNow : bandMat; e.glow.visible = e.opacity >= 1;
     const ir0 = e.r0 + 1.6, ir1 = e.r1 - 1.6, ih = step / 2 - Math.min(step / 4, 1.4 / (e.r1 * DEG)), nseg = 48;
@@ -649,17 +687,25 @@ function createThree(layerEl, { onEvent } = {}) {
     e.mark.visible = hasOther && e.opacity >= 1;
     if (hasOther) { const a = rv.other * step * DEG, r = (e.r1 - 4) * TU; e.mark.position.set(r * Math.sin(a), TOP + .005, -r * Math.cos(a)); }
     e.mark.material = S.side === 'now' ? markNow : markThen;
+    // Ley-Abschnitt: r0 − 1 … r1 + 1 bei 12 Uhr, Übergang bei r1 + 1 nach unten um eine Stufe (nicht beim äußersten)
+    const a0 = e.r0 - 1, a1 = e.r1 + 1, outermost = e.r1 >= S.outerR - .5;
+    e.leyCore.scale.set(1.6 * TU, 1, (a1 - a0) * TU); e.leyCore.position.set(0, TOP + .002, -(a0 + a1) / 2 * TU);
+    e.leyHalo.scale.set(6 * TU, 1, (a1 - a0) * TU); e.leyHalo.position.set(0, TOP + .001, -(a0 + a1) / 2 * TU);
+    e.leyStep.visible = !outermost && STEP > 0; e.leyStep.scale.set(1.6 * TU, STEP, 1); e.leyStep.position.set(0, TOP + .002 - STEP / 2, -a1 * TU);
+    const lm = S.side === 'now' ? leyLineMatNow : leyLineMat; e.leyCore.material = e.leyStep.material = lm;
+    swapGeo(e.contact, sectorGeo(e.r0 + .05, e.r0 + 4.5, 0, 360, TOP + .003, 128, e.contact.geometry)); e.contact.visible = STEP > 0;
   }
   function setOpacity(e, o) {
     e.opacity = o; const tr = o < 1;
     if (e.mat.transparent !== tr) { e.mat.transparent = tr; e.mat.needsUpdate = true; }
-    e.mat.opacity = o; e.glow.visible = o >= 1; e.ink.visible = o >= 1 && !!e.tex && !e.rv.locked; e.mark.visible = o >= 1 && e.rv.prop && e.rv.other != null;
+    e.mat.opacity = o; e.glow.visible = o >= 1; e.leyCore.visible = e.leyHalo.visible = e.contact.visible = o >= 1;
+    e.leyStep.visible = o >= 1 && STEP > 0 && e.r1 < S.outerR - .5; e.ink.visible = o >= 1 && !!e.tex && !e.rv.locked; e.mark.visible = o >= 1 && e.rv.prop && e.rv.other != null;
     if (e.lock) e.lock.visible = o >= 1 && !!e.rv.locked;
   }
   function disposeRing(e) {
     e.disposed = true; const qi = bakeQ.indexOf(e); if (qi >= 0) bakeQ.splice(qi, 1);
     ringsG.remove(e.root);
-    for (const m of [e.mesh, e.glow, e.lock, e.mark, e.ink]) { m.geometry.dispose(); owned.geos.delete(m.geometry); }
+    for (const m of [e.mesh, e.glow, e.lock, e.mark, e.ink, e.leyCore, e.leyHalo, e.leyStep, e.contact]) { m.geometry.dispose(); owned.geos.delete(m.geometry); }
     e.inkMat.dispose(); owned.mats.delete(e.inkMat);
     if (e.tex) { freeTex(e.tex.color); freeTex(e.tex.height); } if (e.mat) { e.mat.dispose(); owned.mats.delete(e.mat); }
     S.leaving.delete(e); S.springs.delete(e);
@@ -677,6 +723,26 @@ function createThree(layerEl, { onEvent } = {}) {
     e.spring = spring(e.theta, want, v, dur); S.springs.add(e); kick();
   }
 
+  /* ---------- Staffel ---------- */
+  const placeY = e => { e.root.position.y = e.lift + e.sink; };
+  function setCenterLifts(rl, cl) {
+    fx.radiusLift = rl; fx.centerLift = cl; fx.radiusG.position.y = rl; fx.centerG.position.y = cl;
+    fx.pedestal.scale.y = Math.max(.001, fx.stoneBot + cl + .316 + .01);
+  }
+  function stagger(view, dur) { // innen höher; äußerster Ring auf 0
+    const rs = view.rings.slice().sort((a, b) => b.r0 - a.r0), n = rs.length;
+    rs.forEach((rv, i) => { const e = S.rings.get(rv.key); if (!e) return; e.liftFrom = e.lift; e.liftTo = i * STEP; if (!dur || e.fresh) { e.lift = e.liftFrom = e.liftTo; placeY(e); } e.fresh = false; });
+    const rl = n * STEP, cl = (n + 1) * STEP;
+    if (!dur || S.reduce) { S.liftT = null; setCenterLifts(rl, cl); for (const e of S.rings.values()) { e.lift = e.liftTo; placeY(e); } return; }
+    S.liftT = { t0: now(), dur, rf: fx.radiusLift, rt: rl, cf: fx.centerLift, ct: cl }; kick();
+  }
+  function stepLifts(t) {
+    const L = S.liftT; if (!L) return false; const p = clamp01((t - L.t0) / L.dur), q = EASE_OUT(p);
+    for (const e of S.rings.values()) { e.lift = lerp(e.liftFrom, e.liftTo, q); placeY(e); }
+    setCenterLifts(lerp(L.rf, L.rt, q), lerp(L.cf, L.ct, q));
+    if (p >= 1) { S.liftT = null; S.dirtyProxies = true; if (S.focus) drawFocus(); return false; } return true;
+  }
+
   /* ---------- Ansicht anwenden ---------- */
   function rebuildAll(view) {
     for (const e of [...S.rings.values(), ...S.leaving]) disposeRing(e); S.rings.clear();
@@ -690,7 +756,7 @@ function createThree(layerEl, { onEvent } = {}) {
       if (!e) { S.rings.set(rv.key, makeRing(rv)); continue; }
       e.rv = rv; if (e.r0 !== rv.r0 || e.r1 !== rv.r1) setRadii(e, rv.r0, rv.r1);
       if (e.sig !== ringSig(rv) || e.bakedR[0] !== rv.r0 || e.bakedR[1] !== rv.r1) bakeRing(e);
-      e.offset = 0; e.root.position.y = 0; e.root.scale.setScalar(1); e.root.visible = true; if (e.opacity < 1) setOpacity(e, 1);
+      e.offset = 0; e.sink = 0; placeY(e); e.root.scale.setScalar(1); e.root.visible = true; if (e.opacity < 1) setOpacity(e, 1);
       ringState(e);
     }
   }
@@ -721,7 +787,7 @@ function createThree(layerEl, { onEvent } = {}) {
       S.rings.delete(e.key); S.leaving.add(e); const dir = i % 2 ? -1 : 1, st = i * .04;
       if (e.spring) { e.theta = springAt(e.spring, now())[0]; e.spring = null; S.springs.delete(e); }
       setOpacity(e, .999);
-      tracks.push({ start: st, dur: .45, fn: p => { const q = EASE_IN(p); e.offset = dir * 170 * q; e.root.position.y = -.6 * q; e.root.scale.setScalar(1 - .1 * q); setOpacity(e, Math.max(0, .999 * (1 - p))); applyAngle(e); },
+      tracks.push({ start: st, dur: .45, fn: p => { const q = EASE_IN(p); e.offset = dir * 170 * q; e.sink = -.6 * q; placeY(e); e.root.scale.setScalar(1 - .1 * q); setOpacity(e, Math.max(0, .999 * (1 - p))); applyAngle(e); },
         end: () => disposeRing(e) });
     });
     const outEnd = out.length ? .45 + .04 * (out.length - 1) : 0;
@@ -729,10 +795,10 @@ function createThree(layerEl, { onEvent } = {}) {
     const stg = inc.length > 1 ? Math.max(0, Math.min(.12, (DUR.reconfigure - .05 - start - RISE) / (inc.length - 1))) : 0;
     inc.forEach((rv, j) => {
       const e = makeRing(rv); S.rings.set(rv.key, e); const dir = j % 2 ? 1 : -1;
-      e.root.visible = false; setOpacity(e, 0); e.offset = dir * 170; e.root.position.y = -.6; e.root.scale.setScalar(.9); applyAngle(e);
+      e.root.visible = false; setOpacity(e, 0); e.offset = dir * 170; e.sink = -.6; placeY(e); e.root.scale.setScalar(.9); applyAngle(e);
       tracks.push({ start: start + j * stg, dur: RISE, fn: p => { e.root.visible = true; const q = EASE_RISE(p), qe = EASE_OUT(p);
-          e.offset = dir * 170 * (1 - q); e.root.position.y = -.6 * (1 - qe); e.root.scale.setScalar(.9 + .1 * qe); setOpacity(e, p >= 1 ? 1 : Math.min(.999, p * 1.8)); applyAngle(e); },
-        end: () => { e.root.visible = true; e.offset = 0; e.root.position.y = 0; e.root.scale.setScalar(1); setOpacity(e, 1); applyAngle(e); ringState(e); } });
+          e.offset = dir * 170 * (1 - q); e.sink = -.6 * (1 - qe); placeY(e); e.root.scale.setScalar(.9 + .1 * qe); setOpacity(e, p >= 1 ? 1 : Math.min(.999, p * 1.8)); applyAngle(e); },
+        end: () => { e.root.visible = true; e.offset = 0; e.sink = 0; placeY(e); e.root.scale.setScalar(1); setOpacity(e, 1); applyAngle(e); ringState(e); } });
     });
     for (const rv of view.rings) if (KEEP_ON_RECONF.has(rv.key)) { // bleibende Ringe: Radien gleiten, Gravur neu, falls nötig
       let e = S.rings.get(rv.key); if (!e) { e = makeRing(rv); S.rings.set(rv.key, e); continue; }
@@ -791,6 +857,7 @@ function createThree(layerEl, { onEvent } = {}) {
     if (!abort) { for (const e of [...S.springs]) { if (e.spring) { e.theta = e.spring.to; e.spring = null; applyAngle(e); } S.springs.delete(e); }
       if (S.bead.spring) { S.bead.angle = S.bead.spring.to; S.bead.spring = null; fx.beadPivot.rotation.y = -S.bead.angle * DEG; } }
     if (S.outerTw) { setOuterR(S.outerTw.to); S.outerTw = null; }
+    if (S.liftT && !abort) { S.liftT.t0 = -1e9; stepLifts(now()); }
     emit('anim', { change: a.change, done: true });
     invalidate();
   }
@@ -804,6 +871,8 @@ function createThree(layerEl, { onEvent } = {}) {
     for (const e of [...S.springs]) { if (!e.spring) { S.springs.delete(e); continue; }
       const [x, , done] = springAt(e.spring, t); e.theta = x; applyAngle(e); if (done) { e.spring = null; S.springs.delete(e); } else active = true; }
     if (S.bead.spring) { const [x, , done] = springAt(S.bead.spring, t); S.bead.angle = x; fx.beadPivot.rotation.y = -x * DEG; if (done) S.bead.spring = null; else active = true; }
+    if (stepLifts(t)) active = true;
+    if (stepParallax(t)) active = true;
     if (S.outerTw) { const p = clamp01((t - S.outerTw.t0) / S.outerTw.dur); setOuterR(lerp(S.outerTw.from, S.outerTw.to, EASE_OVER(p))); if (p >= 1) S.outerTw = null; else active = true; }
     const a = S.anim;
     if (a) { const el = t - a.t0;
@@ -863,6 +932,7 @@ function createThree(layerEl, { onEvent } = {}) {
     else if (animated && change === 'reconfigure') dur = reconfigure(view, tracks);
     else if (animated && change === 'unfold') dur = unfold(view, tracks);
     else { for (const e of [...S.leaving]) disposeRing(e); syncInstant(view); }
+    stagger(view, !animated ? 0 : change === 'reconfigure' ? 1.0 : change === 'unfold' ? DUR.unfold : 0);
     // Winkel
     const rdur = !animated ? 0 : change === 'side' ? DUR.side : change === 'unfold' ? DUR.unfold : DUR.select;
     for (const e of S.rings.values()) {
@@ -899,17 +969,23 @@ function createThree(layerEl, { onEvent } = {}) {
   }
 
   /* ---------- Kamera ---------- */
+  function poseCamera(dt = 0, dy = 0) { // Grundlage plus Parallaxe; Projektion bleibt die der Grundlage
+    const t = CAM.tilt + dt, d = CAM.dist;
+    camera.position.set(d * Math.sin(t) * Math.sin(dy), d * Math.cos(t), d * Math.sin(t) * Math.cos(dy));
+    camera.up.set(-Math.sin(dy), 0, -Math.cos(dy)); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+  }
   function fitCamera() {
     const t = CAM.tilt, d = CAM.dist;
-    camera.position.set(0, d * Math.cos(t), d * Math.sin(t)); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+    poseCamera(0, 0);
     const box = new THREE.Box3().setFromObject(fixed), inv = camera.matrixWorldInverse, v = new THREE.Vector3();
     let l = Infinity, r = -Infinity, b = Infinity, tp = -Infinity;
     for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, Math.max(box.max.y, 0)]) for (const z of [box.min.z, box.max.z]) {
       v.set(x, y, z).applyMatrix4(inv); const tx = v.x / -v.z, ty = v.y / -v.z; l = Math.min(l, tx); r = Math.max(r, tx); b = Math.min(b, ty); tp = Math.max(tp, ty); }
-    const s = Math.max(r - l, tp - b) / 2 * 1.035, cx = (l + r) / 2, cy = (b + tp) / 2, n = Math.max(2, d - 40), f = d + 40;
+    const s = Math.max(r - l, tp - b) / 2 * 1.07, cx = (l + r) / 2, cy = (b + tp) / 2, n = Math.max(2, d - 40), f = d + 40;
     camera.near = n; camera.far = f;
     camera.projectionMatrix.makePerspective((cx - s) * n, (cx + s) * n, (cy + s) * n, (cy - s) * n, n, f);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    poseCamera(PAR.y, PAR.x);
   }
   let cssW = 0;
   function resize() {
@@ -925,39 +1001,63 @@ function createThree(layerEl, { onEvent } = {}) {
     return [(pv.x + 1) / 2 * cssW, (1 - pv.y) / 2 * cssW]; }
   function projectXZ(xTU, zTU, y) { pv.set(xTU * TU, y, zTU * TU).project(camera); return [(pv.x + 1) / 2 * cssW, (1 - pv.y) / 2 * cssW]; }
 
+  /* ---------- Maus-Parallaxe ---------- */
+  let parLast = 0;
+  function stepParallax(t) {
+    const dt = Math.min(.3, Math.max(0, t - (parLast || t))); parLast = t;
+    if (!PAR.moving) return false;
+    const k = 1 - Math.exp(-dt / PAR.tau);
+    PAR.x += (PAR.tx - PAR.x) * k; PAR.y += (PAR.ty - PAR.y) * k;
+    if (Math.abs(PAR.tx - PAR.x) < 1e-4 && Math.abs(PAR.ty - PAR.y) < 1e-4) { PAR.x = PAR.tx; PAR.y = PAR.ty; PAR.moving = false; S.dirtyProxies = true; }
+    poseCamera(PAR.y, PAR.x); return PAR.moving;
+  }
+  function parallaxTo(nx, ny) { // nx, ny in −1 … 1 relativ zur Leinwandmitte
+    const tx = nx * PAR.yaw, ty = ny * PAR.tilt;
+    if (Math.abs(tx - PAR.tx) < 1e-5 && Math.abs(ty - PAR.ty) < 1e-5) return;
+    PAR.tx = tx; PAR.ty = ty; if (!PAR.moving) { PAR.moving = true; parLast = now(); } kick();
+  }
+  function onParallax(ev) {
+    if (ev.pointerType !== 'mouse' || S.drag || S.reduce || !isReady) return;
+    const rc = canvas.getBoundingClientRect(), nx = (ev.clientX - rc.left) / rc.width * 2 - 1, ny = (ev.clientY - rc.top) / rc.height * 2 - 1;
+    parallaxTo(Math.max(-1, Math.min(1, nx)), Math.max(-1, Math.min(1, ny)));
+  }
+
   /* ---------- Zeiger ---------- */
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitV = new THREE.Vector3(), ndc = new THREE.Vector2();
   function polarAt(ev, h = TOP) {
     const rc = canvas.getBoundingClientRect(); ndc.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height * 2 - 1));
     ray.setFromCamera(ndc, camera); plane.constant = -h; if (!ray.ray.intersectPlane(plane, hitV)) return null;
-    const x = hitV.x / TU, z = hitV.z / TU; return { r: Math.hypot(x, z), a: Math.atan2(x, -z) / DEG, x, z };
+    const x = hitV.x / TU, z = hitV.z / TU; return { r: Math.hypot(x, z), a: Math.atan2(x, -z) / DEG, x, z, dist: ray.ray.origin.distanceTo(hitV) };
   }
+  // Treffer: jede Fläche gegen ihre eigene Höhe prüfen (Staffel); die zur Kamera nächste gültige gewinnt
   function pick(ev) {
-    const v = S.view; if (!v) return null; const p = polarAt(ev); if (!p) return null; const { r, a } = p;
-    const R = S.outerR;
-    if (Math.abs(p.x) <= 10 && r >= R - 9 && r <= R + 13) return { type: 'gem', p };
-    let best = null;
-    for (const e of S.rings.values()) { if (r >= e.r0 - 1 && r <= e.r1 + 1) { const d = r < e.r0 ? e.r0 - r : r > e.r1 ? r - e.r1 : 0; if (!best || d < best.d) best = { e, d }; } }
-    if (best) return best.e.rv.locked ? { type: 'locked', p } : { type: 'ring', e: best.e, p };
-    if (r <= 53) return { type: 'center', p };
-    if (r >= 55 && r <= 75) { if (!v.center.area) return null; const i = ((Math.round(a / 90) % 4) + 4) % 4; return { type: 'radius', i, p }; }
-    if (r >= 278 && r <= 302) { if (a >= -19 && a <= -1) return { type: 'word', side: 'then', p }; if (a >= 1 && a <= 19) return { type: 'word', side: 'now', p }; }
-    return null;
+    const v = S.view; if (!v) return null;
+    const cands = [];
+    const test = (h, fn) => { const p = polarAt(ev, h); if (!p) return; const hit = fn(p); if (hit) { hit.p = p; hit.dist = p.dist; cands.push(hit); } };
+    const R = S.outerR, gy = fx.gem.position.y + .15;
+    test(gy, p => Math.abs(p.x) <= 10 && p.r >= R - 9 && p.r <= R + 13 ? { type: 'gem' } : null);
+    for (const e of S.rings.values()) test(TOP + e.lift + e.sink, p => p.r >= e.r0 - 1 && p.r <= e.r1 + 1 ? (e.rv.locked ? { type: 'locked' } : { type: 'ring', e, h: TOP + e.lift }) : null);
+    test(fx.stoneTop + fx.centerLift, p => p.r <= 53 ? { type: 'center' } : null);
+    test(TOP + fx.radiusLift, p => p.r >= 55 && p.r <= 75 && v.center.area ? { type: 'radius', i: ((Math.round(p.a / 90) % 4) + 4) % 4 } : null);
+    test(fx.scaleTop, p => p.r >= 278 && p.r <= 302 ? (p.a >= -19 && p.a <= -1 ? { type: 'word', side: 'then' } : p.a >= 1 && p.a <= 19 ? { type: 'word', side: 'now' } : null) : null);
+    if (!cands.length) return null;
+    cands.sort((a, b) => a.dist - b.dist); return cands[0];
   }
   function onDown(ev) {
+    if (ev.pointerType === 'mouse' && !S.reduce) { PAR.tx = PAR.x; PAR.ty = PAR.y; PAR.moving = false; } // beim Ziehen steht die Kamera
     if (dead || !S.view || S.busy || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     const h = pick(ev); if (!h || h.type === 'locked') return;
     ev.preventDefault(); try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     if (h.type === 'ring') {
       const e = h.e; if (e.spring) { const [x] = springAt(e.spring, now()); e.theta = x; e.spring = null; S.springs.delete(e); }
-      S.drag = { key: e.key, e, id: ev.pointerId, aPrev: h.p.a, total: 0, moved: 0, th0: e.theta, last: Math.round(-e.theta / (360 / e.rv.items.length)), tapA: h.p.a };
+      S.drag = { key: e.key, e, h: h.h, id: ev.pointerId, aPrev: h.p.a, total: 0, moved: 0, th0: e.theta, last: Math.round(-e.theta / (360 / e.rv.items.length)), tapA: h.p.a };
       canvas.style.cursor = 'grabbing'; kick();
     } else S.press = { h, id: ev.pointerId };
   }
   function onMove(ev) {
     const d = S.drag;
     if (d && ev.pointerId === d.id) {
-      const p = polarAt(ev); if (!p) return; if (p.r < 2) return;
+      const p = polarAt(ev, d.h); if (!p) return; if (p.r < 2) return;
       const dd = wrap180(p.a - d.aPrev); d.aPrev = p.a; d.total += dd; d.moved = Math.max(d.moved, Math.abs(d.total));
       const e = d.e, st = 360 / e.rv.items.length; e.theta = d.th0 + d.total; applyAngle(e);
       const k = Math.round(-e.theta / st); if (k !== d.last) { d.last = k; if (d.moved >= 3) emit('detent', { key: e.key, hi: false }); }
@@ -996,6 +1096,7 @@ function createThree(layerEl, { onEvent } = {}) {
     [canvas, 'webglcontextrestored', () => { if (!S.view) return; scaleSig = radSig = ''; for (const k of Object.keys(S.texts)) { S.texts[k].str = null; }
       for (const e of S.rings.values()) bakeRing(e); applyState(S.view); invalidate(); }],
     [document, 'visibilitychange', () => { if (!document.hidden) invalidate(); }],
+    [canvas, 'pointermove', onParallax], [canvas, 'pointerleave', () => parallaxTo(0, 0)],
     [wrap, 'pointerdown', () => touch()], [wrap, 'pointermove', () => touch()], [wrap, 'keydown', () => touch()], [wrap, 'wheel', () => touch(), { passive: true }],
   ];
   for (const [t, n, f, o] of L) t.addEventListener(n, f, o);
@@ -1045,11 +1146,11 @@ function createThree(layerEl, { onEvent } = {}) {
     for (const [id, el] of proxies) {
       let pts;
       if (id.startsWith('ring:')) { const e = S.rings.get(id.slice(5)); if (!e) continue; const h = 180 / e.rv.items.length;
-        pts = [project(e.r0, -h, TOP), project(e.r0, h, TOP), project(e.r1, -h, TOP), project(e.r1, h, TOP), project(e.r1, 0, TOP)]; }
-      else if (id === 'center') pts = [project(52, 0, .4), project(52, 90, .4), project(52, 180, .4), project(52, 270, .4)];
-      else if (id.startsWith('radius:')) { const i = +id.slice(7); pts = [project(56, i * 90 - 40, .24), project(74, i * 90 - 40, .24), project(56, i * 90 + 40, .24), project(74, i * 90 + 40, .24), project(74, i * 90, .24)]; }
-      else if (id.startsWith('word:')) { const s = id === 'word:then' ? -1 : 1; pts = [project(281, s * 2, .5), project(296, s * 2, .5), project(281, s * 17, .5), project(296, s * 17, .5)]; }
-      else if (id === 'gem') pts = [projectXZ(-9, -(S.outerR + 12), .5), projectXZ(9, -(S.outerR - 8), .5)];
+        const y = TOP + e.lift; pts = [project(e.r0, -h, y), project(e.r0, h, y), project(e.r1, -h, y), project(e.r1, h, y), project(e.r1, 0, y)]; }
+      else if (id === 'center') { const y = fx.stoneTop + fx.centerLift; pts = [project(52, 0, y), project(52, 90, y), project(52, 180, y), project(52, 270, y)]; }
+      else if (id.startsWith('radius:')) { const i = +id.slice(7), y = TOP + fx.radiusLift; pts = [project(56, i * 90 - 40, y), project(74, i * 90 - 40, y), project(56, i * 90 + 40, y), project(74, i * 90 + 40, y), project(74, i * 90, y)]; }
+      else if (id.startsWith('word:')) { const s = id === 'word:then' ? -1 : 1, y = fx.scaleTop; pts = [project(281, s * 2, y), project(296, s * 2, y), project(281, s * 17, y), project(296, s * 17, y)]; }
+      else if (id === 'gem') pts = [projectXZ(-9, -(S.outerR + 12), fx.gem.position.y), projectXZ(9, -(S.outerR - 8), fx.gem.position.y)];
       if (!pts) continue; const [x, y, w, h] = boxOf(pts);
       el.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;`;
     }
@@ -1059,11 +1160,11 @@ function createThree(layerEl, { onEvent } = {}) {
     g.children.forEach(m => { m.geometry.dispose(); owned.geos.delete(m.geometry); }); g.clear();
     const f = S.focus; if (!f || !f.visible) { invalidate(); return; }
     const band = (r0, r1, a0, a1, y) => g.add(new THREE.Mesh(G(sectorGeo(r0, r1, a0, a1, y, Math.max(8, Math.round((a1 - a0) / 2)))), focusMat));
-    if (f.key.startsWith('ring:')) { const e = S.rings.get(f.key.slice(5)); if (e) { band(e.r1 + .1, e.r1 + 1.5, 0, 360, TOP + .03); band(e.r0 - 1.5, e.r0 - .1, 0, 360, TOP + .03); } }
-    else if (f.key === 'center') band(52.5, 54.5, 0, 360, fx.stoneTop + .05);
-    else if (f.key.startsWith('radius:')) { const i = +f.key.slice(7); band(73, 75, i * 90 - 42, i * 90 + 42, fx.radiusTop + .03); band(55, 57, i * 90 - 42, i * 90 + 42, fx.radiusTop + .03); }
+    if (f.key.startsWith('ring:')) { const e = S.rings.get(f.key.slice(5)); if (e) { band(e.r1 + .1, e.r1 + 1.5, 0, 360, TOP + e.liftTo + .03); band(e.r0 - 1.5, e.r0 - .1, 0, 360, TOP + e.liftTo + .03); } }
+    else if (f.key === 'center') band(52.5, 54.5, 0, 360, fx.stoneTop + fx.centerLift + .05);
+    else if (f.key.startsWith('radius:')) { const i = +f.key.slice(7), y = fx.radiusTop + fx.radiusLift + .03; band(73, 75, i * 90 - 42, i * 90 + 42, y); band(55, 57, i * 90 - 42, i * 90 + 42, y); }
     else if (f.key.startsWith('word:')) { const s = f.key === 'word:then' ? -1 : 1; band(279, 280.6, s > 0 ? 2 : -17, s > 0 ? 17 : -2, fx.scaleTop + .02); }
-    else if (f.key === 'gem') band(S.outerR + 14, S.outerR + 16, -4, 4, TOP + .1);
+    else if (f.key === 'gem') band(S.outerR + 14, S.outerR + 16, -4, 4, fx.gem.position.y + .02);
     g.children.forEach(m => { m.renderOrder = 3; });
     invalidate();
   }
@@ -1091,7 +1192,8 @@ function createThree(layerEl, { onEvent } = {}) {
     // Phase 3: etwas heller belichtet, damit Marmorgrund und Ringe nahe am SVG-Weiß liegen (Gravurkontrast)
     renderer.toneMappingExposure = (M.toneMappingExposure !== undefined ? M.toneMappingExposure : 1) * EXPOSURE_K;
     if (Array.isArray(M.lights)) M.lights.forEach(l => scene.add(l));
-    else { const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-30, 60, -40); scene.add(dl, dl.target); }
+    else { // Hauptlicht von links oben, etwa 38° hoch: Seitenwände und Fasen der Staffel lesen sich
+      const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(-60, 50, -35); scene.add(dl, dl.target); }
     const pp = mods.profile && (mods.profile.pointsAnchored || mods.profile.points);
     if (Array.isArray(pp) && pp.length >= 3) { PROF = mods.profile; TOP = +PROF.topY || Math.max(...pp.map(p => p[p.length - 1])); }
     else fallbacks.push('tab_ringprofil.json (eigenes Profil mit Fase)');
@@ -1127,6 +1229,7 @@ function createThree(layerEl, { onEvent } = {}) {
   Object.defineProperty(api, '_debug', { enumerable: false, value: {
     THREE, renderer, scene, camera, project, projectXZ, get state() { return S; }, get fallbacks() { return fallbacks.slice(); },
     get cssW() { return cssW; }, get top() { return TOP; }, get texBytes() { return texBytes; }, pxPerTU: PX_PER_TU, maxW: MAX_W,
+    parallax(nx, ny) { parallaxTo(nx, ny); }, get par() { return { ...PAR }; },
     freezePulse(on = true) { S.freeze = on; invalidate(); },
     setTilt(deg) { CAM.tilt = deg * DEG; fitCamera(); S.dirtyProxies = true; invalidate(); },
     setCam(tiltDeg, fovDeg) { CAM.tilt = tiltDeg * DEG; CAM.dist = 20 / Math.tan(fovDeg / 2 * DEG); fitCamera(); S.dirtyProxies = true; invalidate(); },
