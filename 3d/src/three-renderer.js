@@ -810,7 +810,7 @@ function createThree(layerEl, { onEvent } = {}) {
     let l = Infinity, r = -Infinity, b = Infinity, tp = -Infinity;
     for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, Math.max(box.max.y, 0)]) for (const z of [box.min.z, box.max.z]) {
       v.set(x, y, z).applyMatrix4(inv); const tx = v.x / -v.z, ty = v.y / -v.z; l = Math.min(l, tx); r = Math.max(r, tx); b = Math.min(b, ty); tp = Math.max(tp, ty); }
-    const s = Math.max(r - l, tp - b) / 2, cx = (l + r) / 2, cy = (b + tp) / 2, n = d - 40, f = d + 40;
+    const s = Math.max(r - l, tp - b) / 2 * 1.035, cx = (l + r) / 2, cy = (b + tp) / 2, n = d - 40, f = d + 40;
     camera.near = n; camera.far = f;
     camera.projectionMatrix.makePerspective((cx - s) * n, (cx + s) * n, (cy + s) * n, (cy - s) * n, n, f);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
