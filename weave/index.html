@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <div class="wrap">
 <h1>How the Weave Comes to Be</h1>
 <p class="sub">An account in moving pictures, set down by Ael'tharyn Leywielder. It runs of itself, chapter by chapter; beneath each picture stands what happens, and why. At the end, or whenever you skip, the Weave is handed to you to try for yourself.</p>
-<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p><div class="drow" id="drow"><div class="dbar" id="dbar" aria-hidden="true"><div id="dbarI"></div></div><button class="dsm" id="cPause" aria-pressed="false">Pause</button><span class="dlbl">Pace</span><button class="dsm" data-sp="0.5" aria-pressed="false">½×</button><button class="dsm" data-sp="1" aria-pressed="true">1×</button><button class="dsm" data-sp="1.5" aria-pressed="false">1½×</button><button class="dsm" data-sp="2" aria-pressed="false">2×</button></div></div>
+<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p><div class="drow" id="drow"><div class="dbar" id="dbar" aria-hidden="true"><div id="dbarI"></div></div><button class="dsm" id="cBack" aria-label="Previous chapter">‹ Back</button><button class="dsm" id="cPause" aria-pressed="false">Pause</button><button class="dsm" id="cNext" aria-label="Next chapter" disabled title="Watch the account once to the end to unlock">Next ›</button><span class="dlbl">Pace</span><button class="dsm" data-sp="0.5" aria-pressed="false">½×</button><button class="dsm" data-sp="1" aria-pressed="true">1×</button><button class="dsm" data-sp="1.5" aria-pressed="false">1½×</button><button class="dsm" data-sp="2" aria-pressed="false">2×</button></div></div>
 <div class="fig"><canvas id="cv" aria-label="The Weave as a cloth in the Twisting Nether, shown folded and spread"></canvas><div class="cap" id="cap" hidden></div></div>
 <div id="ctrl" hidden><div class="bar">
 <button id="play" aria-pressed="false">Pause</button>
@@ -214,7 +214,7 @@ $('#disc').addEventListener('input',e=>{$('#discO').textContent=(+e.target.value
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=tool===b.dataset.tool?null:b.dataset.tool;
  document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===tool));$('#discRow').hidden=!(tool==='magier'||objs.some(o=>o.type==='magier'))}));
 function sync(){play.textContent=paused?'Resume':'Pause';play.setAttribute('aria-pressed',paused)}
-const cam={yaw:.5,pitch:.35,dist:3.4,auto:!still,zoom:1};
+const cam={yaw:.5,pitch:.35,dist:3.4,auto:!still,zoom:2};
 const setZoom=z=>{cam.zoom=Math.max(.5,Math.min(6,z));$('#zo').textContent=Math.round(cam.zoom*100)+' %'};
 cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(cam.zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
 const touches=new Map();let pinch0=0,zoom0=1;
@@ -235,7 +235,7 @@ cv.addEventListener('pointerup',e=>{if(DOKU){touches.delete(e.pointerId);if(touc
   return}
  let best=-1,bd=34;scr.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});if(best>=0){place(best);$('#discRow').hidden=!(tool==='magier'||objs.some(o=>o.type==='magier'));tool=null;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',false))}}finally{if(_sv){OX=_sv[0];VW=_sv[1];flatT=_sv[2]}}});
 cv.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);pinch0=0;drag=null});
-$('#zin').addEventListener('click',()=>setZoom(cam.zoom*1.25));$('#zout').addEventListener('click',()=>setZoom(cam.zoom/1.25));$('#zreset').addEventListener('click',()=>setZoom(1));
+$('#zin').addEventListener('click',()=>setZoom(cam.zoom*1.25));$('#zout').addEventListener('click',()=>setZoom(cam.zoom/1.25));$('#zreset').addEventListener('click',()=>setZoom(2));
 
 // ---------- Zeichnen ----------
 const S=1/1.9;let scr=null;
@@ -434,7 +434,7 @@ var DOKU=true,hl=null,waveGain=1,netherGain=1.5,fadeA=0,flatRate=1.6;
 let rings=[];const strike=(k,s)=>{if(!waveV)return;waveV[k]+=s;for(const b of adj[k])waveV[b]+=s*.6;const w=weakW?weakW[k]:.5;rings.push({k,t:0,life:1.1+1.9*w,sp:28+45*w})};
 const nearest=(x,y)=>{let b=0,bd=1e9;for(let a=0;a<n;a++){const d=Math.hypot(uv[a][0]-x,uv[a][1]-y);if(d<bd){bd=d;b=a}}return b};
 const D2=(a,b)=>Math.hypot(uv[a][0]-uv[b][0],uv[a][1]-uv[b][1]);
-const put=(type,k)=>{const t0=tool;tool=type;place(k);tool=t0};
+let PLACE_SC=-1;const put=(type,k)=>{const t0=tool;tool=type;place(k);tool=t0;objs[objs.length-1]._sc=PLACE_SC};
 const mark=(k,d)=>{hl={k,t:0,d:d||5}};
 let start0=0,tweens=[];
 const tw=(get,set,to,dur)=>tweens.push({get,set,from:null,to,dur,t:0});
@@ -447,10 +447,10 @@ const SC=[
  {d:28,k:'Chapter IV',h:'Folded and spread',p:'Now watch the flat cloth take its true shape. Two conditions can be near in two ways: one can turn straight into the other, or the two can simply be alike. The cloth keeps the first kind of nearness, but space draws alike things together. Because the two do not match, the cloth must crumple. Where folds touch, things far apart along the cloth lie side by side. Then both views return, side by side.',a(){tw(()=>fadeA,v=>fadeA=v,1,.8)},ev:[[.8,()=>{splitV=false;flatT=1;flatTarget=1;cam.pitch=.7;tw(()=>fadeA,v=>fadeA=v,0,.8)}],[4,()=>{flatRate=.3;flatTarget=0;tw(()=>cam.pitch,v=>cam.pitch=v,.35,6)}],[19,()=>tw(()=>fadeA,v=>fadeA=v,1,.8)],[19.8,()=>{splitV=true;flatRate=1.6;flatTarget=1;cam.pitch=.55;tw(()=>fadeA,v=>fadeA=v,0,.8)}]]},
  {d:18,k:'Chapter V',h:'The Weave trembles',p:'Nothing in the Weave is ever quite still; it always trembles a little, too faintly to see from afar. So I strike it twice, as one strikes a bell: first in a bright, dense knot, then in a loose, empty stretch. Watch both. In the dense knot the wave dies almost at once. In the loose stretch it swings harder and travels farther.',a(){tw(()=>waveGain,v=>waveGain=v,3.2,2)},ev:[[3,()=>{let b=0;for(let a=0;a<n;a++)if(mul_[a]>mul_[b])b=a;strike(b,9);mark(b,4)}],[9,()=>{let b=-1,bw=-1;const c=nearest(0,0);for(let a=0;a<n;a++){const r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(r>.75||!weakW)continue;if(weakW[a]>bw){bw=weakW[a];b=a}}if(b<0)b=nearest(.5,.2);strike(b,9);mark(b,5)}]]},
  {d:19,k:'Chapter VI',h:'Ley lines',p:'Picture the flat cloth as a landscape. The bright knots are valleys, where working comes to rest; the empty edges are high ground. Working runs downhill, as water does. Where many small streams meet, a ley line forms: a river of the arcane. Small knots fill and spill over into larger ones, and so the lines join knot to knot.',a(){leyOn=true;leyD=null;tw(()=>waveGain,v=>waveGain=v,1.3,3)}},
- {d:15,k:'Chapter VII',h:'The runestone',p:'Now something is set into the Weave. A runestone holds the Weave about it firm, as an anchor holds a ship. The conditions near it stay as they are, and the trembling there grows calm. Fel, which comes shortly, finds firm Weave the hardest to cut.',a(){const c=nearest(0,0);let b=-1,bm=-1;for(let a=0;a<n;a++){const d=D2(a,c);if(d>.3&&d<.6&&mul_[a]>bm){bm=mul_[a];b=a}}if(b<0)b=nearest(.35,.1);put('stein',b);mark(b,6);DOKU_S=b}},
- {d:16,k:'Chapter VIII',h:'An undisciplined mage',p:'A mage is a pattern that keeps itself going: a small circle of conditions, repeating. Without discipline he unsettles the Weave around him. It loosens, and the waves there grow stronger. He breaks nothing, but he leaves the Weave restless.',a(){setDisc(.05);const c=nearest(0,0);let b=-1,bs=-1;for(let a=0;a<n;a++){const d=D2(a,c),ds=D2(a,DOKU_S),r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(d>.3&&ds>.45&&r<.7){const sc=ds-mul_[a]*n*.25;if(sc>bs){bs=sc;b=a}}}if(b<0)b=nearest(-.35,-.1);put('magier',b);mark(b,6);DOKU_M=b}},
+ {pl:1,d:15,k:'Chapter VII',h:'The runestone',p:'Now something is set into the Weave. A runestone holds the Weave about it firm, as an anchor holds a ship. The conditions near it stay as they are, and the trembling there grows calm. Fel, which comes shortly, finds firm Weave the hardest to cut.',a(){const c=nearest(0,0);let b=-1,bm=-1;for(let a=0;a<n;a++){const d=D2(a,c);if(d>.3&&d<.6&&mul_[a]>bm){bm=mul_[a];b=a}}if(b<0)b=nearest(.35,.1);put('stein',b);mark(b,6);DOKU_S=b}},
+ {pl:1,d:16,k:'Chapter VIII',h:'An undisciplined mage',p:'A mage is a pattern that keeps itself going: a small circle of conditions, repeating. Without discipline he unsettles the Weave around him. It loosens, and the waves there grow stronger. He breaks nothing, but he leaves the Weave restless.',a(){setDisc(.05);const c=nearest(0,0);let b=-1,bs=-1;for(let a=0;a<n;a++){const d=D2(a,c),ds=D2(a,DOKU_S),r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(d>.3&&ds>.45&&r<.7){const sc=ds-mul_[a]*n*.25;if(sc>bs){bs=sc;b=a}}}if(b<0)b=nearest(-.35,-.1);put('magier',b);mark(b,6);DOKU_M=b}},
  {d:12,k:'Chapter IX',h:'The same mage, disciplined',p:'The same mage, now disciplined. He leaves almost no trace; with enough care he can vanish from sight altogether. Discipline does not make the Weave firmer. It only keeps him from disturbing it.',a(){tw(()=>+$('#disc').value,setDisc,.95,3);mark(DOKU_M,4)}},
- {d:20,k:'Chapter X',h:'The fel crystal',p:'Fel is the runestone\'s opposite. A fel crystal feeds on working. Around it the Weave thins and turns green, and the Nether seeps through. The Weave is not destroyed; magic only works worse there. Because the crystal swallows working, the ley lines nearby bend and run into it. No one told the model to do this. It follows from the rules alone.',a(){let b=-1,bs=-1;for(let a=0;a<n;a++){const r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(r>.75)continue;const sc=Math.min(D2(a,DOKU_S),D2(a,DOKU_M),D2(a,nearest(0,0))+.1);if(sc>bs){bs=sc;b=a}}put('fel',b);mark(b,6)}},
+ {pl:1,d:20,k:'Chapter X',h:'The fel crystal',p:'Fel is the runestone\'s opposite. A fel crystal feeds on working. Around it the Weave thins and turns green, and the Nether seeps through. The Weave is not destroyed; magic only works worse there. Because the crystal swallows working, the ley lines nearby bend and run into it. No one told the model to do this. It follows from the rules alone.',a(){let b=-1,bs=-1;for(let a=0;a<n;a++){const r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(r>.75)continue;const sc=Math.min(D2(a,DOKU_S),D2(a,DOKU_M),D2(a,nearest(0,0))+.1);if(sc>bs){bs=sc;b=a}}put('fel',b);mark(b,6)}},
  {d:13,k:'Chapter XI',h:'The tension slackens',p:'The arcane is the tension that holds the Weave taut. Watch what happens when it slackens: the cloth goes limp, the knots dissolve, the light fades.',a(){tw(()=>thLive,setTh,.35,4)}},
  {d:13,k:'Chapter XII',h:'And is drawn taut again',p:'Now it tightens again, and everything gathers and shines. There is a tipping point: below it, every pattern melts back into sameness; above it, patterns can hold. Serathil Duskwell found where that point lies.',a(){tw(()=>thLive,setTh,1.6,3)}},
  {d:16,k:'Chapter XIII',h:'What remains open',p:'Two questions remain. In the old teaching, the elements, fire and water, earth and air, lie at the farthest edges of the Weave. This model does not yet show why. And left to run a very long time, the Weave breaks apart into islands. Whether that is a true foretelling or a flaw, I do not yet know.',a(){tw(()=>thLive,setTh,1.1,3)}},
@@ -460,9 +460,9 @@ var DOKU_S=0,DOKU_M=0;
 const TOT=SC.slice(0,-1).reduce((s,c)=>s+c.d,0);
 let si=-1,sT=0,dT=0,dPaused=false;
 const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${i}">${c.h}</span>`).join(' · ');
-function showScene(i){si=i;sT=0;const c=SC[i];if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);c.a();
+function showScene(i){si=i;sT=0;const c=SC[i];setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();
  chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
-function restart(){fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
+function restart(){setZoom(2);fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
 let pace=1;function direct(dt){if(dPaused||playMode)return;dt*=pace;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
  {const c=SC[si];if(c.ev)for(const e of c.ev){if(!e.done&&sT>=e[0]){e.done=true;e[1]()}}}if(sT>=SC[si].d&&si<SC.length-1)showScene(si+1);{const last=si>=SC.length-1;$('#dbar').hidden=last||playMode;if(!last)$('#dbarI').style.width=Math.min(100,sT/SC[si].d*100)+'%'}$('#progI').style.width=Math.min(100,dT/TOT*100)+'%';const m=Math.floor(Math.min(dT,TOT)/60),s=Math.floor(Math.min(dT,TOT)%60);$('#dT').textContent=`${m}:${String(s).padStart(2,'0')} / ${Math.floor(TOT/60)}:${String(Math.round(TOT%60)).padStart(2,'0')}`}
 function setDPause(v){dPaused=v;paused=v;for(const id of ['#dPause','#cPause']){const b=$(id);b.textContent=v?'Resume':'Pause';b.setAttribute('aria-pressed',v)}}
@@ -470,6 +470,20 @@ $('#dPause').addEventListener('click',()=>setDPause(!dPaused));$('#cPause').addE
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{pace=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!playMode&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();setDPause(!dPaused)}});
 $('#dRe').addEventListener('click',()=>{restart()});
+let seenAll=false;try{seenAll=localStorage.getItem('weaveDokuSeen')==='1'}catch(e){}
+function navSync(){const b=$('#cBack'),nx=$('#cNext');if(!b)return;b.disabled=si<=0;nx.disabled=!seenAll||si>=SC.length-2;nx.title=seenAll?'':'Watch the account once to the end to unlock'}
+function markSeen(){if(seenAll)return;seenAll=true;try{localStorage.setItem('weaveDokuSeen','1')}catch(e){}navSync()}
+function goTo(k){if(k<0||k>SC.length-2)return;tweens=[];hl=null;rings=[];fadeA=0;flatRate=1.6;
+ if(k<=1){restart();if(k===1)showScene(1);navSync();return}
+ if(!started)begin(nearest(0,0));
+ objs=objs.filter(o=>!(o._sc>=k));
+ for(let i=0;i<k;i++)if(SC[i].pl&&!objs.some(o=>o._sc===i)){PLACE_SC=i;SC[i].a()}
+ tempo=8;netherGain=1.5;splitV=true;flatTarget=1;flatT=1;cam.pitch=.55;
+ setTh(k<=10?1.1:k===11?.35:1.6);setDisc(k<7?.2:(k===7||k===8)?.05:.95);
+ waveGain=k<=4?1:k===5?3.2:1.3;leyOn=k>5;leyVis=k>5?1:0;if(k>5&&!leyD)leyD=null;
+ showScene(k);navSync()}
+$('#cBack').addEventListener('click',()=>goTo(si-1));
+$('#cNext').addEventListener('click',()=>{if(seenAll)goTo(si+1)});
 let playMode=false;
 const PLAYTXT='The Weave you have watched runs on. Choose a runestone, a fel crystal or a mage below, and set it down with a click on the spread cloth (in the side by side view, on the right half). The sliders change the tension of the arcane, the strength of stones and fel, and the discipline of a mage. \u201cNew beginning\u201d clears all; then a click on the lattice sets the first working anew.';
 function toPlay(){playMode=true;fadeA=0;flatRate=1.6;$('#dbar').hidden=true;$('#drow').hidden=true;DOKU=false;tempo=Math.max(4,Math.min(8,tempo));setDPause(false);tweens=[];hl=null;
