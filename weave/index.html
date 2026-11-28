@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the Weave Comes to Be</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: still, staunend, genau
+   IDEA: ein Tuch, das aus einem Punkt im Nether aufgeht; danach stellt man Dinge darauf und sieht, wie es sich verformt
+   PICTURE: ein großes dunkles Fenster, gefalteter Stoff, Nether-Funken; Runenstein golden, Felkristall grün, Magier silbern
+   COLOUR and TYPE: Nachtgrund, Mondgold bis Blau, Nether violett, Fel grün; Cormorant + EB Garamond
+   LAYOUT: Fenster breit, darunter Zeitregler, darunter Werkzeuge, darunter Erklärung in zwei Spalten */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0f13);--ink:light-dark(#1d2421,#e6ebe8);--mute:light-dark(#5f6a65,#93a39b);--acc:light-dark(#2d5ea8,#8fb5f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'EB Garamond',Georgia,serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+h1{font:700 clamp(30px,4.5vw,46px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 12px}
+.fig{position:relative;height:min(76vh,780px);min-height:380px;border-radius:8px;overflow:hidden;background:#07090d}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.cap{position:absolute;left:14px;bottom:12px;right:14px;color:#cfd8e3;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000}
+.bar{display:flex;gap:10px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+.bar input[type=range]{flex:1 1 280px;accent-color:var(--acc);min-height:40px}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.t{font-variant-numeric:tabular-nums;color:var(--mute);min-width:11ch;text-align:right}
+.lbl{color:var(--mute);font-size:15px}
+.txt{columns:2 320px;column-gap:32px;margin-top:14px}
+.txt p{margin:0 0 10px;break-inside:avoid}
+.note{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+.sub{margin:-4px 0 14px;color:var(--mute)}
+.dcap{min-height:150px;margin-top:10px;padding:14px 20px 12px;border-radius:8px;background:#0d1119;color:#e3e8f2;transition:opacity .7s ease,transform .7s ease}
+.dcap.off{opacity:0;transform:translateY(8px)}
+.dk{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9a3ff}
+.dcap h2{font:700 26px/1.1 'Cormorant Garamond',Georgia,serif;margin:2px 0 6px;color:#fff}
+.dcap p{margin:0;font-size:17px;line-height:1.5}
+.chap{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 2px;font-size:14px;color:var(--mute)}
+.chap span.on{color:var(--ink);font-weight:500}
+.chap span.done{opacity:.6}
+.pbar{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
+.prog{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden}
+#progI{height:100%;width:0;background:var(--acc)}
+@media (max-width:700px){.fig{height:58vh}.dcap h2{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.dcap{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>How the Weave Comes to Be</h1>
+<p class="sub">An account in moving pictures, set down by Ael'tharyn Leywielder. It runs of itself, chapter by chapter; beneath each picture stands what happens, and why. At the end, or whenever you skip, the Weave is handed to you to try for yourself.</p>
+<div class="fig"><canvas id="cv" aria-label="The Weave as a cloth in the Twisting Nether, shown folded and spread"></canvas><div class="cap" id="cap" hidden></div></div><div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p></div>
+<div id="ctrl" hidden><div class="bar">
+<button id="play" aria-pressed="false">Pause</button>
+<label class="lbl" for="time">Tempo</label><input id="time" type="range" min="1" max="20" step="1" value="4" aria-label="Tempo in beats per second">
+<span class="t" id="tl"></span>
+</div>
+<div class="bar" id="tools">
+<span class="lbl">Set down:</span>
+<button data-tool="stein" aria-pressed="false">Runestone</button>
+<button data-tool="fel" aria-pressed="false">Fel crystal</button>
+<button data-tool="magier" aria-pressed="false">Mage</button>
+<button data-tool="weg" aria-pressed="false">Remove</button>
+<button id="leeren">Remove all</button>
+</div>
+<div class="bar"><label class="lbl" for="spann">Tension of the arcane (echo, 1 = threshold)</label><input id="spann" type="range" min="0" max="2.5" step="0.05" value="1.1"><span class="t" id="spannO">1,10</span></div>
+<div class="bar" id="stoneRow" hidden><label class="lbl" for="stoneS">Strength of the runestones</label><input id="stoneS" type="range" min="0" max="2" step="0.05" value="1"><span class="t" id="stoneSO">1,00</span></div>
+<div class="bar" id="felRow" hidden><label class="lbl" for="felS">Strength of the fel</label><input id="felS" type="range" min="0" max="2" step="0.05" value="1"><span class="t" id="felSO">1,00</span></div>
+<div class="bar" id="discRow" hidden><label class="lbl" for="disc">Discipline of the mage</label><input id="disc" type="range" min="0" max="1" step="0.05" value="0.2"><span class="t" id="discO">0,20</span></div>
+<div class="bar" role="group" aria-label="View:"><span class="lbl">View:</span><button id="vSide" aria-pressed="true">Side by side</button><button id="vSingle" aria-pressed="false">Single view</button><button id="flatB2" aria-pressed="false">Fold</button></div>
+<div class="bar"><span class="lbl">Zoom:</span><button id="zout" aria-label="Zoom out">−</button><span class="t" id="zo" style="min-width:5ch">100 %</span><button id="zin" aria-label="Zoom in">+</button><button id="zreset">Reset</button><button id="flatB" aria-pressed="false">Spread flat</button><button id="waveB" aria-pressed="true">Waves</button><button id="netzB" aria-pressed="true">As net</button><button id="leyB" aria-pressed="true">Ley lines</button><button id="punkte" aria-pressed="true">Show conditions</button><button id="neu">New beginning</button></div></div>
+<div class="chap" id="chap"></div>
+<div class="bar" id="playHead" hidden><button id="dBack">Watch the account again</button></div>
+<div class="pbar"><button id="dPause" aria-pressed="false">Pause</button><button id="dRe">From the beginning</button><button id="dSkip">Skip: try it yourself</button><div class="prog"><div id="progI"></div></div><span class="t" id="dT"></span></div>
+<div class="txt">
+<p><b>What is shown.</b> A net of conditions, the Weave, hanging in the Twisting Nether. Each knot is a way in which a thing may be; each thread shows which conditions may follow one upon another. The violet glow is the arcane: the tension that holds the Weave taut. Throughout, the same Weave is shown twice at once, folded as it lies in the Nether on the left, spread flat on the right. They are one condition in one moment, only laid out differently.</p>
+<p><b>What is not chosen.</b> The account sets the first working, the things and the tension by itself, always in the same order, but each time with a little different chance. So the picture differs a little each time; the laws are the same.</p>
+<p class="note">Out of character, where the rules come from: following, echo, gift and the two farnesses from Serathil Duskwell's grammar; the cone of light from a single point from PORA 3.0 (Satz 8.25); use from PORA Modell 8; Weave, tension, runestone and fel from Ael'tharyn's General Theory of the Arcane. The Weave in the Nether, ley lines read as a landscape, and the effects of the things are our own settings. That ley lines run into a fel crystal follows from the model and was not written into it.</p>
+</div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),cv=$('#cv'),g=cv.getContext('2d');
+let W=10,H=10,DPR=1,OX=0,VW=10,splitV=false,splitL=['folded, in the Nether','spread flat'];
+const fit=()=>{const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=Math.max(10,r.width);VW=W;OX=0;H=Math.max(10,r.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)};
+const ro=new ResizeObserver(fit);ro.observe(cv);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mul=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const H_LAT=.09,TH=1.1,GAM=1.1,KAP=.2,ZER=.06,MIX=.1;
+// Die Weisen und ihr Grundanschluss sind gegeben (PORA Kap. 9, A1). Gewählt: ein dünner Träger, ein Dreiecksgitter in Rautenform.
+// Die Lage bedeutet nur Nachbarschaft, keine Qualität. Nur Nachbarn können aufeinander folgen; darum breitet sich Wirken als Kegel aus (PORA Satz 8.25).
+const LAT=(()=>{const pts=[];for(let j=-40;j<=40;j++)for(let i=-40;i<=40;i++){const x=i*H_LAT+((j%2+2)%2)*H_LAT/2,y=j*H_LAT*Math.sqrt(3)/2;if(Math.abs(x)+Math.abs(y)<=1+1e-9)pts.push([x,y])}return pts})();
+const n=LAT.length;let BASE=null,reached=new Uint8Array(n),started=false,paused=false,tempo=4;
+let weakW=null,waveU=null,waveV=null,prevMuW=null,waveOn=true,wavePh=0,lastBP=null,lastR0=1,curField=null,fullTris=[],flatT=0,flatTarget=0,hvS=null,gridW=null,uvN=null,netz=true,frames,mus,seed=7,start=0,tris=[],adj=[],xyz=null,showPts=true;
+let Wl=null,mul_=null,live=false,objs=[],tool=null,liveBeats=0;
+
+// ---------- ein Schlag der Grundform, mit den Eingriffen der Dinge ----------
+let curTH=1.1,thLive=1.1,curKAP=.2,stoneS=1,felS=1;
+const stoneR=()=>1+Math.round(2*stoneS);
+// Festigkeit durch Runensteine je Weise (für Felwirkung: eine Klinge findet eine Wand am härtesten, Kap. 10)
+function firmField(){const F=new Float32Array(n);for(const o of objs){if(o.type!=='stein')continue;const r=stoneR(),h=hmin(o,r+1);for(let a=0;a<n;a++)if(h[a]<=r+1)F[a]=Math.max(F[a],Math.min(1,stoneS*(1-h[a]/(r+1.5))))}return F}
+// Widerhall, örtlich gelesen: Jede Weise sieht nur ihre eigenen Wege. Das Folgen wird dorthin gezogen, wo unter IHREN Möglichkeiten schon Folgen ist.
+// Stärke in Einheiten der Schwelle: curTH = 1 heißt β = Zahl der wirksamen Wege dieser Weise (Serathil Thm. 4/5: Gleichmaß kippt bei β = Zahl der Weisen).
+function beat(Wm,mu,extra){const Pt=new Array(n);
+ for(let a=0;a<n;a++){const row=Wm[a],x=extra?extra.row[a]:null;let S=0;for(let b=0;b<n;b++)S+=row[b];
+  let q2=0,qs=0;const q=new Float64Array(n);for(let b=0;b<n;b++){const p=row[b]/S;q2+=p*p;const v=p*mu[b];q[b]=v;qs+=v}
+  const keff=1/q2,beta=curTH*keff;let qm=0;if(qs>1e-300)for(let b=0;b<n;b++){q[b]/=qs;if(q[b]>qm)qm=q[b]}else q.fill(0);
+  let s=0;const r=new Float64Array(n);for(let b=0;b<n;b++){let v=row[b]*Math.exp(beta*(q[b]-qm));if(x&&x[b])v*=x[b];r[b]=v;s+=v}for(let b=0;b<n;b++)r[b]/=s;Pt[a]=r}
+ let nm=new Float64Array(n);for(let a=0;a<n;a++){const m=mu[a];if(!m)continue;const r=Pt[a];for(let b=0;b<n;b++)nm[b]+=m*r[b]}
+ if(extra&&extra.drain)for(const[k,f]of extra.drain){extra.drained+=nm[k]*f;nm[k]*=1-f}
+ for(let b=0;b<n;b++)if(nm[b]>1e-14)reached[b]=1;let rc=0;for(let b=0;b<n;b++)rc+=reached[b];
+ let s=0;for(let b=0;b<n;b++){nm[b]=(1-MIX)*nm[b]+(reached[b]?MIX/rc:0);s+=nm[b]}for(let b=0;b<n;b++)nm[b]/=s;
+ for(let a=0;a<n;a++){let sg=0;const r=Pt[a],gr=new Float64Array(n);for(let b=0;b<n;b++){const v=Math.pow(r[b],GAM);gr[b]=v;sg+=v}const row=Wm[a],ba=BASE[a],lw=Math.min(1,mu[a]*n);if(lw<1e-6)continue;for(let b=0;b<n;b++){if(!ba[b])continue;row[b]+=lw*(-ZER*row[b]+ZER*ba[b]+curKAP*gr[b]/sg)}}
+ return nm}
+function initWorld(){const R=mul(seed);Wl=[...Array(n)].map((_,a)=>{const r=new Float64Array(n);for(let b=0;b<n;b++)r[b]=BASE[a][b]*(1+.02*(R()-.5));return r});
+ mul_=new Float64Array(n);reached=new Uint8Array(n);started=false;liveBeats=0}
+const rowsP=Wm=>{const P=new Float32Array(n*n);for(let a=0;a<n;a++){let s=0;for(let b=0;b<n;b++)s+=Wm[a][b];for(let b=0;b<n;b++)P[a*n+b]=Wm[a][b]/s}return P};
+// Leylinien: Höhe = Preis des Folgens von dort, wo das Wirken ruht (weichstes Minimum über alle Quellen, Serathil Thm. 7).
+// Jede Weise gibt an den steilsten Nachbarn bergab weiter (Grenzfall eines einzigen herrschenden Weges, Thm. 10); gesammelt wird, was durchläuft.
+// Ein Felkristall verzehrt Wirken und ist darum eine Senke: Das ist eine Behauptung, die das Modell aufstellt.
+function leyCalc(P,mu){const h=new Float64Array(n).fill(Infinity),done=new Uint8Array(n);let mmax=0;for(let a=0;a<n;a++)if(reached[a]&&mu[a]>mmax)mmax=mu[a];
+ for(let a=0;a<n;a++)if(reached[a])h[a]=-Math.log(Math.max(mu[a],1e-12));for(const o of objs)if(o.type==='fel'&&reached[o.k])h[o.k]=Math.min(h[o.k],-Math.log(Math.max(mmax,1e-12))-1);
+ for(let k=0;k<n;k++){let a=-1;for(let i=0;i<n;i++)if(!done[i]&&reached[i]&&(a<0||h[i]<h[a]))a=i;if(a<0||!isFinite(h[a]))break;done[a]=1;for(const b of adj[a]){if(!reached[b])continue;const w=-Math.log(Math.max(P[a*n+b],1e-9));if(h[a]+w<h[b])h[b]=h[a]+w}}
+ // Mündungen: die großen Brunnen (Halterungen mit mindestens der Hälfte des stärksten Wirkens) und Fel. Kleinere Mulden laufen über, wie ein See, der überläuft.
+ const out=[];for(let a=0;a<n;a++){if(!reached[a])continue;let lm=true;for(const b of adj[a])if(reached[b]&&mu[b]>mu[a])lm=false;if(lm&&mu[a]>=.5*mmax)out.push(a)}for(const o of objs)if(o.type==='fel'&&reached[o.k])out.push(o.k);
+ const key=new Float64Array(n).fill(Infinity),seen=new Uint8Array(n),down=new Int32Array(n).fill(-1),pop=[];for(const a of out){key[a]=h[a];}
+ for(;;){let a=-1;for(let i=0;i<n;i++)if(!seen[i]&&isFinite(key[i])&&(a<0||key[i]<key[a]))a=i;if(a<0)break;seen[a]=1;pop.push(a);
+  for(const b of adj[a]){if(!reached[b]||seen[b])continue;const kb=Math.max(h[b],key[a]+1e-6);if(kb<key[b]){key[b]=kb;down[b]=a}}}
+ const acc=new Float32Array(n);for(const a of pop)acc[a]=1;for(let i=pop.length-1;i>=0;i--){const a=pop[i];if(down[a]>=0)acc[down[a]]+=acc[a]}return{down,acc}}
+function profile3(P){const Q=new Float32Array(n*n),R3=new Float32Array(n*n);for(let a=0;a<n;a++)for(let k=0;k<n;k++){const p=P[a*n+k];if(!p)continue;for(let b=0;b<n;b++)Q[a*n+b]+=p*P[k*n+b]}
+ for(let a=0;a<n;a++)for(let k=0;k<n;k++){const p=Q[a*n+k];if(p<1e-9)continue;for(let b=0;b<n;b++)R3[a*n+b]+=p*P[k*n+b]}return profile(R3)}
+function profile(P){const D=new Float32Array(n*n);let mx=0;for(let a=0;a<n;a++){const oa=a*n;for(let b=a+1;b<n;b++){const ob=b*n;let s=0;for(let c=0;c<n;c++){if(c===a||c===b)continue;const d=P[oa+c]-P[ob+c];s+=d<0?-d:d}D[oa+b]=D[ob+a]=s;if(s>mx)mx=s}}return{D,mx}}
+function price(P){const C=[];for(let c=0;c<n;c++){const d=new Float64Array(n).fill(Infinity),done=new Uint8Array(n);d[c]=0;
+ for(let k=0;k<n;k++){let a=-1;for(let i=0;i<n;i++)if(!done[i]&&(a<0||d[i]<d[a]))a=i;done[a]=1;for(let b=0;b<n;b++){if(b===a)continue;const w=-Math.log(Math.max(P[a*n+b],1e-9));if(d[a]+w<d[b])d[b]=d[a]+w}}C.push(d)}
+ return C.map((r,a)=>Array.from(r,(v,b)=>Math.min(v,C[b][a])))}
+function layout2(T){const R=mul(seed+1),p=[...Array(n)].map(()=>[R()-.5,R()-.5]);let mx=0;T.forEach(r=>r.forEach(v=>{if(isFinite(v)&&v>mx)mx=v}));
+ for(let it=0;it<400;it++){const lr=.05*(1-it/500);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const t=T[i][j]/mx,dx=p[j][0]-p[i][0],dy=p[j][1]-p[i][1],d=Math.hypot(dx,dy)+1e-6,w=1/(t*t+.02),q=lr*w*(d-t)/d*.02;p[i][0]+=dx*q;p[i][1]+=dy*q;p[j][0]-=dx*q;p[j][1]-=dy*q}}return p}
+function delaunay(p,all){const big=[[-50,-50],[50,-50],[0,50]],P=p.concat(big),N=p.length;let T=[[N,N+1,N+2]];
+ const cc=t=>{const[a,b,c]=t.map(i=>P[i]),d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1])),ux=((a[0]**2+a[1]**2)*(b[1]-c[1])+(b[0]**2+b[1]**2)*(c[1]-a[1])+(c[0]**2+c[1]**2)*(a[1]-b[1]))/d,uy=((a[0]**2+a[1]**2)*(c[0]-b[0])+(b[0]**2+b[1]**2)*(a[0]-c[0])+(c[0]**2+c[1]**2)*(b[0]-a[0]))/d;return[ux,uy,(a[0]-ux)**2+(a[1]-uy)**2]};
+ for(let i=0;i<N;i++){const q=P[i],bad=[],good=[];for(const t of T){const c=t.c||(t.c=cc(t));((q[0]-c[0])**2+(q[1]-c[1])**2<c[2])?bad.push(t):good.push(t)}
+  const edges=[];for(const t of bad)for(const e of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k=edges.findIndex(f=>f[0]===e[1]&&f[1]===e[0]);k>=0?edges.splice(k,1):edges.push(e)}
+  T=good;for(const e of edges)T.push([e[0],e[1],i])}
+ T=T.filter(t=>t.every(i=>i<N)).map(t=>[t[0],t[1],t[2]]);if(all)return T;
+ const len=(a,b)=>Math.hypot(p[a][0]-p[b][0],p[a][1]-p[b][1]),L=T.flatMap(t=>[len(t[0],t[1]),len(t[1],t[2]),len(t[2],t[0])]).sort((a,b)=>a-b),med=L[L.length>>1];
+ return T.filter(t=>len(t[0],t[1])<3*med&&len(t[1],t[2])<3*med&&len(t[2],t[0])<3*med).map(t=>{const[a,b,c]=t.map(i=>p[i]);return((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))<0?[t[0],t[2],t[1]]:t})}
+let uv=[],uvLen={},ELEN=null;
+function hood(k,r){const d=new Array(n).fill(Infinity),q=[k];d[k]=0;while(q.length){const a=q.shift();if(d[a]>=r)continue;for(const b of adj[a])if(d[b]===Infinity){d[b]=d[a]+1;q.push(b)}}return d}
+function setup(){uv=LAT.map(p=>[p[0],p[1]]);tris=delaunay(uv);
+ uvLen={};adj=[...Array(n)].map(()=>new Set());const L=(a,b)=>Math.hypot(uv[a][0]-uv[b][0],uv[a][1]-uv[b][1]);
+ tris.forEach(t=>[[0,1],[1,2],[2,0]].forEach(([i,j])=>{uvLen[t[i]+'_'+t[j]]=uvLen[t[j]+'_'+t[i]]=L(t[i],t[j]);adj[t[i]].add(t[j]);adj[t[j]].add(t[i])}));adj=adj.map(s=>[...s]);ELEN=new Float32Array(n*n);for(const k in uvLen){const[p,q]=k.split('_').map(Number);ELEN[p*n+q]=uvLen[k]*.5}
+ BASE=[...Array(n)].map((_,a)=>{const r=new Float64Array(n);for(const b of adj[a])r[b]=1/adj[a].length;return r});
+ uvN=uv.map(p=>[p[0]*.95,p[1]*.95]);fullTris=delaunay(uvN,true);
+ {const GN=72,E=1.1;gridW=[];for(let i=0;i<=GN;i++){const row=[];for(let j=0;j<=GN;j++){const x=-E+2*E*i/GN,z=-E+2*E*j/GN,r=Math.hypot(x,z);row.push({x,z,s:Math.max(0,Math.min(1,(E-r)/.15))})}gridW.push(row)}hvS=null}
+ initWorld();xyz=uv.map(p=>[p[0]*.5,0,p[1]*.5]);disp=null;objs=[];leyD=null;leyA=null;waveU=null;waveV=null;prevMuW=null;cacheP=null;neth.forEach(q=>{q.p=rndBall()})}
+function begin(k){mul_=new Float64Array(n);mul_[k]=1;reached=new Uint8Array(n);reached[k]=1;started=true;liveBeats=0;
+ const p0=[uv[k][0]*.5,0,uv[k][1]*.5];xyz=uv.map(()=>[p0[0]+(Math.random()-.5)*.004,(Math.random()-.5)*.004,p0[2]+(Math.random()-.5)*.004]);disp=null}
+
+// ---------- Dinge im Weave ----------
+const cw=o=>o.tri.map((c,i)=>[c,o.w[i]]).filter(x=>x[1]>.05);
+const hmin=(o,r)=>{const H=new Array(n).fill(Infinity);for(const[c]of cw(o)){const h=hood(c,r);for(let a=0;a<n;a++)if(h[a]<H[a])H[a]=h[a]}return H};
+const oAt=(o,arr)=>{const p=[0,0,0];o.tri.forEach((c,i)=>{for(let k=0;k<3;k++)p[k]+=o.w[i]*arr[c][k]});return p};
+const oUV=o=>o.u||uvN[o.k];
+function place(k,tri,w,u){tri=tri||[k,k,k];w=w||[1,0,0];
+ const o={type:tool,k,tri,w,u:u||null,t:0,dmg:0,r:tool==='fel'?1:2};
+ if(tool==='stein'){const H=hmin(o,5);o.snap=H.map((d,a)=>d<=5?Float64Array.from(Wl[a]):null)}
+ if(tool==='magier'){const c=[k];let cur=k;for(let s=0;s<3;s++){const nx=adj[cur].filter(x=>!c.includes(x));if(!nx.length)break;cur=nx[Math.floor(Math.random()*nx.length)];c.push(cur)}o.cycle=c}
+ objs.push(o)}
+function liveStep(){const FF=firmField();const extra={row:new Array(n).fill(null),drain:[],drained:0},disc=+$('#disc').value;
+ const boost=(a,b,f)=>{if(!extra.row[a])extra.row[a]=new Float64Array(n).fill(1);extra.row[a][b]*=f};
+ for(const o of objs){const h=hmin(o,o.r);
+  if(o.type==='stein'){const r=stoneR(),hs=hmin(o,r);for(const[c,wc]of cw(o))for(let a=0;a<n;a++)if(hs[a]<=r&&a!==c)boost(a,c,Math.exp(.6*wc*stoneS))}
+  if(o.type==='fel'){for(const[c,wc]of cw(o)){const fc=1-FF[c];for(let a=0;a<n;a++)if(h[a]<=o.r&&a!==c)boost(a,c,Math.exp(.5*felS*wc*(1-FF[a])*(1-h[a]/(o.r+1))));extra.drain.push([c,Math.min(.9,.25*felS*wc*fc)])}}
+  }
+ curTH=thLive;curKAP=KAP;mul_=beat(Wl,mul_,extra);
+ for(const o of objs){o.t++;const h=hmin(o,o.r),base=1/(n-1);
+  if(o.type==='stein'){const r0=stoneR(),hs=hmin(o,r0),f=Math.min(.95,.65*stoneS);for(let a=0;a<n;a++)if(o.snap[a]&&hs[a]<=r0){const r=Wl[a],s=o.snap[a],fa=f*(1-hs[a]/(r0+1.5));for(let b=0;b<n;b++)r[b]=(1-fa)*r[b]+fa*s[b]}}
+  if(o.type==='fel'){o.dmg+=4*extra.drained/Math.max(1,objs.filter(x=>x.type==='fel').length);o.r=1+Math.min(Math.round(2*felS),Math.floor(Math.log1p(o.dmg)*1.5));
+   for(let a=0;a<n;a++)if(h[a]<=o.r){const r=Wl[a];let S=0;for(let b=0;b<n;b++)S+=r[b];const sh=1-FF[a],u=.03*felS*sh*(1-h[a]/(o.r+1)),nz=.2*felS*sh;for(let b=0;b<n;b++){if(a===b)continue;r[b]=(1-u)*r[b]+u*S*BASE[a][b];r[b]*=Math.exp(nz*(Math.random()-.5))}}}
+  if(o.type==='magier'){const ud=1-disc,hm=hood(o.k,3);if(ud>.02)for(let a=0;a<n;a++)if(hm[a]<=3&&!o.cycle.includes(a)){const r=Wl[a],ba=BASE[a];let S=0;for(let b=0;b<n;b++)S+=r[b];const u=.04*ud*(1-hm[a]/4);for(let b=0;b<n;b++){if(!ba[b])continue;r[b]=(1-u)*r[b]+u*S*ba[b];r[b]*=Math.exp(.12*ud*(Math.random()-.5))}}
+   const c=o.cycle;for(let i=0;i<c.length;i++){const r=Wl[c[i]],nx=c[(i+1)%c.length];let S=0;for(let b=0;b<n;b++)S+=r[b];for(let b=0;b<n;b++)r[b]*=.5;r[nx]+=.5*S}}}
+ liveBeats++}
+
+// ---------- Nether ----------
+const rndBall=()=>{let v;do{v=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1]}while(Math.hypot(...v)>1);return v.map(x=>x*1.5)};
+const neth=[...Array(420)].map(()=>({p:rndBall(),v:[0,0,0],ph:Math.random()*6.28}));
+
+// ---------- Bedienung ----------
+const time=$('#time'),tl=$('#tl'),play=$('#play');
+let pos=0,playing=false,drag=null,acc=0;
+time.addEventListener('input',()=>{tempo=+time.value;sync()});
+play.addEventListener('click',()=>{paused=!paused;sync()});
+$('#neu').addEventListener('click',()=>{seed=1+Math.floor(Math.random()*9999);setup();sync()});
+$('#leyB').addEventListener('click',e=>{leyOn=!leyOn;e.currentTarget.setAttribute('aria-pressed',leyOn)});
+function setView(sp){if(!sp&&splitV){flatT=1;flatTarget=1}splitV=sp;$('#vSide').setAttribute('aria-pressed',sp);$('#vSingle').setAttribute('aria-pressed',!sp);$('#flatB2').hidden=sp;$('#flatB').hidden=true;syncFold()}
+function syncFold(){const b=$('#flatB2');b.textContent=flatTarget?'Fold':'Spread flat';b.setAttribute('aria-pressed',!flatTarget)}
+$('#vSide').addEventListener('click',()=>setView(true));$('#vSingle').addEventListener('click',()=>setView(false));
+$('#flatB2').addEventListener('click',()=>{flatTarget=flatTarget?0:1;if(flatTarget)cam.pitch=.6;else cam.pitch=.35;syncFold()});
+$('#punkte').addEventListener('click',e=>{showPts=!showPts;e.currentTarget.setAttribute('aria-pressed',showPts)});
+$('#leeren').addEventListener('click',()=>{objs=[]});
+$('#flatB').addEventListener('click',e=>{flatTarget=flatTarget?0:1;e.currentTarget.setAttribute('aria-pressed',!!flatTarget);e.currentTarget.textContent=flatTarget?'Fold':'Spread flat';if(flatTarget)cam.pitch=.6});
+$('#waveB').addEventListener('click',e=>{waveOn=!waveOn;e.currentTarget.setAttribute('aria-pressed',waveOn)});
+$('#netzB').addEventListener('click',e=>{netz=!netz;e.currentTarget.setAttribute('aria-pressed',netz);e.currentTarget.textContent=netz?'As net':'As surface'});
+$('#spann').addEventListener('input',e=>{thLive=+e.target.value;$('#spannO').textContent=thLive.toFixed(2).replace('.',',')});
+$('#stoneS').addEventListener('input',e=>{stoneS=+e.target.value;$('#stoneSO').textContent=stoneS.toFixed(2).replace('.',',')});
+$('#felS').addEventListener('input',e=>{felS=+e.target.value;$('#felSO').textContent=felS.toFixed(2).replace('.',',')});
+const rows=()=>{$('#stoneRow').hidden=!objs.some(o=>o.type==='stein');$('#felRow').hidden=!objs.some(o=>o.type==='fel');$('#discRow').hidden=!objs.some(o=>o.type==='magier')};setInterval(rows,400);
+$('#disc').addEventListener('input',e=>{$('#discO').textContent=(+e.target.value).toFixed(2).replace('.',',')});
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=tool===b.dataset.tool?null:b.dataset.tool;
+ document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===tool));$('#discRow').hidden=!(tool==='magier'||objs.some(o=>o.type==='magier'))}));
+function sync(){play.textContent=paused?'Resume':'Pause';play.setAttribute('aria-pressed',paused)}
+const cam={yaw:.5,pitch:.35,dist:3.4,auto:!still,zoom:1};
+const setZoom=z=>{cam.zoom=Math.max(.5,Math.min(6,z));$('#zo').textContent=Math.round(cam.zoom*100)+' %'};
+cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(cam.zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
+const touches=new Map();let pinch0=0,zoom0=1;
+cv.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const[p1,p2]=[...touches.values()];pinch0=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);zoom0=cam.zoom;drag=null;return}drag={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2&&pinch0){const[p1,p2]=[...touches.values()];setZoom(zoom0*Math.hypot(p1[0]-p2[0],p1[1]-p2[1])/pinch0);return}if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);cam.yaw+=dx*.008;cam.pitch=Math.max(-1.4,Math.min(1.4,cam.pitch+dy*.006));drag.x=e.clientX;drag.y=e.clientY});
+cv.addEventListener('pointerup',e=>{if(DOKU){touches.delete(e.pointerId);if(touches.size<2)pinch0=0;drag=null;return}touches.delete(e.pointerId);if(touches.size<2)pinch0=0;const moved=drag&&drag.m>6;drag=null;if(moved||!scr)return;
+ if(!started){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=40;scr.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});if(best>=0)begin(best);return}
+ if(!tool)return;
+ const _sv=splitV?[OX,VW,flatT]:null;if(splitV){OX=W/2;VW=W/2;flatT=1}try{
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,done=()=>{$('#discRow').hidden=!(tool==='magier'||objs.some(o=>o.type==='magier'));tool=null;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',false))};
+ if(tool==='weg'){let bi=-1,bd2=40;objs.forEach((o,i)=>{const Q=proj(rot(oAt(o,lastBP||disp)),lastR0);const d=Math.hypot(Q[0]-x,Q[1]-y);if(d<bd2){bd2=d;bi=i}});if(bi>=0)objs.splice(bi,1);done();return}
+ if(flatT>.95&&curField){// frei auf der ausgebreiteten Fläche: Punkt der Karte unter dem Klick suchen
+  let bu=null,bdd=1e9;const look=(u0,u1)=>{const f=curField(u0,u1),Q=proj(rot([(u0+f[0])*1.05,0,(u1+f[1])*1.05]),lastR0),d=Math.hypot(Q[0]-x,Q[1]-y);if(d<bdd){bdd=d;bu=[u0,u1]}};
+  for(let i=0;i<=60;i++)for(let j=0;j<=60;j++)look(-1.1+2.2*i/60,-1.1+2.2*j/60);
+  if(bu){const c0=bu.slice();for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++)look(c0[0]+i*.006,c0[1]+j*.006)}
+  if(bu&&bdd<30){let hit=null;for(const t of fullTris){const[A,B,C]=t.map(k=>uvN[k]),d=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]),l1=((B[1]-C[1])*(bu[0]-C[0])+(C[0]-B[0])*(bu[1]-C[1]))/d,l2=((C[1]-A[1])*(bu[0]-C[0])+(A[0]-C[0])*(bu[1]-C[1]))/d,l3=1-l1-l2;if(l1>=-1e-6&&l2>=-1e-6&&l3>=-1e-6){hit={t,w:[l1,l2,l3]};break}}
+   if(hit){const k=hit.t[hit.w.indexOf(Math.max(...hit.w))];place(k,hit.t.slice(),hit.w,bu);done()}}
+  return}
+ let best=-1,bd=34;scr.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});if(best>=0){place(best);$('#discRow').hidden=!(tool==='magier'||objs.some(o=>o.type==='magier'));tool=null;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',false))}}finally{if(_sv){OX=_sv[0];VW=_sv[1];flatT=_sv[2]}}});
+cv.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);pinch0=0;drag=null});
+$('#zin').addEventListener('click',()=>setZoom(cam.zoom*1.25));$('#zout').addEventListener('click',()=>setZoom(cam.zoom/1.25));$('#zreset').addEventListener('click',()=>setZoom(1));
+
+// ---------- Zeichnen ----------
+const S=1/1.9;let scr=null;
+function rot(p){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]}
+function proj(r,R0){const k=cam.dist/Math.max(.3,cam.dist-r[2]);return[OX+VW/2+r[0]*R0*cam.zoom*k,H/2-r[1]*R0*cam.zoom*k,k]}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function colorFor(st,shade,firm,fel){let c;if(st<1){const t=Math.max(0,Math.min(1,(1-st)/.7));c=[100+60*t,145+70*t,255]}else{const t=Math.max(0,Math.min(1,(st-1)/1.2));c=[100-20*t,145-35*t,255-80*t]}
+ if(firm>0)c=c.map((v,i)=>v*(1-firm)+[190,225,255][i]*firm);if(fel>0)c=c.map((v,i)=>v*(1-fel)+[90,240,80][i]*fel);
+ return c.map(v=>Math.round(Math.min(255,v*(.45+.65*shade))))}
+const KN_NEAR=.035,KN_FAR=.15,KN_PULL=.18,KN_W=.15,KN_SEP=.04,KN_CUT=.6;let knT=1,fitS=1,leyOn=true,leyD=null,leyA=null,leyT=9,leyPh=0,cacheI=-1,cacheP=null,cacheD=null,profT=0,disp=null,vsS=null,medS=0,lstep=.5,lastI=-1;
+// Leylinien zeichnen: Ketten von Quelle bis Mündung, geglättet, weicher Schein und dünner Kern, Lichtkörnchen wandern stromab.
+function drawLey(fel){const thr=Math.max(4,n*.02),big=n*.3,on=new Uint8Array(n),hasUp=new Uint8Array(n);
+ for(let a=0;a<n;a++)if(reached[a]&&leyA[a]>=thr&&leyD[a]>=0){on[a]=1;hasUp[leyD[a]]=1}
+ const used=new Uint8Array(n),paths=[];for(let a=0;a<n;a++){if(!on[a]||hasUp[a])continue;const p=[];let c=a;while(c>=0){p.push(c);if(used[c]||!on[c])break;used[c]=1;c=leyD[c]}if(p.length>1)paths.push(p)}
+ for(let a=0;a<n;a++)if(on[a]&&!used[a]){const p=[];let c=a;while(c>=0){p.push(c);if(used[c]||!on[c])break;used[c]=1;c=leyD[c]}if(p.length>1)paths.push(p)}
+ const W=v=>Math.sqrt(Math.min(1,Math.max(0,(v-thr)/(big-thr))));
+ g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
+ for(const p of paths){// Catmull-Rom durch die Weisen
+  const P=p.map(i=>scr[i]),V=p.map(i=>leyA[i]),F=p.map(i=>Math.min(1,fel[i]*1.5)),pts=[];
+  for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<6;s++){const t=s/6,t2=t*t,t3=t2*t;const f=(k)=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);pts.push([f(0),f(1),p1[2]+(p2[2]-p1[2])*t,W(V[i]+(V[i+1]-V[i])*t),F[i]+(F[i+1]-F[i])*t])}}
+  const e=P[P.length-1];pts.push([e[0],e[1],e[2],W(V[V.length-1]),F[F.length-1]]);
+  const col=(f,al)=>`rgba(${Math.round(185-95*f)},${Math.round(130+120*f)},${Math.round(255-180*f)},${al})`;
+  for(const[wid,al]of[[22,.035],[11,.07],[5,.14]])for(let i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1],w=(A[3]+B[3])/2,sc=(A[2]+B[2])/2;g.strokeStyle=col(A[4],al*(.35+.65*w));g.lineWidth=wid*(.35+w)*sc;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  for(let i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1],w=(A[3]+B[3])/2,sc=(A[2]+B[2])/2;g.strokeStyle=A[4]>.3?`rgba(215,255,190,${.25+.45*w})`:`rgba(240,225,255,${.25+.45*w})`;g.lineWidth=(.7+1.6*w)*sc;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  // Lichtkörnchen
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=cum[cum.length-1];if(L<4)continue;
+  const sp=26,gap=34,off=(leyPh*sp)%gap;for(let d=off;d<L;d+=gap){let j=1;while(j<cum.length&&cum[j]<d)j++;if(j>=cum.length)break;const A=pts[j-1],B=pts[j],t=(d-cum[j-1])/Math.max(1e-6,cum[j]-cum[j-1]),x=A[0]+(B[0]-A[0])*t,y=A[1]+(B[1]-A[1])*t,w=A[3],sc=A[2],r=(2+3*w)*sc,fade=Math.min(1,d/18,(L-d)/18);
+   const gr=g.createRadialGradient(x,y,0,x,y,r*2.4);gr.addColorStop(0,A[4]>.3?`rgba(225,255,200,${.9*fade})`:`rgba(250,235,255,${.9*fade})`);gr.addColorStop(1,'rgba(160,90,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*2.4,0,7);g.fill()}}
+ g.restore()}
+function draw(dt){live=started;if(!started&&splitV)flatT=1;
+ if(live&&!paused){acc+=dt*tempo;let k=0;while(acc>=1&&k<3){acc-=1;liveStep();k++}}
+ const i=liveBeats;let P,mu;profT+=dt;if(!cacheP||profT>.35){P=rowsP(Wl);cacheP=P;cacheD=profile3(P);profT=0;lstep=Math.max(lstep,.25)}P=cacheP;mu=mul_;leyT+=dt;if(leyOn&&live&&(leyT>.4||!leyD)){const L=leyCalc(P,mu);leyD=L.down;if(!leyA||leyA.length!==n)leyA=new Float32Array(n);leyA._t=L.acc;leyT=0}if(leyA&&leyA._t){const k=Math.min(1,dt*.8);for(let a=0;a<n;a++)leyA[a]+=(leyA._t[a]-leyA[a])*k}leyPh+=dt;
+ const{D,mx}=cacheD,R0=Math.min(VW,H)*.40;
+ if(cam.auto&&!drag)cam.yaw+=dt*.08;
+ // Lage nach Verwandtschaft: SMACOF-Schritte (konvergieren ohne Zittern)
+ if(i!==lastI){lstep=.3;lastI=i}
+ // Tuch: Kanten halten ihre Stofflänge, Verwandte ziehen sich im Raum an, alles hält Mindestabstand. So knüllt es sich statt sich zur Kugel zu blähen.
+ for(let it=0;it<3&&lstep>.002;it++){const nx=new Float64Array(n*3);for(let a=0;a<n;a++){const A=xyz[a];if(!reached[a]){nx[a*3]=A[0];nx[a*3+1]=A[1];nx[a*3+2]=A[2];continue}let x=0,y=0,z=0,sw=0;
+   for(let b=0;b<n;b++){if(b===a||!reached[b])continue;const B=xyz[b],dx=A[0]-B[0],dy=A[1]-B[1],dz=A[2]-B[2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)+1e-9,e=ELEN[a*n+b];let t,w;
+    if(e){t=e;w=1}else{const r=D[a*n+b]/(mx||1);if(r<KN_CUT){t=KN_NEAR+r*KN_FAR;w=KN_PULL*knT*Math.exp(-r/KN_W)}else{t=d;w=0}if(d<KN_SEP){t=KN_SEP;w=Math.max(w,.8)}if(!w)continue;}
+    x+=w*(B[0]+dx*t/d);y+=w*(B[1]+dy*t/d);z+=w*(B[2]+dz*t/d);sw+=w}
+   if(sw>0){nx[a*3]=x/sw;nx[a*3+1]=y/sw;nx[a*3+2]=z/sw}else{nx[a*3]=A[0];nx[a*3+1]=A[1];nx[a*3+2]=A[2]}}
+  for(let a=0;a<n;a++){const A=xyz[a];A[0]+=(nx[a*3]-A[0])*lstep;A[1]+=(nx[a*3+1]-A[1])*lstep;A[2]+=(nx[a*3+2]-A[2])*lstep}}
+ lstep=Math.max(live?.05:0,lstep*.96);
+ {let c=[0,0,0],cn=0;xyz.forEach((p,a)=>{if(reached[a]){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];cn++}});if(cn){c=c.map(v=>v/cn);xyz.forEach(p=>{p[0]-=c[0];p[1]-=c[1];p[2]-=c[2]})}}
+ if(!disp||disp.length!==n)disp=xyz.map(p=>p.slice());const fk=Math.min(1,dt*(live?2.5:5));for(let a=0;a<n;a++)for(let k=0;k<3;k++)disp[a][k]+=(xyz[a][k]-disp[a][k])*fk;
+ const ratios=[];for(const t of tris)for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]])ratios.push(Math.hypot(...sub(disp[a],disp[b]))/uvLen[a+'_'+b]);ratios.sort((a,b)=>a-b);const med0=ratios[ratios.length>>1]||1;medS=medS?medS+(med0-medS)*Math.min(1,dt*3):med0;const med=medS;
+ // Einfluss der Dinge je Weise
+ const firm=new Float32Array(n),fel=new Float32Array(n),mag=new Float32Array(n);
+ if(live)for(const o of objs){const h=hmin(o,7);for(let a=0;a<n;a++){if(o.type==='stein'&&h[a]<=stoneR()+1)firm[a]=Math.max(firm[a],Math.min(1,stoneS*(1-h[a]/(stoneR()+1.5))));if(o.type==='fel'&&h[a]<=o.r+1)fel[a]=Math.max(fel[a],Math.min(.9,(.55+o.dmg*.05)*Math.min(1.5,felS))*(1-h[a]/(o.r+1.5)));if(o.type==='magier'&&h[a]<=3)mag[a]=Math.max(mag[a],1-h[a]/3.5)}}
+ for(let a=0;a<n;a++)fel[a]*=1-.85*firm[a];
+ const felObjs=live?objs.filter(o=>o.type==='fel'):[],steinObjs=live?objs.filter(o=>o.type==='stein'):[];
+ g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#07090d';g.fillRect(OX,0,VW,H);
+ if(!splitV)flatT+=(flatTarget-flatT)*Math.min(1,dt*1.6);if(Math.abs(flatTarget-flatT)<.002)flatT=flatTarget;
+ // Höhe je Weise für die ausgebreitete Ansicht: wie viel Folgen hier ankommt (Anschlussfähigkeit), als Mulde
+ // Nahansicht: flach. Stärke = Dichte des Gewebes, Schwäche = Lockerheit (Hauptwerk Kap. 10).
+ // Was sich hält, rafft das Gewebe zu sich; der Runenstein webt dicht; der Felkristall zerrt die Maschen auseinander.
+ const mass=new Float32Array(n);for(let a=0;a<n;a++)mass[a]=Math.max(0,mu[a]*n-1);
+ if(!hvS)hvS=Float32Array.from(mass);for(let a=0;a<n;a++){hvS[a]+=(mass[a]-hvS[a])*Math.min(1,dt*2);mass[a]=hvS[a]}
+ const discV=+$('#disc').value,stoneU=steinObjs.map(o=>oUV(o)),felU=felObjs.map(o=>[oUV(o),Math.min(1,.55+o.dmg*.05),o.r]),magU=(live?objs.filter(o=>o.type==='magier'):[]).map(o=>oUV(o));
+ const fieldAt=(x,z)=>{let ax=0,az=0,fi=0,fe=0;
+  for(let a=0;a<n;a++){const m=mass[a];if(m<.05)continue;const dx=uvN[a][0]-x,dz=uvN[a][1]-z,w=Math.min(.45,.05*m)*Math.exp(-(dx*dx+dz*dz)/.03);ax+=dx*w;az+=dz*w}
+  for(const u of magU){const dx=u[0]-x,dz=u[1]-z,w=.35*(1-discV)*Math.exp(-(dx*dx+dz*dz)/.03);ax-=dx*w;az-=dz*w}
+  for(const u of stoneU){const dx=u[0]-x,dz=u[1]-z,e=Math.exp(-(dx*dx+dz*dz)/.05);ax+=dx*.5*e;az+=dz*.5*e;fi=Math.max(fi,e)}
+  for(const[u,k,r]of felU){const dx=u[0]-x,dz=u[1]-z,s2=.03*(1+r*.6),e=Math.exp(-(dx*dx+dz*dz)/s2);ax-=dx*1.5*k*e;az-=dz*1.5*k*e;fe=Math.max(fe,k*Math.exp(-(dx*dx+dz*dz)/(s2*2.2)))}
+  return[ax,az,fi,fe]};
+ curField=fieldAt;
+ const hv=new Float32Array(n);
+ const flatPos=a=>{const f=fieldAt(uvN[a][0],uvN[a][1]);return[(uvN[a][0]+f[0])*1.05,0,(uvN[a][1]+f[1])*1.05]};
+ {let rr=0,rc=0;for(let a=0;a<n;a++)if(reached[a]){rr+=disp[a][0]**2+disp[a][1]**2+disp[a][2]**2;rc++}const want=Math.sqrt(rc?rr/rc:0);fitS+=((want>1e-4?Math.min(4,.42/want):1)-fitS)*Math.min(1,dt*2)}
+ const bp0=disp.map((p0,a)=>{const p=[p0[0]*fitS,p0[1]*fitS,p0[2]*fitS];if(flatT<=0)return p;const f=flatPos(a);return[0,1,2].map(k=>p[k]+(f[k]-p[k])*flatT)});
+ // Wellen: jedes Wirken geht aus wie der Klang einer Glocke (Kap. 10); das Gewebe zittert immer ein wenig (Kap. 3).
+ // Angeregt durch die Änderung des Musters je Weise; im dichten Gewebe stark gedämpft, im dünnen läuft es weiter. Magier pulst im Takt, Fel rauscht.
+ if(!waveU){waveU=new Float32Array(n);waveV=new Float32Array(n)}
+ if(waveOn&&!still&&adj.length){wavePh+=dt;const discW=+$('#disc').value;
+  if(prevMuW)for(let a=0;a<n;a++)waveV[a]+=Math.min(.3,Math.abs(mu[a]-prevMuW[a])*n*.6);
+  prevMuW=Float32Array.from(mu);
+  if(!weakW||weakW.length!==n)weakW=new Float32Array(n);if(cacheP)for(let a=0;a<n;a++){const o=a*n,deg=Math.max(1,adj[a].length);let q=0;for(const b of adj[a])q+=cacheP[o+b]*cacheP[o+b];const cs=Math.max(0,Math.min(1,(q*deg-1)/1.2)),dn=vsS?Math.max(0,Math.min(1,(1-vsS[a])/.55)):0;const st=Math.min(1,.45*dn+.6*cs+firm[a]);weakW[a]+=((1-st)-weakW[a])*Math.min(1,dt*2)}
+  for(let a=0;a<n;a++)waveV[a]+=(Math.random()-.5)*.35*(.3+1.2*weakW[a])*dt;
+  if(live)for(const o of objs){if(o.type==='magier'){for(const c of o.cycle)waveV[c]+=Math.sin(wavePh*3.2)*1.6*dt*(1-.6*discW);const hm=hood(o.k,2);for(let a=0;a<n;a++)if(hm[a]<=2)waveV[a]+=(Math.random()-.5)*2.2*(1-discW)*dt}
+   if(o.type==='fel'){const h=hmin(o,o.r);const k=Math.min(1,.55+o.dmg*.05);for(let a=0;a<n;a++)if(h[a]<=o.r)waveV[a]+=(Math.random()-.5)*4.5*k*felS*(1-firm[a])*dt}}
+  const sub=3,hh=dt/sub,ac=new Float32Array(n);
+  for(let st=0;st<sub;st++){for(let a=0;a<n;a++){const nb=adj[a];let s=0;for(const b of nb)s+=waveU[b]-waveU[a];const dn=vsS?Math.max(0,Math.min(1,(1-vsS[a])/.55)):0,lo=vsS?Math.max(0,vsS[a]-1.2):0;
+    const wk=weakW[a],damp=.3+4*(1-wk)+6*firm[a]-Math.min(.4,lo*.5);ac[a]=5*s/Math.max(1,nb.length)-damp*waveV[a]-(.35+1.1*(1-wk))*waveU[a]}
+   for(let a=0;a<n;a++){waveV[a]+=ac[a]*hh;waveU[a]=Math.max(-1.5,Math.min(1.5,waveU[a]+waveV[a]*hh))}}}
+ else{for(let a=0;a<n;a++){waveU[a]*=.9;waveV[a]*=.9}}
+ const bp=bp0.map((p,a)=>{const u=waveU[a];if(!u)return p;const l=Math.hypot(p[0],p[1],p[2])||1,dr=[p[0]/l*(1-flatT),flatT+p[1]/l*(1-flatT),p[2]/l*(1-flatT)],amp=(.025+.025*flatT)*(.35+1.6*weakW[a]);return[p[0]+dr[0]*u*amp,p[1]+dr[1]*u*amp,p[2]+dr[2]*u*amp]});
+ const rp=bp.map(rot);lastBP=bp;lastR0=R0;
+ g.globalCompositeOperation='lighter';
+ for(const q of neth){if(!still){for(let k=0;k<3;k++){q.v[k]=q.v[k]*.97+(Math.random()-.5)*.02;q.p[k]+=q.v[k]*dt}
+   for(const o of felObjs){const tp=oAt(o,disp),d=sub(tp,q.p),l=Math.hypot(...d)+.05;if(l<.7)for(let k=0;k<3;k++)q.p[k]+=d[k]/l*dt*.2}
+   for(const o of steinObjs){const tp=oAt(o,disp),d=sub(q.p,tp),l=Math.hypot(...d)+.05;if(l<.5)for(let k=0;k<3;k++)q.p[k]+=d[k]/l*dt*.3}}
+  if(Math.hypot(...q.p)>1.6)q.p=rndBall();let nearFel=0;for(const o of felObjs)if(Math.hypot(...sub(q.p,oAt(o,disp)))<.2){q.p=rndBall();nearFel=1}
+  q.ph+=dt*2;const Q=proj(rot(q.p),R0),al=.08+.1*Math.sin(q.ph)**2;g.fillStyle=`rgba(${150+60*Math.sin(q.ph)|0},70,200,${al*Q[2]})`;g.beginPath();g.arc(Q[0],Q[1],1.3*Q[2],0,7);g.fill()}
+ g.globalCompositeOperation='source-over';
+ // Tuch
+ const light=[.35,.65,.68],M=3,vn=rp.map(()=>[0,0,0]),vs=new Float32Array(n),vc=new Float32Array(n);
+ const rB=[];for(const t of tris)for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]])rB.push(Math.hypot(...sub(bp[a],bp[b]))/uvLen[a+'_'+b]);rB.sort((x,y)=>x-y);const medB=rB[rB.length>>1]||1;
+ for(const t of tris){const nr=cross(sub(rp[t[1]],rp[t[0]]),sub(rp[t[2]],rp[t[0]]));for(const v of t){vn[v][0]+=nr[0];vn[v][1]+=nr[1];vn[v][2]+=nr[2]}
+  for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const st=Math.hypot(...sub(bp[a],bp[b]))/(uvLen[a+'_'+b]*medB);vs[a]+=st;vs[b]+=st;vc[a]++;vc[b]++}}
+ vn.forEach(v=>{const l=Math.hypot(...v)||1;v[0]/=l;v[1]/=l;v[2]/=l});for(let j=0;j<n;j++)vs[j]=vc[j]?vs[j]/vc[j]:1;
+ if(!vsS||vsS.length!==n)vsS=Float32Array.from(vs);for(let j=0;j<n;j++){vsS[j]+=(vs[j]-vsS[j])*Math.min(1,dt*3);vs[j]=vsS[j]}
+ const pt=(t,u,v)=>{const w=[(M-u-v)/M,u/M,v/M],p=[0,1,2].map(k=>w[0]*rp[t[0]][k]+w[1]*rp[t[1]][k]+w[2]*rp[t[2]][k]);const q=[0,0,0];
+  for(let j=0;j<3;j++){const V=rp[t[j]],N=vn[t[j]],d=dot(sub(p,V),N);for(let k=0;k<3;k++)q[k]+=w[j]*(p[k]-d*N[k])}
+  const I=k=>w[0]*k[t[0]]+w[1]*k[t[1]]+w[2]*k[t[2]];return{p:[0,1,2].map(k=>.3*p[k]+.7*q[k]),n:[0,1,2].map(k=>w[0]*vn[t[0]][k]+w[1]*vn[t[1]][k]+w[2]*vn[t[2]][k]),st:I(vs),fi:I(firm),fe:I(fel)}};
+ const grow=Math.min(1,mx/.25);
+ if(true){ // Netz bleibt auch ausgebreitet sichtbar
+ if(!netz){
+ const drawn=[];
+ for(const t of tris){if(!(reached[t[0]]&&reached[t[1]]&&reached[t[2]]))continue;const G=[];for(let u=0;u<=M;u++){G.push([]);for(let v=0;v<=M-u;v++)G[u].push(pt(t,u,v))}
+  for(let u=0;u<M;u++)for(let v=0;v<M-u;v++){drawn.push([G[u][v],G[u+1][v],G[u][v+1]]);if(u+v<M-1)drawn.push([G[u+1][v],G[u+1][v+1],G[u][v+1]])}}
+ drawn.forEach(f=>f.z=f[0].p[2]+f[1].p[2]+f[2].p[2]);drawn.sort((a,b)=>a.z-b.z);
+ for(const f of drawn){const nn=[f[0].n[0]+f[1].n[0]+f[2].n[0],f[0].n[1]+f[1].n[1]+f[2].n[1],f[0].n[2]+f[1].n[2]+f[2].n[2]],ln=Math.hypot(...nn)||1,sh=Math.pow(Math.abs(dot(nn,light))/ln,.8);
+  const st=(f[0].st+f[1].st+f[2].st)/3,fi=(f[0].fi+f[1].fi+f[2].fi)/3,fe=(f[0].fe+f[1].fe+f[2].fe)/3;
+  const col=colorFor(st,sh,fi,fe),thin=Math.max(st>2.1?Math.min(.45,(st-2.1)*.5):0,fe*.6)*(1-fi),al=Math.min(.92,(.7-thin)+fi*.2)*grow,Q=f.map(o=>proj(o.p,R0));
+  g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${al})`;g.strokeStyle=g.fillStyle;g.lineWidth=.5;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);g.lineTo(Q[1][0],Q[1][1]);g.lineTo(Q[2][0],Q[2][1]);g.closePath();g.fill();g.stroke();
+  if(thin>0){g.fillStyle=fe>.2?`rgba(120,255,90,${thin*.25*grow})`:`rgba(120,60,170,${thin*.25*grow})`;g.fill()}}
+ }else{
+ // Netz: die Linien der verfeinerten Fläche, durchsichtig und leuchtend
+ g.globalCompositeOperation='lighter';g.lineCap='round';
+ const seg=(A,B,main)=>{const st=(A.st+B.st)/2,fi=(A.fi+B.fi)/2,fe=(A.fe+B.fe)/2,nn=[A.n[0]+B.n[0],A.n[1]+B.n[1],A.n[2]+B.n[2]],ln=Math.hypot(...nn)||1,sh=.55+.45*Math.abs(dot(nn,light))/ln;
+  const col=colorFor(st,sh,fi,fe),P1=proj(A.p,R0),P2=proj(B.p,R0),depth=Math.max(.15,Math.min(1,((P1[2]+P2[2])/2-.75)*2.2));
+  const thin=Math.max(st>2.1?Math.min(.6,(st-2.1)*.5):0,fe*.5)*(1-fi),c=fe>.2?[120,255,90]:col;
+  const den=(Math.max(0,Math.min(1,(1-st)/.55))+fi*.5)*(.45+.55*flatT),loose=st>1?1/Math.min(2.5,st):1,cs=(den>0?c.map((v,k)=>Math.min(255,v*(1-.35*Math.min(1,den))+[150,190,255][k]*.35*Math.min(1,den)+40*Math.min(1,den))):c.slice());
+  const tn=live?thLive/1.1:1,lil=fe>.2?0:Math.min(.6,.12*tn+.3*den*tn);for(let k=0;k<3;k++)cs[k]=cs[k]*(1-lil)+[200,135,255][k]*lil;
+  const al=Math.min(1,(main?.55:.28)*(1-thin*.5)*depth*grow*loose*(.55+.45*Math.min(1.6,tn))*(1+1.4*den*Math.min(1.6,tn))+fi*.15),lw=(main?1.2:.7)*(1+fi*.6)*(1+1.1*den);
+  const ten=live?thLive/1.1:1;if(den*ten>.12&&fe<.2){g.strokeStyle=`rgba(200,130,255,${Math.min(.4,.2*den*ten)*depth*grow*(.3+.7*flatT)})`;g.lineWidth=lw*4.5;g.beginPath();g.moveTo(P1[0],P1[1]);g.lineTo(P2[0],P2[1]);g.stroke()}
+  g.strokeStyle=`rgba(${cs[0]|0},${cs[1]|0},${cs[2]|0},${al})`;g.lineWidth=lw;g.beginPath();g.moveTo(P1[0],P1[1]);g.lineTo(P2[0],P2[1]);g.stroke()};
+ for(const t of tris){if(!(reached[t[0]]&&reached[t[1]]&&reached[t[2]]))continue;const G=[];for(let u=0;u<=M;u++){G.push([]);for(let v=0;v<=M-u;v++)G[u].push(pt(t,u,v))}
+  for(let u=0;u<M;u++)for(let v=0;v<M-u;v++){seg(G[u][v],G[u+1][v],v===0);seg(G[u][v],G[u][v+1],u===0);seg(G[u+1][v],G[u][v+1],u+v+1===M)}}
+ g.globalCompositeOperation='source-over'}
+ g.globalCompositeOperation='lighter';
+ for(const t of tris)for(const[a,b]of[[t[0],t[1]],[t[1],t[2]]]){if(!reached[a]||!reached[b])continue;const A=proj(rp[a],R0),B=proj(rp[b],R0),w=Math.min(1,(P[a*n+b]+P[b*n+a])*2.5),fe=Math.max(fel[a],fel[b]),cc=fe>.2?'120,255,90':'170,190,255';g.strokeStyle=`rgba(${cc},${(.05+flatT*(.12+.5*w))*grow})`;g.lineWidth=.6+flatT*1.4*w;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+ }else{
+ // Nahansicht: ausgebreitetes Weave als Gitter; Maschenweite = Dichte
+ const GN=gridW.length-1,X=[],Z=[],FI=[],FE=[],CV=[];
+ for(let i=0;i<=GN;i++){X.push([]);Z.push([]);FI.push([]);FE.push([]);CV.push([]);for(let j=0;j<=GN;j++){const c=gridW[i][j],f=c.s>0?fieldAt(c.x,c.z):[0,0,0,0];X[i].push((c.x+f[0])*1.05);Z[i].push((c.z+f[1])*1.05);FI[i].push(f[2]);FE[i].push(f[3]);CV[i].push(c.s)}}
+ const cell0=(2*1.1/GN*1.05)**2,area=(i,j)=>{const ax=X[i+1][j]-X[i][j],az=Z[i+1][j]-Z[i][j],bx=X[i][j+1]-X[i][j],bz=Z[i][j+1]-Z[i][j];return Math.abs(ax*bz-az*bx)/cell0};
+ const dens=[];for(let i=0;i<GN;i++){dens.push([]);for(let j=0;j<GN;j++)dens[i].push(1/Math.max(.05,area(i,j)))}
+ const dAt=(i,j)=>{let s=0,c=0;for(const[a,b]of[[i-1,j-1],[i-1,j],[i,j-1],[i,j]])if(a>=0&&b>=0&&a<GN&&b<GN){s+=dens[a][b];c++}return c?s/c:1};
+ const Pp=(i,j)=>proj(rot([X[i][j],0,Z[i][j]]),R0);
+ const hash=(a,b)=>{const t=Math.sin(a*127.1+b*311.7)*43758.5453;return t-Math.floor(t)};
+ // Nether in den Löchern
+ g.globalCompositeOperation='lighter';
+ for(let i=0;i<GN;i++)for(let j=0;j<GN;j++){const d=dens[i][j],loose=Math.max(0,1/d-1.3),fe=(FE[i][j]+FE[i+1][j+1])/2;if(loose<=0||CV[i][j]<=0)continue;const A=Pp(i,j),B=Pp(i+1,j),C=Pp(i+1,j+1),D=Pp(i,j+1);
+  g.fillStyle=`rgba(150,70,230,${Math.min(.35,loose*.18)*CV[i][j]})`;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.lineTo(C[0],C[1]);g.lineTo(D[0],D[1]);g.closePath();g.fill()}
+ const seg2=(i1,j1,i2,j2,key)=>{const cov=Math.min(CV[i1][j1],CV[i2][j2]);if(cov<=0)return;const d=(dAt(i1,j1)+dAt(i2,j2))/2,fi=(FI[i1][j1]+FI[i2][j2])/2,fe=(FE[i1][j1]+FE[i2][j2])/2,loose=1/d;
+  if(loose>1.3&&hash(key,i1*97+j1)<Math.min(.9,(loose-1.3)*.8))return; // ausgefranst: Fäden fehlen
+  const A=Pp(i1,j1),B=Pp(i2,j2),dp=Math.max(.25,Math.min(1,((A[2]+B[2])/2-.7)*2));
+  let c=[205,190,150];if(fi>.05)c=c.map((v,k)=>v*(1-fi)+[255,210,105][k]*fi);if(fe>.05){const t=Math.min(1,fe*1.3);c=c.map((v,k)=>v*(1-t)+[110,255,80][k]*t)}
+  const dd=Math.min(3,d);g.strokeStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.min(.85,.12+.16*dd+.2*fi)*cov*dp})`;g.lineWidth=.5+.35*dd;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()};
+ for(let i=0;i<=GN;i++)for(let j=0;j<=GN;j++){if(i<GN)seg2(i,j,i+1,j,1);if(j<GN)seg2(i,j,i,j+1,2)}
+ // die Fäden zwischen den Weisen: jede Nachbarschaft auf dem Stoff, hell nach Stärke der Neigung
+ const seen=new Set();for(const t of tris)for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const key=a<b?a*n+b:b*n+a;if(seen.has(key))continue;seen.add(key);
+  const w=P[a*n+b]+P[b*n+a],A=proj(rp[a],R0),B=proj(rp[b],R0),fe=Math.max(fel[a],fel[b]),fi=Math.max(firm[a],firm[b]);let c=[150,190,255];if(fi>.1)c=[255,215,120];if(fe>.1)c=[120,255,90];
+  g.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(.28+.6*Math.min(1,w*2.5))*(1-fe*.5)})`;g.lineWidth=.8+1.6*Math.min(1,w*2.5);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+ g.globalCompositeOperation='source-over'}
+ if(flatT>0)for(const o of (live?objs:[]))if(o.type==='fel'){const Q=proj(oAt(o,rp),R0),r=(14+6*Math.min(1,o.dmg*.1))*Q[2]*(1+o.r*.4),gr=g.createRadialGradient(Q[0],Q[1],0,Q[0],Q[1],r*3);gr.addColorStop(0,`rgba(150,60,200,${.45*flatT})`);gr.addColorStop(1,'rgba(90,30,150,0)');g.globalCompositeOperation='lighter';g.fillStyle=gr;g.beginPath();g.arc(Q[0],Q[1],r*3,0,7);g.fill();g.globalCompositeOperation='source-over'}
+ scr=rp.map(r=>proj(r,R0));
+ if(leyOn&&live&&leyD&&leyA)drawLey(fel);
+ if(hl&&scr&&scr[hl.k]){const Q=scr[hl.k],a=Math.min(1,hl.t/1,Math.max(0,(hl.d-hl.t)/1.2));hl.t+=dt;const r=(26+6*Math.sin(hl.t*3))*Q[2];g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(230,215,255,${.75*a})`;g.lineWidth=1.6;g.setLineDash([4,5]);g.lineDashOffset=-hl.t*12;g.beginPath();g.arc(Q[0],Q[1],r,0,7);g.stroke();g.restore();if(hl.t>hl.d)hl=null}
+ if(!started){g.globalCompositeOperation='lighter';for(let j=0;j<n;j++){const Q=scr[j];g.fillStyle='rgba(150,170,230,.22)';g.beginPath();g.arc(Q[0],Q[1],1.6*Q[2],0,7);g.fill()}
+  const cs=[[1,0],[0,1],[-1,0],[0,-1],[1,0]].map(c=>proj(rot([c[0]*.95*1.05,0,c[1]*.95*1.05]),R0));g.strokeStyle='rgba(150,170,230,.18)';g.setLineDash([3,6]);g.beginPath();cs.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.setLineDash([]);
+  g.globalCompositeOperation='source-over'}
+ if(showPts)for(let j=0;j<n;j++){if(!reached[j])continue;const Q=scr[j],r=(1.2+9*Math.sqrt(mu[j]))*Q[2];g.fillStyle=`rgba(170,200,255,${Math.min(.35,.08+mu[j]*n*.05)})`;g.beginPath();g.arc(Q[0],Q[1],r*3,0,7);g.fill();g.fillStyle='rgba(215,225,255,.85)';g.beginPath();g.arc(Q[0],Q[1],r*.55,0,7);g.fill()}
+ // Dinge zeichnen
+ for(const o of (live?objs:[])){const Q=proj(oAt(o,rp),R0),s=Q[2],tt=performance.now()/1000;
+  if(o.type==='stein'){const gr=g.createRadialGradient(Q[0],Q[1],0,Q[0],Q[1],40*s);gr.addColorStop(0,'rgba(170,215,255,.55)');gr.addColorStop(1,'rgba(120,170,255,0)');g.fillStyle=gr;g.beginPath();g.arc(Q[0],Q[1],40*s,0,7);g.fill();
+   g.globalCompositeOperation='source-over';g.fillStyle='#16203a';g.strokeStyle='#bfe0ff';g.lineWidth=1.6;g.beginPath();g.moveTo(Q[0],Q[1]-14*s);g.lineTo(Q[0]+8*s,Q[1]);g.lineTo(Q[0],Q[1]+14*s);g.lineTo(Q[0]-8*s,Q[1]);g.closePath();g.fill();g.stroke();
+   g.beginPath();g.moveTo(Q[0],Q[1]-7*s);g.lineTo(Q[0],Q[1]+7*s);g.moveTo(Q[0]-4*s,Q[1]-2*s);g.lineTo(Q[0]+4*s,Q[1]+2*s);g.stroke();g.globalCompositeOperation='lighter'}
+  if(o.type==='fel'){const R1=(30+10*Math.sin(tt*3))*s*(1+Math.min(1,o.dmg*.05));const gr=g.createRadialGradient(Q[0],Q[1],0,Q[0],Q[1],R1);gr.addColorStop(0,'rgba(130,255,90,.7)');gr.addColorStop(1,'rgba(60,200,60,0)');g.fillStyle=gr;g.beginPath();g.arc(Q[0],Q[1],R1,0,7);g.fill();
+   g.globalCompositeOperation='source-over';g.fillStyle='rgba(40,90,30,.95)';g.strokeStyle='#9cff6a';g.lineWidth=1.4;for(const[dx,h,w]of[[0,18,5],[-6,11,4],[6,12,4]]){g.beginPath();g.moveTo(Q[0]+dx*s,Q[1]-h*s);g.lineTo(Q[0]+(dx+w)*s,Q[1]+3*s);g.lineTo(Q[0]+(dx-w)*s,Q[1]+3*s);g.closePath();g.fill();g.stroke()}g.globalCompositeOperation='lighter'}
+  if(o.type==='magier'){const disc=+$('#disc').value;
+   for(let b=0;b<n;b++){const w=P[o.k*n+b];if(w>.02&&!o.cycle.includes(b)){const B=scr[b];g.strokeStyle=`rgba(220,230,255,${Math.min(.5,w*2)*(1-.85*(+$('#disc').value))})`;g.lineWidth=.7;g.beginPath();g.moveTo(Q[0],Q[1]);g.lineTo(B[0],B[1]);g.stroke()}}
+   for(let ci=0;ci<o.cycle.length;ci++){const A=scr[o.cycle[ci]],B=scr[o.cycle[(ci+1)%o.cycle.length]];g.strokeStyle='rgba(235,240,255,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+   const R1=(26*(1-disc)+8)*s,gr=g.createRadialGradient(Q[0],Q[1],0,Q[0],Q[1],R1);gr.addColorStop(0,'rgba(230,236,255,.8)');gr.addColorStop(1,'rgba(150,170,255,0)');g.fillStyle=gr;g.beginPath();g.arc(Q[0],Q[1],R1,0,7);g.fill();
+   g.strokeStyle='rgba(240,244,255,.9)';g.lineWidth=1.4;g.beginPath();g.arc(Q[0],Q[1],7*s,0,7);g.stroke()}
+  g.globalCompositeOperation='source-over';g.fillStyle='#e8eef5';g.font="14px 'EB Garamond',Georgia,serif";g.textAlign='center';g.fillText(o.type==='stein'?'Runestone':o.type==='fel'?'Fel crystal':'Mage',Q[0],Q[1]-24*s);g.globalCompositeOperation='lighter'}
+ if(mx<.08){const r=9+5*Math.sin(performance.now()/500)+80*mx,cx=OX+VW/2,cy=H/2,gr=g.createRadialGradient(cx,cy,0,cx,cy,r*5);gr.addColorStop(0,'rgba(255,245,220,.95)');gr.addColorStop(1,'rgba(127,178,255,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r*5,0,7);g.fill()}
+ g.globalCompositeOperation='source-over';
+ {let rc=0;for(let a=0;a<n;a++)rc+=reached[a];$('#cap').textContent=(!started?'Noch ist nichts. Klick auf eine Stelle, um das erste Wirken zu setzen.':rc<n?`Das erste Wirken breitet sich aus: ${rc} von ${n} Weisen erreicht, eine Nachbarschaft je Schlag.`:`Alles ist erreicht; das Gewebe ordnet sich weiter (${liveBeats} Schläge).${tool?' Klick auf eine Stelle des Tuchs.':''}`)+'  Ziehen dreht, Mausrad oder zwei Finger zoomen.'}
+ tl.textContent=tempo+' / s · beat '+liveBeats}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{direct(dt);if(splitV){const f0=flatT;VW=W/2;
+ g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(0,0,VW,H);g.clip();OX=0;flatT=0;draw(dt);g.restore();
+ g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(VW,0,VW,H);g.clip();OX=VW;flatT=1;draw(0);g.restore();
+ g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(120,130,160,.35)';g.fillRect(VW-.5,0,1,H);g.fillStyle='rgba(200,210,235,.75)';g.font="15px 'EB Garamond',Georgia,serif";g.textAlign='center';g.fillText(splitL[0],VW/2,24);g.fillText(splitL[1],VW*1.5,24);g.textAlign='left';
+ flatT=f0;OX=0;VW=W}else{OX=0;VW=W;draw(dt)}}catch(e){console.error(e)}requestAnimationFrame(frame)}
+
+// ---------- Regie der Dokumentation ----------
+var DOKU=true,hl=null;
+const nearest=(x,y)=>{let b=0,bd=1e9;for(let a=0;a<n;a++){const d=Math.hypot(uv[a][0]-x,uv[a][1]-y);if(d<bd){bd=d;b=a}}return b};
+const D2=(a,b)=>Math.hypot(uv[a][0]-uv[b][0],uv[a][1]-uv[b][1]);
+const put=(type,k)=>{const t0=tool;tool=type;place(k);tool=t0};
+const mark=(k,d)=>{hl={k,t:0,d:d||5}};
+let start0=0,tweens=[];
+const tw=(get,set,to,dur)=>tweens.push({get,set,from:null,to,dur,t:0});
+const setTh=v=>{thLive=v;$('#spann').value=v;$('#spannO').textContent=v.toFixed(2).replace('.',',')};
+const setDisc=v=>{$('#disc').value=v};
+const SC=[
+ {d:11,k:'Chapter I',h:'Before anything',p:'The pale lattice marks only where a condition could be. Nothing yet works upon anything, and where nothing works, nothing is: no cloth, no time, no before. You see it twice: on the left as it will lie in the Nether, on the right spread flat. Both are one and the same.',a(){tempo=4;leyOn=false;splitV=true;flatTarget=1;cam.pitch=.75}},
+ {d:15,k:'Chapter II',h:'The first working',p:'A single working is set down. A working may follow only upon a working beside it, and so it spreads by one neighbourhood at every beat, a widening cone of light. Where it has not yet come, there is no cloth at all.',a(){tempo=2;const k=nearest(0,0);begin(k);mark(k,5)}},
+ {d:17,k:'Chapter III',h:'The Weave orders itself',p:'Where following goes often, following grows easy, as a path is made by walking. And where much already is, more is drawn: this is the echo, the arcane as tension. So bright knots arise, holdings where working gathers.',a(){tempo=8}},
+ {d:20,k:'Chapter IV',h:'Folded and spread',p:'Now look at the left. There are two kinds of nearness. Along the cloth lie conditions that may follow one upon another; in space lie those that resemble one another. Because the two do not agree, the cloth folds, and where folds touch, conditions far apart along the cloth lie close. The pattern is one and the same: bright and dense where the Weave is strong, loose where it is weak.',a(){cam.pitch=.55}},
+ {d:12,k:'Chapter V',h:'The Weave trembles',p:'Every change goes out like the sound of a struck bell. Strong, dense Weave stills it quickly; in loose Weave the waves run higher and farther.',a(){}},
+ {d:17,k:'Chapter VI',h:'Ley lines',p:'Read the spread cloth as a country. It lies low where working rests, and high where it is dear to reach. Working runs downhill, and where much runs together, a ley line shines. Small Wells overflow like lakes and feed the great ones.',a(){leyOn=true;leyD=null}},
+ {d:14,k:'Chapter VII',h:'The runestone',p:'A runestone makes the Weave firm. It is an anchor: the leanings about it stay as they are, and the trembling there falls quiet. Fel finds firm Weave hardest, as a blade finds a wall.',a(){const c=nearest(0,0);let b=-1,bm=-1;for(let a=0;a<n;a++){const d=D2(a,c);if(d>.3&&d<.6&&mul_[a]>bm){bm=mul_[a];b=a}}if(b<0)b=nearest(.35,.1);put('stein',b);mark(b,6);DOKU_S=b}},
+ {d:15,k:'Chapter VIII',h:'An undisciplined mage',p:'A mage is a pattern that holds itself, a small circle of conditions. Without discipline he loosens the Weave about him, and there it trembles more. He tears nothing, but he unsettles.',a(){setDisc(.05);const c=nearest(0,0);let b=-1,bs=-1;for(let a=0;a<n;a++){const d=D2(a,c),ds=D2(a,DOKU_S),r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(d>.3&&ds>.45&&r<.7){const sc=ds-mul_[a]*n*.25;if(sc>bs){bs=sc;b=a}}}if(b<0)b=nearest(-.35,-.1);put('magier',b);mark(b,6);DOKU_M=b}},
+ {d:11,k:'Chapter IX',h:'The same mage, disciplined',p:'With discipline he leaves scarcely a trace, even unto invisibility. Discipline makes nothing firm. It only does not disturb.',a(){tw(()=>+$('#disc').value,setDisc,.95,3);mark(DOKU_M,4)}},
+ {d:19,k:'Chapter X',h:'The fel crystal',p:'It consumes working. The Weave there grows thin and green, and the Nether seeps in. It is not destroyed; the art merely works worse there. Because it swallows working, it is a sink, and the ley lines near it run into it. No one set this into the reckoning. It follows from it.',a(){let b=-1,bs=-1;for(let a=0;a<n;a++){const r=Math.abs(uv[a][0])+Math.abs(uv[a][1]);if(r>.75)continue;const sc=Math.min(D2(a,DOKU_S),D2(a,DOKU_M),D2(a,nearest(0,0))+.1);if(sc>bs){bs=sc;b=a}}put('fel',b);mark(b,6)}},
+ {d:12,k:'Chapter XI',h:'The tension slackens',p:'The arcane is the tension that holds the Weave taut. Let it slacken, and the cloth grows limp: the knots loosen, the glow goes out.',a(){tw(()=>thLive,setTh,.35,4)}},
+ {d:11,k:'Chapter XII',h:'And is drawn taut again',p:'Draw it taut, and all gathers and shines. At one lies Serathil’s threshold: below it all runs back to evenness, above it things hold.',a(){tw(()=>thLive,setTh,1.6,3)}},
+ {d:15,k:'Chapter XIII',h:'What remains open',p:'Two things this reckoning cannot yet do. The elements do not come of themselves to the edge. And left to run very long, the Weave falls apart into groups. Whether that is a foretelling or an error, I have yet to learn.',a(){tw(()=>thLive,setTh,1.1,3)}},
+ {d:1e9,k:'The end',h:'The Weave runs on',p:'Here the account ends; the cloth goes on ordering itself, and now it is yours.',a(){setTimeout(()=>{if(!playMode&&si===SC.length-1)toPlay()},6000)}}
+];
+var DOKU_S=0,DOKU_M=0;
+const TOT=SC.slice(0,-1).reduce((s,c)=>s+c.d,0);
+let si=-1,sT=0,dT=0,dPaused=false;
+const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${i}">${c.h}</span>`).join(' · ');
+function showScene(i){si=i;sT=0;const c=SC[i];const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);c.a();
+ chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
+function restart(){splitV=true;setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
+function direct(dt){if(dPaused||playMode)return;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
+ if(sT>=SC[si].d&&si<SC.length-1)showScene(si+1);$('#progI').style.width=Math.min(100,dT/TOT*100)+'%';const m=Math.floor(Math.min(dT,TOT)/60),s=Math.floor(Math.min(dT,TOT)%60);$('#dT').textContent=`${m}:${String(s).padStart(2,'0')} / ${Math.floor(TOT/60)}:${String(Math.round(TOT%60)).padStart(2,'0')}`}
+$('#dPause').addEventListener('click',e=>{dPaused=!dPaused;paused=dPaused;e.currentTarget.textContent=dPaused?'Resume':'Pause';e.currentTarget.setAttribute('aria-pressed',dPaused)});
+$('#dRe').addEventListener('click',()=>{restart()});
+let playMode=false;
+const PLAYTXT='The Weave you have watched runs on. Choose a runestone, a fel crystal or a mage below, and set it down with a click on the spread cloth (in the side by side view, on the right half). The sliders change the tension of the arcane, the strength of stones and fel, and the discipline of a mage. \u201cNew beginning\u201d clears all; then a click on the lattice sets the first working anew.';
+function toPlay(){playMode=true;DOKU=false;tempo=Math.max(4,Math.min(8,tempo));dPaused=false;paused=false;tweens=[];hl=null;
+ $('#ctrl').hidden=false;$('#chap').hidden=true;document.querySelector('.pbar').hidden=true;$('#playHead').hidden=false;
+ setView(splitV);$('#time').value=tempo;sync();
+ const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent='Your turn';$('#dh').textContent='Now the Weave is yours';$('#dp').textContent=started?PLAYTXT:'Nothing is yet. Click on the lattice to set down the first working.';box.classList.remove('off')},450)}
+function toDoku(){playMode=false;DOKU=true;$('#ctrl').hidden=true;$('#chap').hidden=false;document.querySelector('.pbar').hidden=false;$('#playHead').hidden=true;tool=null;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',false));$('#dPause').textContent='Pause';restart()}
+$('#dSkip').addEventListener('click',toPlay);
+$('#dBack').addEventListener('click',toDoku);
+$('#neu').addEventListener('click',()=>{if(playMode)$('#dp').textContent='Nothing is yet. Click on the lattice to set down the first working.'});
+setInterval(()=>{if(playMode&&started&&$('#dp').textContent.startsWith('Nothing'))$('#dp').textContent=PLAYTXT},500);
+fit();setup();flatT=1;flatTarget=1;cam.pitch=.75;setView(splitV);sync();restart();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
