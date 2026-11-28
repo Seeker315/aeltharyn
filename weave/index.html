@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .sub{margin:-4px 0 14px;color:var(--mute)}
 .dcap{min-height:150px;margin:0 0 10px;padding:14px 20px 12px;border-radius:8px;background:#0d1119;color:#e3e8f2;transition:opacity .7s ease,transform .7s ease}
 .dcap.off{opacity:0;transform:translateY(8px)}
+.drow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.drow .dbar{flex:1 1 200px;margin-top:0}.dsm{min-height:34px;padding:0 10px;font-size:14px;border-color:rgba(200,190,255,.45);color:#dcd6ff}.dsm[aria-pressed=true]{background:#a993ff;color:#0b0d14;border-color:#a993ff}.dlbl{font-size:13px;color:#9a93c4;margin-left:6px}
 .dbar{height:3px;margin-top:12px;border-radius:2px;background:rgba(169,147,255,.15);overflow:hidden}#dbarI{height:100%;width:0;background:#a993ff}
 .dk{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9a3ff}
 .dcap h2{font:700 26px/1.1 'Cormorant Garamond',Georgia,serif;margin:2px 0 6px;color:#fff}
@@ -53,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <div class="wrap">
 <h1>How the Weave Comes to Be</h1>
 <p class="sub">An account in moving pictures, set down by Ael'tharyn Leywielder. It runs of itself, chapter by chapter; beneath each picture stands what happens, and why. At the end, or whenever you skip, the Weave is handed to you to try for yourself.</p>
-<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p><div class="dbar" id="dbar" aria-hidden="true"><div id="dbarI"></div></div></div>
+<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p><div class="drow" id="drow"><div class="dbar" id="dbar" aria-hidden="true"><div id="dbarI"></div></div><button class="dsm" id="cPause" aria-pressed="false">Pause</button><span class="dlbl">Pace</span><button class="dsm" data-sp="0.5" aria-pressed="false">½×</button><button class="dsm" data-sp="1" aria-pressed="true">1×</button><button class="dsm" data-sp="1.5" aria-pressed="false">1½×</button><button class="dsm" data-sp="2" aria-pressed="false">2×</button></div></div>
 <div class="fig"><canvas id="cv" aria-label="The Weave as a cloth in the Twisting Nether, shown folded and spread"></canvas><div class="cap" id="cap" hidden></div></div>
 <div id="ctrl" hidden><div class="bar">
 <button id="play" aria-pressed="false">Pause</button>
@@ -462,17 +463,20 @@ const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${
 function showScene(i){si=i;sT=0;const c=SC[i];if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);c.a();
  chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
 function restart(){splitV=true;waveGain=1;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
-function direct(dt){if(dPaused||playMode)return;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
+let pace=1;function direct(dt){if(dPaused||playMode)return;dt*=pace;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
  {const c=SC[si];if(c.ev)for(const e of c.ev){if(!e.done&&sT>=e[0]){e.done=true;e[1]()}}}if(sT>=SC[si].d&&si<SC.length-1)showScene(si+1);{const last=si>=SC.length-1;$('#dbar').hidden=last||playMode;if(!last)$('#dbarI').style.width=Math.min(100,sT/SC[si].d*100)+'%'}$('#progI').style.width=Math.min(100,dT/TOT*100)+'%';const m=Math.floor(Math.min(dT,TOT)/60),s=Math.floor(Math.min(dT,TOT)%60);$('#dT').textContent=`${m}:${String(s).padStart(2,'0')} / ${Math.floor(TOT/60)}:${String(Math.round(TOT%60)).padStart(2,'0')}`}
-$('#dPause').addEventListener('click',e=>{dPaused=!dPaused;paused=dPaused;e.currentTarget.textContent=dPaused?'Resume':'Pause';e.currentTarget.setAttribute('aria-pressed',dPaused)});
+function setDPause(v){dPaused=v;paused=v;for(const id of ['#dPause','#cPause']){const b=$(id);b.textContent=v?'Resume':'Pause';b.setAttribute('aria-pressed',v)}}
+$('#dPause').addEventListener('click',()=>setDPause(!dPaused));$('#cPause').addEventListener('click',()=>setDPause(!dPaused));
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{pace=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!playMode&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();setDPause(!dPaused)}});
 $('#dRe').addEventListener('click',()=>{restart()});
 let playMode=false;
 const PLAYTXT='The Weave you have watched runs on. Choose a runestone, a fel crystal or a mage below, and set it down with a click on the spread cloth (in the side by side view, on the right half). The sliders change the tension of the arcane, the strength of stones and fel, and the discipline of a mage. \u201cNew beginning\u201d clears all; then a click on the lattice sets the first working anew.';
-function toPlay(){playMode=true;$('#dbar').hidden=true;DOKU=false;tempo=Math.max(4,Math.min(8,tempo));dPaused=false;paused=false;tweens=[];hl=null;
+function toPlay(){playMode=true;$('#dbar').hidden=true;$('#drow').hidden=true;DOKU=false;tempo=Math.max(4,Math.min(8,tempo));setDPause(false);tweens=[];hl=null;
  $('#ctrl').hidden=false;$('#chap').hidden=true;document.querySelector('.pbar').hidden=true;$('#playHead').hidden=false;
  setView(splitV);$('#time').value=tempo;sync();
  const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent='Your turn';$('#dh').textContent='Now the Weave is yours';$('#dp').textContent=started?PLAYTXT:'Nothing is yet. Click on the lattice to set down the first working.';box.classList.remove('off')},450)}
-function toDoku(){playMode=false;DOKU=true;$('#ctrl').hidden=true;$('#chap').hidden=false;document.querySelector('.pbar').hidden=false;$('#playHead').hidden=true;tool=null;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',false));$('#dPause').textContent='Pause';restart()}
+function toDoku(){playMode=false;DOKU=true;$('#ctrl').hidden=true;$('#chap').hidden=false;document.querySelector('.pbar').hidden=false;$('#playHead').hidden=true;tool=null;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',false));setDPause(false);$('#drow').hidden=false;restart()}
 $('#dSkip').addEventListener('click',toPlay);
 $('#dBack').addEventListener('click',toDoku);
 $('#neu').addEventListener('click',()=>{if(playMode)$('#dp').textContent='Nothing is yet. Click on the lattice to set down the first working.'});
