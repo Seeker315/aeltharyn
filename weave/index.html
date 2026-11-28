@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .note{font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
 .sub{margin:-4px 0 14px;color:var(--mute)}
-.dcap{min-height:150px;margin-top:10px;padding:14px 20px 12px;border-radius:8px;background:#0d1119;color:#e3e8f2;transition:opacity .7s ease,transform .7s ease}
+.dcap{min-height:150px;margin:0 0 10px;padding:14px 20px 12px;border-radius:8px;background:#0d1119;color:#e3e8f2;transition:opacity .7s ease,transform .7s ease}
 .dcap.off{opacity:0;transform:translateY(8px)}
 .dk{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9a3ff}
 .dcap h2{font:700 26px/1.1 'Cormorant Garamond',Georgia,serif;margin:2px 0 6px;color:#fff}
@@ -52,7 +52,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <div class="wrap">
 <h1>How the Weave Comes to Be</h1>
 <p class="sub">An account in moving pictures, set down by Ael'tharyn Leywielder. It runs of itself, chapter by chapter; beneath each picture stands what happens, and why. At the end, or whenever you skip, the Weave is handed to you to try for yourself.</p>
-<div class="fig"><canvas id="cv" aria-label="The Weave as a cloth in the Twisting Nether, shown folded and spread"></canvas><div class="cap" id="cap" hidden></div></div><div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p></div>
+<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p></div>
+<div class="fig"><canvas id="cv" aria-label="The Weave as a cloth in the Twisting Nether, shown folded and spread"></canvas><div class="cap" id="cap" hidden></div></div>
 <div id="ctrl" hidden><div class="bar">
 <button id="play" aria-pressed="false">Pause</button>
 <label class="lbl" for="time">Tempo</label><input id="time" type="range" min="1" max="20" step="1" value="4" aria-label="Tempo in beats per second">
