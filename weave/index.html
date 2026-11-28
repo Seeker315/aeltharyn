@@ -316,7 +316,7 @@ function draw(dt){live=started;if(!started&&splitV)flatT=1;
   prevMuW=Float32Array.from(mu);
   if(!weakW||weakW.length!==n)weakW=new Float32Array(n);if(cacheP)for(let a=0;a<n;a++){const o=a*n,deg=Math.max(1,adj[a].length);let q=0;for(const b of adj[a])q+=cacheP[o+b]*cacheP[o+b];const cs=Math.max(0,Math.min(1,(q*deg-1)/1.2)),dn=vsS?Math.max(0,Math.min(1,(1-vsS[a])/.55)):0;const st=Math.min(1,.45*dn+.6*cs+firm[a]);weakW[a]+=((1-st)-weakW[a])*Math.min(1,dt*2)}
   for(let a=0;a<n;a++)waveV[a]+=(Math.random()-.5)*.35*(.3+1.2*weakW[a])*dt;
-  if(live)for(const o of objs){if(o.type==='magier'){for(const c of o.cycle)waveV[c]+=Math.sin(wavePh*3.2)*1.6*dt*(1-.6*discW);const hm=hood(o.k,2);for(let a=0;a<n;a++)if(hm[a]<=2)waveV[a]+=(Math.random()-.5)*2.2*(1-discW)*dt}
+  if(live)for(const o of objs){if(o.type==='magier'){const ud=1-discW,ud2=ud*ud;o.tri.forEach((c,i)=>{waveV[c]+=Math.sin(wavePh*3.2)*2.2*dt*o.w[i]*ud2});const hm=hood(o.k,2);for(let a=0;a<n;a++)if(hm[a]<=2)waveV[a]+=(Math.random()-.5)*2.4*ud2*dt}
    if(o.type==='fel'){const h=hmin(o,o.r);const k=Math.min(1,.55+o.dmg*.05);for(let a=0;a<n;a++)if(h[a]<=o.r)waveV[a]+=(Math.random()-.5)*4.5*k*felS*(1-firm[a])*dt}}
   const sub=3,hh=dt/sub,ac=new Float32Array(n);
   for(let st=0;st<sub;st++){for(let a=0;a<n;a++){const nb=adj[a];let s=0;for(const b of nb)s+=waveU[b]-waveU[a];const dn=vsS?Math.max(0,Math.min(1,(1-vsS[a])/.55)):0,lo=vsS?Math.max(0,vsS[a]-1.2):0;
