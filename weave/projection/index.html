@@ -56,18 +56,19 @@ body.proj{overflow:hidden;background:#000}
 body.proj .wrap{max-width:none;padding:0;height:100vh;height:100dvh}
 body.proj h1,body.proj .sub,body.proj .chap,body.proj .pbar,body.proj .txt,body.proj #playHead,body.proj .dcap{display:none!important}
 body.proj .fig{height:100vh;height:100dvh;min-height:0;border-radius:0}
-body.proj .fig canvas{inset:0 0 14% 0;height:auto;-webkit-mask-image:linear-gradient(to bottom,#000 62%,rgba(0,0,0,.35) 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,rgba(0,0,0,.35) 84%,transparent 100%)}
+body.proj .fig canvas{inset:0 0 auto 0;height:calc(100% - 3.2vh - min(9vh,64px)*1.75 - 92px);z-index:1;-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}
 body.proj.play .fig canvas{-webkit-mask-image:none;mask-image:none}
 body.hidecur,body.hidecur *{cursor:none!important}
 #cone,#motes,#ring,#crystal,#voice,#glyphs,#hint{position:absolute;pointer-events:none}
-#cone{inset:0;width:100%;height:100%;mix-blend-mode:screen;animation:flick 5.5s ease-in-out infinite}
-#motes{inset:0;width:100%;height:100%}
+#cone{z-index:0;inset:0;opacity:.8;width:100%;height:100%;mix-blend-mode:screen;animation:flick 5.5s ease-in-out infinite}
+#motes{z-index:2;inset:0;width:100%;height:100%}
 @keyframes flick{0%,100%{opacity:.95}37%{opacity:.82}52%{opacity:1}71%{opacity:.88}}
 #ring{left:50%;top:43%;width:min(80vh,92vw);height:min(80vh,92vw);transform:translate(-50%,-50%);opacity:.55;transition:opacity 1.2s}
 #ring .spin{transform-origin:50% 50%;animation:spin 240s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #ringNum{font:600 15px 'Cormorant Garamond',Georgia,serif;fill:#cbbcff;letter-spacing:.18em}
-body.split #ring{opacity:.22}
+body.split #ring{opacity:0}
+#ring{z-index:2}#crystal,#voice{z-index:3}#glyphs,#ooc,#hint{z-index:4}
 #crystal{left:50%;bottom:3.2vh;width:min(9vh,64px);transform:translateX(-50%)}
 #crystal .pulse{animation:pulse 3.6s ease-in-out infinite;transform-origin:50% 60%}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
@@ -331,7 +332,7 @@ $('#zin').addEventListener('click',()=>setZoom(cam.zoom*1.25));$('#zout').addEve
 // ---------- Zeichnen ----------
 const S=1/1.9;let scr=null;
 function rot(p){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]}
-function proj(r,R0){const k=cam.dist/Math.max(.3,cam.dist-r[2]);return[OX+VW/2+r[0]*R0*cam.zoom*k,H/2-r[1]*R0*cam.zoom*k,k]}
+function proj(r,R0){const k=cam.dist/Math.max(.3,cam.dist-r[2]);return[OX+VW/2+r[0]*R0*cam.zoom*k,H/2-r[1]*R0*cam.zoom*k,k*GSv]}
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function colorFor(st,shade,firm,fel){let c;if(st<1){const t=Math.max(0,Math.min(1,(1-st)/.7));c=[100+60*t,145+70*t,255]}else{const t=Math.max(0,Math.min(1,(st-1)/1.2));c=[100-20*t,145-35*t,255-80*t]}
  if(firm>0)c=c.map((v,i)=>v*(1-firm)+[190,225,255][i]*firm);if(fel>0)c=c.map((v,i)=>v*(1-fel)+[90,240,80][i]*fel);
@@ -360,7 +361,7 @@ function drawLey(fel){const thr=Math.max(4,n*.02),big=n*.3,lo=thr*.45,on=new Uin
 function draw(dt){live=started;if(!started&&splitV)flatT=1;
  if(live&&!paused){acc+=dt*tempo;let k=0;while(acc>=1&&k<3){acc-=1;liveStep();k++}}
  const i=liveBeats;let P,mu;profT+=dt;if(!cacheP||profT>.35){P=rowsP(Wl);cacheP=P;cacheD=profile3(P);profT=0;lstep=Math.max(lstep,.25)}P=cacheP;mu=mul_;leyT+=dt;if((leyOn||leyVis>0)&&live&&(leyT>.4||!leyD)){const L=leyCalc(P,mu);leyD=L.down;if(!leyA||leyA.length!==n)leyA=new Float32Array(n);leyA._t=L.acc;leyT=0}if(leyA&&leyA._t){const k=Math.min(1,dt*.8);for(let a=0;a<n;a++)leyA[a]+=(leyA._t[a]-leyA[a])*k}leyPh+=dt;
- const{D,mx}=cacheD,R0=Math.min(VW,H)*.40;
+ const{D,mx}=cacheD,R0=Math.min(VW,H)*.40*FZv;
  if(cam.auto&&!drag)cam.yaw+=dt*.08;
  // Lage nach Verwandtschaft: SMACOF-Schritte (konvergieren ohne Zittern)
  if(i!==lastI){lstep=.3;lastI=i}
@@ -380,7 +381,7 @@ function draw(dt){live=started;if(!started&&splitV)flatT=1;
  if(live)for(const o of objs){const h=hmin(o,7);for(let a=0;a<n;a++){if(o.type==='stein'&&h[a]<=stoneR()+1)firm[a]=Math.max(firm[a],Math.min(1,stoneS*(1-h[a]/(stoneR()+1.5))));if(o.type==='fel'&&h[a]<=o.r+1)fel[a]=Math.max(fel[a],Math.min(.9,(.55+o.dmg*.05)*Math.min(1.5,felS))*(1-h[a]/(o.r+1.5)));if(o.type==='magier'&&h[a]<=3)mag[a]=Math.max(mag[a],1-h[a]/3.5)}}
  for(let a=0;a<n;a++)fel[a]*=1-.85*firm[a];
  const felObjs=live?objs.filter(o=>o.type==='fel'):[],steinObjs=live?objs.filter(o=>o.type==='stein'):[];
- g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(OX,0,VW,H);
+ g.setTransform(DPR,0,0,DPR,0,DPR*OY);if(playMode){g.fillStyle='#000';g.fillRect(OX,0,VW,H)}else g.clearRect(OX,0,VW,H);
  if(!splitV)flatT+=(flatTarget-flatT)*Math.min(1,dt*flatRate);if(Math.abs(flatTarget-flatT)<.002)flatT=flatTarget;
  // Höhe je Weise für die ausgebreitete Ansicht: wie viel Folgen hier ankommt (Anschlussfähigkeit), als Mulde
  // Nahansicht: flach. Stärke = Dichte des Gewebes, Schwäche = Lockerheit (Hauptwerk Kap. 10).
@@ -514,11 +515,11 @@ function draw(dt){live=started;if(!started&&splitV)flatT=1;
  {let rc=0;for(let a=0;a<n;a++)rc+=reached[a];$('#cap').textContent=(!started?'Noch ist nichts. Klick auf eine Stelle, um das erste Wirken zu setzen.':rc<n?`Das erste Wirken breitet sich aus: ${rc} von ${n} Weisen erreicht, eine Nachbarschaft je Schlag.`:`Alles ist erreicht; das Gewebe ordnet sich weiter (${liveBeats} Schläge).${tool?' Klick auf eine Stelle des Tuchs.':''}`)+'  Ziehen dreht, Mausrad oder zwei Finger zoomen.'}
  tl.textContent=tempo+' / s · beat '+liveBeats}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{direct(dt);if(splitV){const f0=flatT;VW=W/2;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{direct(dt);if(splitV&&!playMode){stackDraw(dt)}else if(splitV){const f0=flatT;VW=W/2;
  g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(0,0,VW,H);g.clip();OX=0;flatT=0;draw(dt);g.restore();
  g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(VW,0,VW,H);g.clip();OX=VW;flatT=1;draw(0);g.restore();
  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=playMode?'rgba(120,130,160,.35)':'rgba(169,147,255,.10)';g.fillRect(VW-.5,0,1,H);g.fillStyle='rgba(200,190,240,.55)';g.font="italic 16px 'Cormorant Garamond','EB Garamond',Georgia,serif";g.textAlign='center';g.fillText(splitL[0],VW/2,24);g.fillText(splitL[1],VW*1.5,24);g.textAlign='left';
- flatT=f0;OX=0;VW=W}else{OX=0;VW=W;draw(dt)}if(fadeA>0){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=`rgba(0,0,0,${Math.min(1,fadeA)})`;g.fillRect(0,0,W,H)}}catch(e){console.error(e)}requestAnimationFrame(frame)}
+ flatT=f0;OX=0;VW=W}else{OX=0;VW=W;if(!playMode){FZv=FZ[2];GSv=gsFor(W,H,FZv);g.globalAlpha=DIM}draw(dt);g.globalAlpha=1;if(!playMode)fitView(2,W,H);FZv=1;GSv=1}if(fadeA>0){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=`rgba(0,0,0,${Math.min(1,fadeA)})`;g.fillRect(0,0,W,H)}}catch(e){console.error(e)}requestAnimationFrame(frame)}
 
 // ---------- Regie der Dokumentation ----------
 var DOKU=true,hl=null,waveGain=1,netherGain=1.5,fadeA=0,flatRate=1.6;
@@ -590,6 +591,18 @@ setInterval(()=>{if(playMode&&started&&$('#dp').textContent.startsWith('Nothing'
 
 // ---------- Projektion: Lichtschrift, Ring, Kegel, Glyphen, Vorfuehrmodus (nur Darstellung) ----------
 var SHOW=/[?&]show\b/.test(location.search);
+var OY=0,FZ=[1,1,1],FZv=1,GSv=1,DIM=.8;
+function gsFor(w,h,fz){return Math.max(.4,Math.min(1.1,Math.min(w,h)*fz*cam.zoom/1150))}
+let fitT=performance.now();const fitDt=[0,0,0];
+function fitView(v,w,h){if(!scr)return;const now=performance.now(),dt=Math.min(.25,(now-(fitDt[v]||now))/1000);fitDt[v]=now;
+ const cx=w/2,cy=h/2,dx=[],dy=[];for(let a=0;a<n;a++){if(started&&!reached[a])continue;const q=scr[a];if(!q)continue;dx.push(Math.abs(q[0]-cx));dy.push(Math.abs(q[1]-cy))}
+ if(dx.length<12)return;dx.sort((a,b)=>a-b);dy.sort((a,b)=>a-b);const mx=dx[dx.length-1],my=dy[dy.length-1];
+ const ratio=Math.min(.43*w/(mx+16),.40*h/(my+16)),tgt=Math.max(.3,Math.min(1.25,FZ[v]*ratio)),rate=tgt<FZ[v]?2.2:.9;FZ[v]+=(tgt-FZ[v])*(1-Math.exp(-dt*rate))}
+function stackDraw(dt){const f0=flatT,H0=H,H1=Math.round(H0*.56),H2=H0-H1,Hh=H1;VW=W;OX=0;
+ try{for(const[v,oy,hh,t,d]of[[0,0,H1,0,dt],[1,H1,H2,1,0]]){H=hh;g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(0,oy,W,hh);g.clip();OY=oy;flatT=t;FZv=FZ[v];GSv=gsFor(W,hh,FZv);g.globalAlpha=DIM;draw(d);g.globalAlpha=1;fitView(v,W,hh);g.restore()}}
+ finally{OY=0;FZv=1;GSv=1;H=H0;flatT=f0;g.globalAlpha=1}
+ g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(169,147,255,.12)';g.fillRect(W*.25,Hh-.5,W*.5,1);
+ g.fillStyle='rgba(200,190,240,.55)';g.font="italic 16px 'Cormorant Garamond','EB Garamond',Georgia,serif";g.textAlign='left';g.fillText(splitL[0],16,24);g.fillText(splitL[1],16,Hh+24)}
 const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII',''];
 {const R=$('#runes'),G='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';let h='';for(let i=0;i<36;i++){const a=i/36*Math.PI*2;h+=`<text x="${(93.2*Math.sin(a)).toFixed(2)}" y="${(-93.2*Math.cos(a)+2.1).toFixed(2)}" transform="rotate(${(i*10)} ${(93.2*Math.sin(a)).toFixed(2)} ${(-93.2*Math.cos(a)).toFixed(2)})" opacity="${(.45+.5*((i*7)%5)/4).toFixed(2)}">${G[(i*11)%G.length]}</text>`}R.innerHTML=h}
 let vTimers=[];
