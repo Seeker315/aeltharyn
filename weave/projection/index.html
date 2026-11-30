@@ -67,7 +67,7 @@ body.hidecur,body.hidecur *{cursor:none!important}
 #ring .spin{transform-origin:50% 50%;animation:spin 240s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #ringNum{font:600 15px 'Cormorant Garamond',Georgia,serif;fill:#cbbcff;letter-spacing:.18em}
-body.split #ring{opacity:0}
+body.split #ring,body.globe #ring{opacity:0}
 #ring{z-index:2}#crystal,#voice{z-index:3}#glyphs,#ooc,#hint{z-index:4}
 #crystal{left:50%;bottom:3.2vh;width:min(9vh,64px);transform:translateX(-50%)}
 #crystal .pulse{animation:pulse 3.6s ease-in-out infinite;transform-origin:50% 60%}
@@ -515,7 +515,7 @@ function draw(dt){live=started;if(!started&&splitV)flatT=1;
  {let rc=0;for(let a=0;a<n;a++)rc+=reached[a];$('#cap').textContent=(!started?'Noch ist nichts. Klick auf eine Stelle, um das erste Wirken zu setzen.':rc<n?`Das erste Wirken breitet sich aus: ${rc} von ${n} Weisen erreicht, eine Nachbarschaft je Schlag.`:`Alles ist erreicht; das Gewebe ordnet sich weiter (${liveBeats} Schläge).${tool?' Klick auf eine Stelle des Tuchs.':''}`)+'  Ziehen dreht, Mausrad oder zwei Finger zoomen.'}
  tl.textContent=tempo+' / s · beat '+liveBeats}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{direct(dt);if(splitV&&!playMode){stackDraw(dt)}else if(splitV){const f0=flatT;VW=W/2;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{direct(dt);if(GLB.on&&!playMode){drawGlobe(dt)}else if(splitV&&!playMode){stackDraw(dt)}else if(splitV){const f0=flatT;VW=W/2;
  g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(0,0,VW,H);g.clip();OX=0;flatT=0;draw(dt);g.restore();
  g.save();g.setTransform(DPR,0,0,DPR,0,0);g.beginPath();g.rect(VW,0,VW,H);g.clip();OX=VW;flatT=1;draw(0);g.restore();
  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=playMode?'rgba(120,130,160,.35)':'rgba(169,147,255,.10)';g.fillRect(VW-.5,0,1,H);g.fillStyle='rgba(200,190,240,.55)';g.font="italic 16px 'Cormorant Garamond','EB Garamond',Georgia,serif";g.textAlign='center';g.fillText(splitL[0],VW/2,24);g.fillText(splitL[1],VW*1.5,24);g.textAlign='left';
@@ -547,16 +547,20 @@ const SC=[
  {d:13,k:'Chapter XI',h:'The tension slackens',p:'The arcane is the tension that holds the Weave taut. Watch what happens when it slackens: the cloth goes limp, the knots dissolve, the light fades.',a(){tw(()=>thLive,setTh,.35,4)}},
  {d:13,k:'Chapter XII',h:'And is drawn taut again',p:'Now it tightens again, and everything gathers and shines. There is a tipping point: below it, every pattern melts back into sameness; above it, patterns can hold. Serathil Duskwell found where that point lies.',a(){tw(()=>thLive,setTh,1.6,3)}},
  {d:16,k:'Chapter XIII',h:'What remains open',p:'Two questions remain. In the old teaching, the elements, fire and water, earth and air, lie at the farthest edges of the Weave. This model does not yet show why. And left to run a very long time, the Weave breaks apart into islands. Whether that is a true foretelling or a flaw, I do not yet know.',a(){tw(()=>thLive,setTh,1.1,3)}},
- {d:1e9,k:'The end',h:'The Weave runs on',p:'Here the account ends; the cloth goes on ordering itself, and now it is yours.',a(){setTimeout(()=>{if(!playMode&&!SHOW&&si===SC.length-1)toPlay()},9000)}}
+
+ {d:16,k:'Chapter XV',h:'The world beneath the Weave',p:'Everything I have shown you so far happened on a cloth with no place in it. But the Weave holds this world too, wrapped about it closer than air. Here are the two great lands, and between them the Maelstrom, all that remains of the Well of Eternity, which the old accounts call the heart of arcane magic. They do not say that the ley lines rise from it, and so I draw none from it.',a(){GLB.on=1;GLB.vis=0;GLB.mael=0;GLB.nodes=0;GLB.pulse=0;tw(()=>GLB.vis,v=>GLB.vis=v,1,3.5)},ev:[[6,()=>tw(()=>GLB.mael,v=>GLB.mael=v,1,2.5)]]},
+ {d:24,k:'Chapter XVI',h:'Where the lines are known to knot',p:'Some of these places we know well. Karazhan, where many lines gather. Dalaran, raised upon a nexus of strong lines. The Sunwell, poured at a convergence of great lines; the well is broken now, the knot beneath it remains, and the runestones that drew its power into the shield of Quel\u2019Thalas still stand. The Nexus in the northern sea. Beneath Ambermill a node lies sleeping. Of Tirisfal, of Un\u2019Goro and of the springs below Thunder Bluff the accounts are thinner, and I mark them faintly.',a(){GLB.on=1;GLB.vis=1;GLB.mael=1;GLB.nodes=0;GLB.pulse=0;tw(()=>GLB.nodes,v=>GLB.nodes=v,GNODES.length,17)}},
+ {d:18,k:'Chapter XVII',h:'And the lines between',p:'Between these knots the lines must run, for a knot is only where lines meet. But no map of their courses survives that I may read. My reasoning can guess at them; it cannot see them. Those of us raised in the sky can read them where they surface, and so I will not draw a single line I have not been shown.',a(){GLB.on=1;GLB.vis=1;GLB.mael=1;GLB.nodes=GNODES.length;GLB.pulse=0;tw(()=>GLB.pulse,v=>GLB.pulse=v,1,4)}},
+ {d:1e9,k:'The end',h:'The reading begins',p:'Here the account ends, and the reading begins. Wherever you stand when a line surfaces beneath you, note the place, and write to me what you find. Line by line, we will draw what no one has yet drawn.',a(){GLB.on=1;GLB.vis=1;GLB.mael=1;GLB.nodes=GNODES.length;GLB.pulse=1;setTimeout(()=>{if(!playMode&&!SHOW&&si===SC.length-1)toPlay()},9000)}}
 ];
 var DOKU_S=0,DOKU_M=0,PLACE_CIRCLE=9;
-const SHORT=["This is the Weave: every way a thing could be. Nothing has happened yet, so nothing is. Around it drifts the Twisting Nether.", "Now something happens for the first time. A working passes only to its neighbour, and only where it arrives is there Weave.", "A path often taken grows easier; where much happens, more is drawn in. That pull is the arcane, and it gathers the working into knots.", "Watch the flat cloth take its true shape. What is alike draws together, and so the cloth must crumple.", "I strike it twice, as one strikes a bell. In the dense knot the tremor dies at once; in the loose stretch it runs far.", "Read the cloth as a landscape. Working runs downhill like water, and where the streams meet, a ley line forms.", "A runestone holds the Weave about it firm, as an anchor holds a ship. Here the trembling grows still.", "A mage without discipline leaves the Weave restless. He breaks nothing; he only cannot keep still.", "The same mage, disciplined. He leaves almost no trace. Discipline does not mend the Weave; it spares it.", "Let many undisciplined mages gather. Each keeps his own rhythm, and between them the Weave never comes to rest.", "Fel feeds on working. The Weave thins, the Nether seeps through, and the ley lines bend into it. No one told them to.", "Let the tension of the arcane slacken, and the knots dissolve and the light goes out of it.", "Drawn taut again, everything gathers. Below a certain tension nothing holds; above it, patterns can last.", "Two questions remain: why the elements lie at the farthest edges, and whether the Weave, left long enough, breaks apart.", "Here the account ends. The cloth goes on ordering itself."];SC.forEach((c,i)=>c.s=SHORT[i]||c.p);
+const SHORT=["This is the Weave: every way a thing could be. Nothing has happened yet, so nothing is. Around it drifts the Twisting Nether.", "Now something happens for the first time. A working passes only to its neighbour, and only where it arrives is there Weave.", "A path often taken grows easier; where much happens, more is drawn in. That pull is the arcane, and it gathers the working into knots.", "Watch the flat cloth take its true shape. What is alike draws together, and so the cloth must crumple.", "I strike it twice, as one strikes a bell. In the dense knot the tremor dies at once; in the loose stretch it runs far.", "Read the cloth as a landscape. Working runs downhill like water, and where the streams meet, a ley line forms.", "A runestone holds the Weave about it firm, as an anchor holds a ship. Here the trembling grows still.", "A mage without discipline leaves the Weave restless. He breaks nothing; he only cannot keep still.", "The same mage, disciplined. He leaves almost no trace. Discipline does not mend the Weave; it spares it.", "Let many undisciplined mages gather. Each keeps his own rhythm, and between them the Weave never comes to rest.", "Fel feeds on working. The Weave thins, the Nether seeps through, and the ley lines bend into it. No one told them to.", "Let the tension of the arcane slacken, and the knots dissolve and the light goes out of it.", "Drawn taut again, everything gathers. Below a certain tension nothing holds; above it, patterns can last.", "Two questions remain: why the elements lie at the farthest edges, and whether the Weave, left long enough, breaks apart.", "Now lay the same cloth about our world. In the sea between the two great lands lies the wound where the Well of Eternity once was.", "These are the places where the lines are known to knot. Some the old accounts name plainly; others only faintly.", "Of the lines themselves, no map survives that I may read. We know only where they knot.", "Here the account ends, and the reading begins. Read the lines where you stand, and write to me what you find."];SC.forEach((c,i)=>c.s=SHORT[i]||c.p);
 const TOT=SC.slice(0,-1).reduce((s,c)=>s+c.d,0);
 let si=-1,sT=0,dT=0,dPaused=false;
 const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${i}">${c.h}</span>`).join(' · ');
 function showScene(i){si=i;sT=0;const c=SC[i];setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();if(typeof voiceShow==='function')voiceShow(i);
  chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
-function restart(){setZoom(2);fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
+function restart(){GLB.on=0;setZoom(2);fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
 let pace=1;function direct(dt){if(dPaused||playMode)return;dt*=pace;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
  {const c=SC[si];if(c.ev)for(const e of c.ev){if(!e.done&&sT>=e[0]){e.done=true;e[1]()}}}if(sT>=SC[si].d&&si<SC.length-1)showScene(si+1);{const last=si>=SC.length-1;$('#dbar').hidden=last||playMode;if(!last)$('#dbarI').style.width=Math.min(100,sT/SC[si].d*100)+'%'}$('#progI').style.width=Math.min(100,dT/TOT*100)+'%';const m=Math.floor(Math.min(dT,TOT)/60),s=Math.floor(Math.min(dT,TOT)%60);$('#dT').textContent=`${m}:${String(s).padStart(2,'0')} / ${Math.floor(TOT/60)}:${String(Math.round(TOT%60)).padStart(2,'0')}`}
 function setDPause(v){dPaused=v;paused=v;for(const id of ['#dPause','#cPause']){const b=$(id);b.textContent=v?'Resume':'Pause';b.setAttribute('aria-pressed',v)}}
@@ -567,7 +571,7 @@ $('#dRe').addEventListener('click',()=>{restart()});
 let seenAll=false;try{seenAll=localStorage.getItem('weaveDokuSeen')==='1'}catch(e){}
 function navSync(){const b=$('#cBack'),nx=$('#cNext');if(!b)return;b.disabled=si<=0;nx.disabled=!seenAll||si>=SC.length-2;nx.title=seenAll?'':'Watch the account once to the end to unlock'}
 function markSeen(){if(seenAll)return;seenAll=true;try{localStorage.setItem('weaveDokuSeen','1')}catch(e){}navSync()}
-function goTo(k){if(k<0||k>SC.length-2)return;tweens=[];hl=null;rings=[];fadeA=0;flatRate=1.6;
+function goTo(k){if(k<0||k>SC.length-2)return;GLB.on=0;tweens=[];hl=null;rings=[];fadeA=0;flatRate=1.6;
  if(k<=1){restart();if(k===1)showScene(1);navSync();return}
  if(!started)begin(nearest(0,0));
  objs=objs.filter(o=>!(o._sc>=k)&&!o._tmp);
@@ -591,6 +595,56 @@ $('#neu').addEventListener('click',()=>{if(playMode)$('#dp').textContent='Nothin
 setInterval(()=>{if(playMode&&started&&$('#dp').textContent.startsWith('Nothing'))$('#dp').textContent=PLAYTXT},500);
 
 // ---------- Projektion: Lichtschrift, Ring, Kegel, Glyphen, Vorfuehrmodus (nur Darstellung) ----------
+
+// ---------- Azeroth: das Weave um die Welt und die belegten Knoten ----------
+// Nur Darstellung. Keine Modellrechnung, keine Linienverlaeufe: es gibt keine Karte der Linien, nur Knoten.
+// Umrisse grob selbst skizziert (lon/lat), keine Nachzeichnung der Spielkarte. Northrend als Meer, der Nexus markiert.
+var GLB={on:0,vis:0,mael:0,nodes:0,pulse:0,t:0};
+const GV=[],GE=[];
+{const t=(1+Math.sqrt(5))/2;let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)});
+ let F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ for(let s=0;s<3;s++){const C=new Map(),F2=[];const mid=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(!C.has(k)){const m=V[a].map((x,i)=>x+V[b][i]),l=Math.hypot(...m);V.push(m.map(x=>x/l));C.set(k,V.length-1)}return C.get(k)};
+  for(const[a,b,c]of F){const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);F2.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}F=F2}
+ V.forEach(v=>GV.push(v));const S=new Set();for(const[a,b,c]of F)for(const[i,j]of[[a,b],[b,c],[c,a]]){const k=i<j?i*4096+j:j*4096+i;if(!S.has(k)){S.add(k);GE.push(i<j?i:j,i<j?j:i)}}}
+const gll=(lo,la)=>{const a=lo*Math.PI/180,b=la*Math.PI/180;return[Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)]};
+const GLAND=[[[-50,48],[-30,46],[-24,30],[-28,10],[-22,-5],[-30,-25],[-38,-48],[-55,-55],[-62,-38],[-72,-20],[-66,0],[-70,18],[-62,35]],
+ [[36,58],[48,55],[52,40],[44,30],[52,12],[46,-5],[55,-22],[48,-42],[36,-46],[32,-30],[30,-8],[24,10],[28,30],[26,45]]].map(P=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];for(let k=0;k<10;k++){const u=k/10;o.push(gll(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))}}return o});
+// s: 2 gut belegt, 1 belegt, 0 schwach belegt; kind: node, broken, stones
+const GNODES=[{n:'Karazhan',lo:41,la:-22,s:2,k:'node',d:'r'},{n:'Dalaran',lo:37,la:32,s:2,k:'node',d:'r'},{n:'Ambermill',lo:29,la:38,s:1,k:'node',d:'l'},
+ {n:'The Sunwell',lo:44,la:56,s:2,k:'broken',d:'r'},{n:"Runestones of Quel'Thalas",lo:41,la:51,s:1,k:'stones',d:'r'},{n:'The Nexus',lo:-12,la:66,s:2,k:'node',d:'r'},
+ {n:'Tirisfal',lo:29,la:46,s:0,k:'node',d:'l'},{n:"Un'Goro",lo:-40,la:-35,s:0,k:'node',d:'r'},{n:'Springs below Thunder Bluff',lo:-52,la:-2,s:0,k:'node',d:'r'}].map(o=>({...o,v:gll(o.lo,o.la)}));
+const GMAEL=gll(0,2);
+function drawGlobe(dt){if(!dPaused)GLB.t+=dt*pace;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';
+ const vis=GLB.vis;if(vis<=0.001)return;const cx=W/2,cy=H/2,R=Math.min(W,H)*.42*(.92+.08*vis),L=(-6+30*Math.sin(GLB.t*.07))*Math.PI/180,T=20*Math.PI/180,cL=Math.cos(L),sL=Math.sin(L),cT=Math.cos(T),sT=Math.sin(T);
+ const P=v=>{const x=v[0]*cL-v[2]*sL,z1=v[0]*sL+v[2]*cL,y=v[1]*cT-z1*sT,z=v[1]*sT+z1*cT;return[cx+x*R,cy-y*R,z]};
+ g.globalAlpha=vis;
+ // Kugel und Rand
+ let gr=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R);gr.addColorStop(0,'#0e1226');gr.addColorStop(1,'#03040a');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+ for(const[w,a]of[[18,.05],[8,.09],[2,.5]]){g.strokeStyle=`rgba(169,147,255,${a})`;g.lineWidth=w;g.beginPath();g.arc(cx,cy,R+w/2-1,0,7);g.stroke()}
+ g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();
+ // Laender
+ for(const poly of GLAND){const pts=poly.map(P);if(pts.every(q=>q[2]<0))continue;g.beginPath();pts.forEach((q,i)=>{let x=q[0],y=q[1];if(q[2]<0){const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;x=cx+dx/l*R;y=cy+dy/l*R}i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fillStyle='rgba(30,36,62,.9)';g.fill();g.strokeStyle='rgba(110,122,176,.55)';g.lineWidth=1;g.stroke()}
+ // das Weave als Netz um die Welt; an bekannten Knoten verdichtet es sich (Kap. XVII)
+ const shown=Math.floor(GLB.nodes),pu=GLB.pulse*(.6+.4*Math.sin(GLB.t*2.2));
+ const PV=GV.map(P);g.globalCompositeOperation='lighter';g.lineWidth=.8;
+ for(let e=0;e<GE.length;e+=2){const a=PV[GE[e]],b=PV[GE[e+1]];if(a[2]<=0||b[2]<=0)continue;let al=.05+.17*Math.min(a[2],b[2]);
+  if(pu>0){const va=GV[GE[e]];let near=0;for(let i=0;i<shown;i++){const nv=GNODES[i].v,d=va[0]*nv[0]+va[1]*nv[1]+va[2]*nv[2];if(d>.985)near=Math.max(near,(d-.985)/.015*(GNODES[i].s?1:.5))}al+=near*.35*pu}
+  g.strokeStyle=`rgba(140,165,255,${al.toFixed(3)})`;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+ g.restore();g.globalCompositeOperation='lighter';
+ const glow=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ const lab=(x,y,t,a,col,al)=>{g.globalCompositeOperation='source-over';g.font="italic 14px 'Cormorant Garamond','EB Garamond',Georgia,serif";g.textAlign=al||'left';g.fillStyle=`rgba(0,0,0,${(a*.6).toFixed(2)})`;g.fillText(t,x+1,y+1);g.fillStyle=`rgba(${col},${a.toFixed(2)})`;g.fillText(t,x,y);g.globalCompositeOperation='lighter'};
+ // Mahlstrom: ein Ort, keine Quelle von Linien
+ if(GLB.mael>0){const q=P(GMAEL);if(q[2]>0){const a=GLB.mael*Math.min(1,q[2]*2);g.strokeStyle=`rgba(150,190,230,${(.45*a).toFixed(2)})`;g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.arc(q[0],q[1],5+i*4,GLB.t*(1.1+i*.3),GLB.t*(1.1+i*.3)+4.2);g.stroke()}lab(q[0]+16,q[1]+4,'The Maelstrom',a*.8,'170,195,225')}}
+ // Knoten nacheinander
+ for(let i=0;i<GNODES.length;i++){const f=Math.max(0,Math.min(1,GLB.nodes-i));if(f<=0)break;const o=GNODES[i],q=P(o.v);if(q[2]<=0)continue;
+  const a=f*Math.min(1,q[2]*2.2),str=o.s===2?1:o.s===1?.75:.42,pp=1+.25*pu*Math.sin(GLB.t*3+i);
+  const col=o.s===0?'190,180,235':'255,224,150';
+  if(o.k==='stones'){for(let j=0;j<5;j++){const ang=-.9+j*.45,v=gll(o.lo+4.2*Math.sin(ang),o.la-2.2*Math.cos(ang)),r=P(v);if(r[2]<=0)continue;glow(r[0],r[1],7,col,.5*a);g.fillStyle=`rgba(${col},${(.9*a).toFixed(2)})`;g.beginPath();g.moveTo(r[0],r[1]-3.2);g.lineTo(r[0]+2.2,r[1]);g.lineTo(r[0],r[1]+3.2);g.lineTo(r[0]-2.2,r[1]);g.fill()}lab(q[0]+16,q[1]+4,o.n,a*.85,col);continue}
+  glow(q[0],q[1],22*str*pp,col,.42*a*str);glow(q[0],q[1],7*pp,'255,255,255',.7*a*str);
+  if(o.k==='broken'){g.strokeStyle=`rgba(${col},${(.9*a).toFixed(2)})`;g.lineWidth=1.4;g.beginPath();g.arc(q[0],q[1],8,.3,2.6);g.stroke();g.beginPath();g.arc(q[0],q[1],8,3.2,5.9);g.stroke()}
+  else{g.fillStyle=`rgba(${col},${(a*(o.s===0?.55:.95)).toFixed(2)})`;g.beginPath();g.arc(q[0],q[1],o.s===0?2.4:3.4,0,7);g.fill()}
+  if(o.d==='l')lab(q[0]-12,q[1]+4,o.n,a*(o.s===0?.6:.95),col,'right');else lab(q[0]+12,q[1]+4,o.n,a*(o.s===0?.6:.95),col)}
+ g.globalCompositeOperation='source-over';g.globalAlpha=1}
 var SHOW=/[?&]show\b/.test(location.search);
 var OY=0,FZ=[1,1,1],FZv=1,GSv=1,DIM=.8;
 function gsFor(w,h,fz){return Math.max(.4,Math.min(1.1,Math.min(w,h)*fz*cam.zoom/1150))}
@@ -604,7 +658,7 @@ function stackDraw(dt){const f0=flatT,H0=H,H1=Math.round(H0*.56),H2=H0-H1,Hh=H1;
  finally{OY=0;FZv=1;GSv=1;H=H0;flatT=f0;g.globalAlpha=1}
  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(169,147,255,.12)';g.fillRect(W*.25,Hh-.5,W*.5,1);
  g.fillStyle='rgba(200,190,240,.55)';g.font="italic 16px 'Cormorant Garamond','EB Garamond',Georgia,serif";g.textAlign='left';g.fillText(splitL[0],16,24);g.fillText(splitL[1],16,Hh+24)}
-const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV',''];
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII',''];
 {const R=$('#runes'),G='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';let h='';for(let i=0;i<36;i++){const a=i/36*Math.PI*2;h+=`<text x="${(93.2*Math.sin(a)).toFixed(2)}" y="${(-93.2*Math.cos(a)+2.1).toFixed(2)}" transform="rotate(${(i*10)} ${(93.2*Math.sin(a)).toFixed(2)} ${(-93.2*Math.cos(a)).toFixed(2)})" opacity="${(.45+.5*((i*7)%5)/4).toFixed(2)}">${G[(i*11)%G.length]}</text>`}R.innerHTML=h}
 let vTimers=[];
 function voiceShow(i){const c=SC[i],V=$('#voice');vTimers.forEach(clearTimeout);vTimers=[];V.classList.add('out');
@@ -617,7 +671,7 @@ function mfit(){const r=mc.getBoundingClientRect(),d=Math.min(2,devicePixelRatio
 new ResizeObserver(mfit).observe(mc);
 for(let i=0;i<46;i++)motes.push({y:Math.random(),u:Math.random()*2-1,v:.012+Math.random()*.03,r:.4+Math.random()*1.3,ph:Math.random()*7});
 let coneW=0;
-function projFrame(t){requestAnimationFrame(projFrame);const sp=splitV&&!playMode;document.body.classList.toggle('split',sp);
+function projFrame(t){requestAnimationFrame(projFrame);const sp=splitV&&!playMode&&!GLB.on;document.body.classList.toggle('split',sp);document.body.classList.toggle('globe',!!GLB.on&&!playMode);
  const tgt=sp?47:36;coneW+=(tgt-coneW)*.04;const a=$('#coneA'),b=$('#coneB');
  a.setAttribute('points',`49.2,88 ${(50-coneW).toFixed(2)},2 ${(50+coneW).toFixed(2)},2 50.8,88`);b.setAttribute('points',`49.6,88 ${(50-coneW*.55).toFixed(2)},2 ${(50+coneW*.55).toFixed(2)},2 50.4,88`);
  if(playMode||still){mg.clearRect(0,0,MW,MH);return}
