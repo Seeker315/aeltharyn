@@ -610,9 +610,9 @@ $('#dPause').addEventListener('click',()=>setDPause(!dPaused));$('#cPause').addE
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{pace=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!playMode&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();setDPause(!dPaused)}});
 $('#dRe').addEventListener('click',()=>{restart()});
-let seenAll=false;try{seenAll=localStorage.getItem('weaveDokuSeen')==='1'}catch(e){}
+let seenAll=false;try{seenAll=localStorage.getItem('rheographySeen')==='1'}catch(e){}
 function navSync(){const b=$('#cBack'),nx=$('#cNext');if(!b)return;b.disabled=si<=0;nx.disabled=!seenAll||si>=SC.length-2;nx.title=seenAll?'':'Watch the account once to the end to unlock'}
-function markSeen(){if(seenAll)return;seenAll=true;try{localStorage.setItem('weaveDokuSeen','1')}catch(e){}navSync()}
+function markSeen(){if(seenAll)return;seenAll=true;try{localStorage.setItem('rheographySeen','1')}catch(e){}navSync()}
 function goTo(k){if(k<0||k>SC.length-2)return;endPre(1);GLB.on=0;tweens=[];hl=null;rings=[];fadeA=0;flatRate=1.6;
  if(k<=1){restart();if(k===1)showScene(1);navSync();return}
  if(!started)begin(nearest(0,0));
@@ -791,7 +791,7 @@ $('#gText').addEventListener('click',()=>document.body.classList.toggle('longtxt
 $('#gView').addEventListener('click',()=>setView(!splitV));
 $('#gFull').addEventListener('click',fullT);
 
-function setShow(v){SHOW=v;document.body.classList.toggle('show',v);if(v)seenAll=true;else{try{seenAll=localStorage.getItem('weaveDokuSeen')==='1'}catch(e){seenAll=false}}navSync();
+function setShow(v){SHOW=v;document.body.classList.toggle('show',v);if(v)seenAll=true;else{try{seenAll=localStorage.getItem('rheographySeen')==='1'}catch(e){seenAll=false}}navSync();
  const h=$('#hint');h.textContent=v?'Presenter mode · ← →  chapters · M  chapter list · Space  pause · T  text · V  view · F  full screen · P  leave':'';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,v?4500:0);poke()}
 document.addEventListener('keydown',e=>{if(playMode||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.key;if(k==='ArrowRight'){if(seenAll){if(PRE>0)endPre();else goTo(si+1)}}else if(k==='ArrowLeft'){if(PRE>0){}else if(si<=0)restartPre();else goTo(si-1)}
@@ -813,7 +813,7 @@ CH.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
 $('#gMenu').addEventListener('click',()=>chToggle());
 document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!playMode&&!e.ctrlKey&&!e.metaKey){chToggle();e.preventDefault()}if(e.key==='Escape'&&!CH.hidden)chToggle(false)});
 // Sprunglinks: #show (Vorfuehrmodus), #show-16 (Vorfuehrmodus ab Kapitel XVI), #chapter-16 (ab Kapitel XVI)
-function applyHash(){const h=location.hash,m=h.match(/^#(show|chapter)(?:-(\d+))?$/i);if(!m)return;if(m[1].toLowerCase()==='show'&&!SHOW)setShow(true);if(m[2]){const k=Math.max(0,Math.min(SC.length-2,+m[2]-1));if(k>0)goTo(k)}}
+function applyHash(){const h=location.hash,m=h.match(/^#(show|chapter)(?:-(\d+))?$/i);if(!m)return;if(m[1].toLowerCase()==='show'&&!SHOW)setShow(true);if(m[2]&&(SHOW||seenAll)){const k=Math.max(0,Math.min(SC.length-2,+m[2]-1));if(k>0)goTo(k)}}
 addEventListener('hashchange',applyHash);
 fit();setup();flatT=1;flatTarget=1;cam.pitch=.75;setView(splitV);sync();restart();startPre();requestAnimationFrame(frame);setTimeout(applyHash,400);
 }
