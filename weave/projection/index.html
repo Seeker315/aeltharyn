@@ -142,7 +142,7 @@ body.pre #foot{opacity:0}
 <div class="wrap">
 <h1>How the Weave Comes to Be</h1>
 <p class="sub">An account in moving pictures, set down by Ael'tharyn Leywielder. It runs of itself, chapter by chapter; beneath each picture stands what happens, and why. At the end, or whenever you skip, the Weave is handed to you to try for yourself.</p>
-<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p><div class="drow" id="drow"><div class="dbar" id="dbar" aria-hidden="true"><div id="dbarI"></div></div><button class="dsm" id="cBack" aria-label="Previous chapter">‹ Back</button><button class="dsm" id="cPause" aria-pressed="false">Pause</button><button class="dsm" id="cNext" aria-label="Next chapter" disabled title="Watch the account once to the end to unlock">Next ›</button><span class="dlbl">Pace</span><button class="dsm" data-sp="0.5" aria-pressed="false">½×</button><button class="dsm" data-sp="1" aria-pressed="true">1×</button><button class="dsm" data-sp="1.5" aria-pressed="false">1½×</button><button class="dsm" data-sp="2" aria-pressed="false">2×</button></div></div>
+<div class="dcap" id="dcap"><div class="dk" id="dk"></div><h2 id="dh"></h2><p id="dp"></p><div class="drow" id="drow"><div class="dbar" id="dbar" aria-hidden="true"><div id="dbarI"></div></div><button class="dsm" id="cBack" aria-label="Previous chapter">‹ Back</button><button class="dsm" id="cPause" aria-pressed="false">Pause</button><button class="dsm" id="cNext" aria-label="Next chapter" disabled title="Watch the account once to the end to unlock">Next ›</button><span class="dlbl">Pace</span><button class="dsm" data-sp="1" aria-pressed="false">½×</button><button class="dsm" data-sp="2" aria-pressed="true">1×</button><button class="dsm" data-sp="3" aria-pressed="false">1½×</button><button class="dsm" data-sp="4" aria-pressed="false">2×</button></div></div>
 <div class="fig"><canvas id="cv" aria-label="The Weave as a cloth in the Twisting Nether, shown folded and spread"></canvas><div class="cap" id="cap" hidden></div>
 <canvas id="cone" aria-hidden="true"></canvas>
 <canvas id="motes" aria-hidden="true"></canvas>
@@ -603,8 +603,9 @@ const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${
 function showScene(i){si=i;sT=0;const c=SC[i];setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();if(typeof voiceShow==='function')voiceShow(i);
  chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
 function restart(){GLB.on=0;setZoom(2);fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
-let pace=1;function direct(dt){if(dPaused||playMode)return;dt*=pace;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
- {const c=SC[si];if(c.ev)for(const e of c.ev){if(!e.done&&sT>=e[0]){e.done=true;e[1]()}}}if(sT>=SC[si].d&&si<SC.length-1)showScene(si+1);{const last=si>=SC.length-1;$('#dbar').hidden=last||playMode;if(!last)$('#dbarI').style.width=Math.min(100,sT/SC[si].d*100)+'%'}$('#progI').style.width=Math.min(100,dT/TOT*100)+'%';const m=Math.floor(Math.min(dT,TOT)/60),s=Math.floor(Math.min(dT,TOT)%60);$('#dT').textContent=`${m}:${String(s).padStart(2,'0')} / ${Math.floor(TOT/60)}:${String(Math.round(TOT%60)).padStart(2,'0')}`}
+// Grundtempo: 1x im Menue = pace 2 (doppelt so schnell wie urspruenglich)
+const SPD=2;let pace=SPD;function direct(dt){if(dPaused||playMode)return;dt*=pace;dT+=dt;sT+=dt;for(const t of tweens){if(t.from===null)t.from=t.get();t.t+=dt;const u=Math.min(1,t.t/t.dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);t.set(t.from+(t.to-t.from)*e)}tweens=tweens.filter(t=>t.t<t.dur);
+ {const c=SC[si];if(c.ev)for(const e of c.ev){if(!e.done&&sT>=e[0]){e.done=true;e[1]()}}}if(sT>=SC[si].d&&si<SC.length-1)showScene(si+1);{const last=si>=SC.length-1;$('#dbar').hidden=last||playMode;if(!last)$('#dbarI').style.width=Math.min(100,sT/SC[si].d*100)+'%'}$('#progI').style.width=Math.min(100,dT/TOT*100)+'%';const m=Math.floor(Math.min(dT,TOT)/SPD/60),s=Math.floor(Math.min(dT,TOT)/SPD%60);$('#dT').textContent=`${m}:${String(s).padStart(2,'0')} / ${Math.floor(TOT/SPD/60)}:${String(Math.round(TOT/SPD%60)).padStart(2,'0')}`}
 function setDPause(v){dPaused=v;paused=v;for(const id of ['#dPause','#cPause']){const b=$(id);b.textContent=v?'Resume':'Pause';b.setAttribute('aria-pressed',v)}}
 $('#dPause').addEventListener('click',()=>setDPause(!dPaused));$('#cPause').addEventListener('click',()=>setDPause(!dPaused));
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{pace=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
@@ -738,7 +739,7 @@ function preStep(dt){if(dPaused)return;PRE-=dt*pace;const el=PRE_D-PRE;GLB.vis=M
 function restartPre(){restart();startPre()}
 const SCUM=[0];for(let i=0;i<SC.length-1;i++)SCUM.push(SCUM[i]+SC[i].d);const PTOT=PRE_D+SCUM[SC.length-1];
 const fmt=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-function progSync(){const el=PRE>0?PRE_D-PRE:PRE_D+(si>=SC.length-1?SCUM[SC.length-1]:SCUM[Math.max(0,si)]+Math.min(sT,SC[Math.max(0,si)].d));$('#pbar i').style.width=(Math.min(1,el/PTOT)*100).toFixed(2)+'%';{const last=PRE<=0&&si>=SC.length-1,f=PRE>0?(PRE_D-PRE)/PRE_D:last?1:Math.min(1,sT/SC[Math.max(0,si)].d);$('#cbar').style.visibility=last?'hidden':'visible';$('#cbar i').style.width=(f*100).toFixed(1)+'%'}$('#ptime').textContent=fmt(el)+' / '+fmt(PTOT)}
+function progSync(){const el=PRE>0?PRE_D-PRE:PRE_D+(si>=SC.length-1?SCUM[SC.length-1]:SCUM[Math.max(0,si)]+Math.min(sT,SC[Math.max(0,si)].d));$('#pbar i').style.width=(Math.min(1,el/PTOT)*100).toFixed(2)+'%';{const last=PRE<=0&&si>=SC.length-1,f=PRE>0?(PRE_D-PRE)/PRE_D:last?1:Math.min(1,sT/SC[Math.max(0,si)].d);$('#cbar').style.visibility=last?'hidden':'visible';$('#cbar i').style.width=(f*100).toFixed(1)+'%'}$('#ptime').textContent=fmt(el/SPD)+' / '+fmt(PTOT/SPD)}
 var SHOW=/[?&]show\b/.test(location.search);
 var OY=0,FZ=[1,1,1],FZv=1,GSv=1,DIM=.8;
 function gsFor(w,h,fz){return Math.max(.4,Math.min(1.1,Math.min(w,h)*fz*cam.zoom/1150))}
@@ -793,7 +794,7 @@ let uiT=0;function poke(){document.body.classList.add('ui');document.body.classL
 ['mousemove','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
 const gSync=()=>{$('#gPause').setAttribute('aria-pressed',dPaused);$('#gPause').innerHTML=dPaused?'&#9656;':'&#10073;&#10073;';$('#gBack').disabled=PRE>0;$('#gNext').disabled=!seenAll||(PRE<=0&&si>=SC.length-2);$('#gText').setAttribute('aria-pressed',document.body.classList.contains('longtxt'))};
 setInterval(gSync,300);
-const PACES=[.5,1,1.5,2],PL=['½×','1×','1½×','2×'];
+const PACES=[1,2,3,4],PL=['½×','1×','1½×','2×'];
 function cyclePace(){const i=(PACES.indexOf(pace)+1)%PACES.length;document.querySelector(`[data-sp="${PACES[i]}"]`).click();$('#gPace').textContent=PL[i]}
 function fullT(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
 $('#gBack').addEventListener('click',()=>{if(PRE>0)return;if(si<=0)restartPre();else goTo(si-1)});
