@@ -122,6 +122,17 @@ body.play #cone,body.play #motes,body.play #ring,body.play #crystal,body.play #v
 #crystal{bottom:var(--cb)!important}
 #voice{bottom:calc(var(--cb) + min(9vh,64px)*1.75 + 10px)!important}
 body.proj .fig canvas{height:calc(100% - var(--cb) - min(9vh,64px)*1.75 - 92px)!important}
+#vcta{display:none;margin:16px auto 0;pointer-events:auto}
+body.fin #vcta{display:block;animation:ctaIn 1.6s ease both}
+@keyframes ctaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#vcta a.cta{display:inline-block;font:600 13px/1 'Cinzel','Cormorant Garamond',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#ffe096;text-decoration:none;border:1px solid rgba(255,224,150,.5);border-radius:8px;padding:12px 20px;background:rgba(10,10,30,.7);box-shadow:0 0 24px rgba(255,224,150,.12)}
+#vcta a.cta:hover{background:rgba(255,224,150,.12)}
+#vcta small{display:block;margin-top:9px;font:italic 15px/1.4 'Cormorant Garamond','EB Garamond',Georgia,serif;color:#b9b2d8;text-shadow:0 0 8px #000}
+#vcta small a{color:#c9d6f2}
+#theory{position:absolute;left:12px;bottom:9px;max-width:34vw;z-index:4;font:italic 13px 'Cormorant Garamond','EB Garamond',Georgia,serif;color:rgba(176,196,236,.55);pointer-events:auto;transition:opacity 1.2s}
+#theory a{color:rgba(176,196,236,.8)}
+body.pre #theory,body.play #theory{opacity:0;pointer-events:none}
+body:not(.show) #theory{bottom:30px}@media (max-width:1100px){#theory{bottom:30px}}@media (max-width:640px){#theory{left:10px;right:10px;bottom:26px;text-align:center;font-size:12px}}
 #foot,#title,#pbar,#ptime{position:absolute;pointer-events:none;z-index:4}
 #foot{left:0;right:0;bottom:9px;text-align:center;font:500 12.5px 'Cormorant Garamond','EB Garamond',Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(176,196,236,.62);transition:opacity 1.2s}
 #foot span{color:rgba(176,196,236,.35);margin:0 .5em}
@@ -171,9 +182,10 @@ body.pre #foot{opacity:0}
 <ellipse class="pulse" cx="20" cy="27" rx="5.2" ry="15" fill="url(#kC)"/>
 <ellipse class="pulse2" cx="20" cy="6" rx="3.5" ry="4" fill="url(#kC)"/>
 <g fill="#ffffff"><path class="tw1" d="M23.2 12 l.5 1.6 1.6 .5 -1.6 .5 -.5 1.6 -.5 -1.6 -1.6 -.5 1.6 -.5z"/><path class="tw2" d="M15.6 34 l.35 1.1 1.1 .35 -1.1 .35 -.35 1.1 -.35 -1.1 -1.1 -.35 1.1 -.35z"/><path class="tw3" d="M31.4 44 l.3 .9 .9 .3 -.9 .3 -.3 .9 -.3 -.9 -.9 -.3 .9 -.3z"/></g></svg>
-<div id="voice" aria-live="polite"><div id="vk"></div><div id="cbar"><i></i></div><p id="vs"></p><p id="vl"></p></div>
+<div id="voice" aria-live="polite"><div id="vk"></div><div id="cbar"><i></i></div><p id="vs"></p><p id="vl"></p><div id="vcta"><a class="cta" href="../../rheography/">You may track our progress here</a><small>Use the password provided in character to open <a href="../../rheography/siegel/">the exact coordinates of the ley lines</a>.</small></div></div>
 <div id="hint"></div>
 <div id="title" hidden><div class="t1">The Leyline Rheography Project</div><div class="t2">Magister Ael'tharyn Leywielder</div></div>
+<div id="theory">Based on a general arcane theory: <a href="https://drive.google.com/file/d/1OaZ_FRNrJwYB1bRKFwbzDlx5xZFZvl07/view" target="_blank" rel="noopener">A General Theory of the Arcane</a></div>
 <div id="foot">Magister Ael'tharyn Leywielder <span>·</span> The Leyline Rheography Project</div>
 <div id="pbar"><i></i></div><div id="ptime"></div>
 <div id="ooc">(( Set down in character by Ael'tharyn Leywielder. ))</div>
@@ -593,7 +605,7 @@ const SHORT=["At first there is nothing, only what could be. Each faint point is
 const TOT=SC.slice(0,-1).reduce((s,c)=>s+c.d,0);
 let si=-1,sT=0,dT=0,dPaused=false;
 const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${i}">${c.h}</span>`).join(' · ');
-function showScene(i){si=i;sT=0;const c=SC[i];setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();if(typeof voiceShow==='function')voiceShow(i);
+function showScene(i){si=i;sT=0;const c=SC[i];document.body.classList.toggle('fin',i===SC.length-1);setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();if(typeof voiceShow==='function')voiceShow(i);
  chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
 function restart(){GLB.on=0;setZoom(2);fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
 // Grundtempo: 1x im Menue = pace 2 (doppelt so schnell wie urspruenglich)
