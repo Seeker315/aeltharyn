@@ -18,9 +18,9 @@ h1{font:600 clamp(30px,5.4vw,50px)/1.05 Cinzel,serif;margin:10px 0 10px;letter-s
 .seal{width:110px;height:110px;margin:30px auto 18px;border-radius:50%;border:1px solid rgba(var(--gold),.45);display:grid;place-items:center;font:600 34px Cinzel,serif;color:rgba(var(--gold),.9);box-shadow:0 0 40px rgba(var(--gold),.12) inset,0 0 30px rgba(150,140,255,.15);transition:opacity .8s,transform .8s}
 .seal.open{opacity:0;transform:scale(1.3)}
 form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-input{font:500 19px "Cormorant Garamond",Georgia,serif;color:var(--ink);background:rgba(20,20,50,.6);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;width:min(100%,300px);text-align:center;letter-spacing:.06em}
+input{font:500 19px "Cormorant Garamond",Georgia,serif;color:var(--ink);background:rgba(20,20,50,.6);border:1px solid var(--rule);border-radius:0;padding:10px 14px;width:min(100%,300px);text-align:center;letter-spacing:.06em}
 input:focus{outline:none;border-color:rgba(var(--gold),.6)}
-button{font:600 13px Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--gold));background:rgba(10,10,30,.7);border:1px solid rgba(var(--gold),.4);border-radius:8px;padding:10px 18px;cursor:pointer}
+button{font:600 13px Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--gold));background:rgba(10,10,30,.7);border:1px solid rgba(var(--gold),.4);border-radius:0;padding:10px 18px;cursor:pointer}
 .msg{min-height:1.5em;margin-top:12px;font-style:italic;color:var(--dim)}
 .msg.bad{color:rgba(var(--rose),.95)}
 table{width:100%;border-collapse:collapse;margin-top:24px;text-align:left;font-size:17px;opacity:0;transition:opacity 1.2s}
@@ -34,6 +34,12 @@ td.c{font-variant-numeric:tabular-nums;white-space:nowrap;color:#f3ead2}
 a{color:rgb(var(--blue))}
 footer{margin-top:40px;color:var(--dim);font-size:14px}
 @media(max-width:560px){td,th{padding:7px 3px;font-size:15px}.hide{display:none}}
+.sort{margin-top:26px;font:italic 16px 'Cormorant Garamond',Georgia,serif;color:var(--soft)}
+.sort button{margin-left:8px;padding:6px 12px;font-size:11px;color:var(--soft);border-color:var(--rule)}
+.sort button[aria-pressed=true]{color:rgb(var(--gold));border-color:rgba(var(--gold),.5)}
+tr.open td{color:var(--dim);opacity:.55}
+tr.open td.k{font-style:italic}
+td.ct{color:var(--soft);font-size:15px}
 </style>
 </head>
 <body>
@@ -44,13 +50,14 @@ footer{margin-top:40px;color:var(--dim);font-size:14px}
 <div class="seal" id="seal">L</div>
 <form id="f"><input id="pw" type="password" autocomplete="off" placeholder="the word" aria-label="the word"><button>Open</button></form>
 <div class="msg" id="msg"></div>
-<table id="t" hidden><thead><tr><th>#</th><th>Place</th><th>Reading</th><th class="hide">Taken</th><th>Against the estimate</th></tr></thead><tbody></tbody></table>
+<div class="sort" id="sort" hidden>Sort by <button data-s="cont" aria-pressed="true">Continent</button><button data-s="zone" aria-pressed="false">Zone</button></div>
+<table id="t" hidden><thead><tr><th>Continent</th><th>Zone</th><th>Reading</th><th class="hide">Taken</th><th>Against the estimate</th></tr></thead><tbody></tbody></table>
 <p class="note" id="note" hidden>Coordinates as the map of each region shows them. Go there, read the line yourself, and bring back what you find: every confirmed point makes the estimate less of a guess.</p>
 <footer><a href="../">Back to the Board of Readings</a><br>Magister Ael'tharyn Leywielder · The Leyline Rheography Project</footer>
 </div>
 <script>
 // Nur Chiffrat: AES-GCM, Schluessel per PBKDF2 aus dem Wort, das beim Kolloquium genannt wird. Das Wort steht nirgends im Repository.
-const SEALED={"v":1,"iter":310000,"salt":"DaD/MfdKBUJH/eeH1jvfVQ==","iv":"p9xuTe15m5w2HUke","ct":"QkGrQyJHvAGFl0RqKkAPFmIYAZsfFiZCtqb8tcse5ygLCes+KdyZZkmE+xJ3hr2vYIArht/8OLOa6UOI9XojAWGx3c1atcUEVXhyL3rpVFkzfdJspvdwGoGTKw0+jh9v4XrJP1W0lXD5VM4oktmKORdJ9Vg14RqbdisGkS1d40uu6Fg/fRzNaBHQm/t083NJQwGa9Vt4cd8+Nl6Zkq87KcHKj2P9ykzvd+sukMJKKme1rO3XMqc/lqkg3kO6gdbmBGP24TI+xOEXxye7HZPRyVNWkLI8hvHGk4OVYf8jQCLRXTipbR9sCKy+3gWnKLaGOC7Mut/WAYG7tsPWvVh3eNPFhs1xSygoJPvxlFKVhYHZ15VL0ToiFnkVcM+fiy5S6DOUfLU9I1M6UpyETT898s2HRYZ2alPuCA3xiOW17Y35QUQLH2i6RSjI3N479xPn44ytcewtAeReUgm+4EeHSuC5mr2pom1Uss9ntyTWRLoTmuFDjotpqw1MQXAKHU7rsEaicCP0oxfVaXGx3SKKfe8T8BVszk8MA1YWYGSVidX/OOvSUKHZyPLtqLaGd6PMYj7fkVYqzaBtzqnv3fXaRXmcU9eNrfBq7Kq3maDprl0HfLvtDtVYL7cM8hATJFokzJq9hFGHaJkqv9ZxcHbMA67BMDfEMdhiJpEskmbEo1KfIkcbcU8WU1D37T33kIs23rb49G8MwfqB0CasROLy0gWHZ0rMiIQJesTRJkV6ViPgARTYubdjHnpitg=="};
+const SEALED={"v":1,"iter":310000,"salt":"Rv0pNBzK8Yv++hXbgEDdTQ==","iv":"B9eWte0564GesWtl","ct":"HKs6Aa+JQxteEQFANpDwSLvNDy5B1pphiM4BBPavaOsOLGtuIcm7UZv9kTphqeqhq+2uEnuqcWyQT0SbpMEM1sPpSa6lX/aewczmn0RKwBnXy6eNOBYrHC4VDv43dl+09TqB4j12oCriWZsB8hSYxBr17XmLdfAzus1SGtNbx/4Cy7JuTsABhDh6SuJ2IQjjJ6nHi4Af2uBrkB6rC+OakddXfwL/dB4uu1HhHSnCclEsSlm/A37lPdVfPwizMSBKwiPglrVyo+MBXuIigvbY9ZCgFDAA1Kq17tOUyLioBSKW30/YZWDDJZ/F8GfZO1yFMTvdVabD0vcMHqiEcmfnsuK33AbmsAgkdbsWpt7a7EcuVYdOYvxhwCo+6vmWG+RVyhEso/aQjWo7qbdt4t4mGXdJ/byiBb1CcgMxU4/5arVgQHtppvgpT6GX7jez4kkWDfe2hbKjHrsTLuBfTkwc8cYDtTs9XexJbB502uKdTImIK86y66mIePUi1A0i0t7v5ixvt0Btnxc7QNX1vYV155JbIzq6XVr4+81qKqWoDtFwzYIZfoMrsakyy5z8KPt3uK9lcg7NB9vpYFK1XM+uhpndC1ot2JRfVdQvQj7VhQK1W/eLB9NYKCuh"};
 const norm=s=>s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const K={near:['near the estimate','var(--gold)'],moved:['estimate moved','var(--rose)'],beyond:['beyond the estimate','var(--new)']};
@@ -58,10 +65,19 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 async function open(w){const s=crypto.subtle,base=await s.importKey('raw',new TextEncoder().encode(norm(w)),'PBKDF2',false,['deriveKey']);
  const key=await s.deriveKey({name:'PBKDF2',salt:u8(SEALED.salt),iterations:SEALED.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await s.decrypt({name:'AES-GCM',iv:u8(SEALED.iv)},key,u8(SEALED.ct))))}
+// Alle erreichbaren Zonen (wie im Board); Zonen ohne Lesung erscheinen ausgegraut
+const ZL={"Eastern Kingdoms": ["Alterac Mountains", "Arathi Highlands", "Badlands", "Blasted Lands", "Burning Steppes", "Deadwind Pass", "Dun Morogh", "Duskwood", "Eastern Plaguelands", "Elwynn Forest", "Hillsbrad Foothills", "Loch Modan", "Redridge Mountains", "Searing Gorge", "Silverpine Forest", "Stranglethorn Vale", "Swamp of Sorrows", "The Hinterlands", "Tirisfal Glades", "Western Plaguelands", "Westfall", "Wetlands"], "Kalimdor": ["Ashenvale", "Azshara", "Darkshore", "Desolace", "Durotar", "Dustwallow Marsh", "Felwood", "Feralas", "Moonglade", "Mulgore", "Silithus", "Stonetalon Mountains", "Tanaris", "Teldrassil", "The Barrens", "Thousand Needles", "Un'Goro Crater", "Winterspring"]};
+let ROWS=[],SORT='cont';
+function render(){const all=[];for(const[c,zs]of Object.entries(ZL))for(const z of zs){const rs=ROWS.filter(r=>r.z===z);if(rs.length)rs.forEach(r=>all.push({c,z,r}));else all.push({c,z,r:null})}
+ ROWS.filter(r=>!all.some(a=>a.r===r)).forEach(r=>all.push({c:'',z:r.z,r}));
+ const by=SORT==='zone'?(a,b)=>a.z.localeCompare(b.z)||(a.c.localeCompare(b.c)):(a,b)=>a.c.localeCompare(b.c)||a.z.localeCompare(b.z);
+ all.sort((a,b)=>by(a,b)||((a.r&&b.r)?a.r.n-b.r.n:0));
+ document.querySelector('#t tbody').innerHTML=all.map(({c,z,r})=>{if(!r)return `<tr class="open"><td class="ct">${esc(c)}</td><td>${esc(z)}</td><td class="c">·</td><td class="hide"></td><td class="k">no reading yet</td></tr>`;const k=K[r.k]||K.beyond;return `<tr><td class="ct">${esc(c)}</td><td>${esc(r.z)}${r.s?`<small>${esc(r.s)}</small>`:''}</td><td class="c">${r.x.toFixed(1)}, ${r.y.toFixed(1)}</td><td class="hide">${esc(r.d)}</td><td class="k"><i style="background:rgb(${k[1]})"></i>${k[0]}</td></tr>`}).join('')}
+document.getElementById('sort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SORT=b.dataset.s;document.querySelectorAll('#sort button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 const msg=document.getElementById('msg');
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const w=document.getElementById('pw').value;if(!w.trim())return;msg.className='msg';msg.textContent='The seal listens…';
- try{const rows=await open(w);document.querySelector('#t tbody').innerHTML=rows.map(r=>{const k=K[r.k]||K.beyond;return `<tr><td>${r.n}</td><td>${esc(r.z)}${r.s?`<small>${esc(r.s)}</small>`:''}</td><td class="c">${r.x.toFixed(1)}, ${r.y.toFixed(1)}</td><td class="hide">${esc(r.d)}</td><td class="k"><i style="background:rgb(${k[1]})"></i>${k[0]}</td></tr>`}).join('');
-  const sl=document.getElementById('seal');sl.classList.add('open');setTimeout(()=>sl.style.display='none',800);document.getElementById('f').style.display='none';msg.textContent='';const t=document.getElementById('t');t.hidden=false;document.getElementById('note').hidden=false;requestAnimationFrame(()=>t.classList.add('on'))}
+ try{const rows=await open(w);ROWS=rows;render();
+  const sl=document.getElementById('seal');sl.classList.add('open');setTimeout(()=>sl.style.display='none',800);document.getElementById('f').style.display='none';msg.textContent='';const t=document.getElementById('t');t.hidden=false;document.getElementById('sort').hidden=false;document.getElementById('note').hidden=false;requestAnimationFrame(()=>t.classList.add('on'))}
  catch(_){msg.className='msg bad';msg.textContent='The seal does not answer to that word.'}});
 </script>
 </body>
