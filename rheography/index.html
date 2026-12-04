@@ -134,8 +134,8 @@ const ZONES=[
  ['Kalimdor',[['Teldrassil',-61,41],['Darkshore',-52,28],['Moonglade',-45,29],['Winterspring',-37,30],['Felwood',-47,21],['Ashenvale',-50,13],['Azshara',-29,17],['Stonetalon Mountains',-61,4],['Desolace',-64,-3],['Mulgore',-56,-3],['The Barrens',-44,-5],['Durotar',-33,3],['Dustwallow Marsh',-37,-16],['Thousand Needles',-49,-20],['Feralas',-64,-20],['Un\'Goro Crater',-52,-25],['Tanaris',-38,-32],['Silithus',-63,-33]]]];
 // Echte Lesungen je Region (Stand 04.12.2026, siehe Sammelliste); c = bestaetigte Linien, x = korrigierte Linien (Index in GEST), u = nicht vorhergesagt
 const SAMPLE={
- 'Elwynn Forest':{r:2,c:[0]},'Duskwood':{r:1,c:[1]},'Stranglethorn Vale':{r:2,u:[[45.85,-30.45,43.0,-40.0]]}};
-const NAMES=[['Ael\'tharyn Leywielder',5]];
+ 'Elwynn Forest':{r:2,c:[0]},'Duskwood':{r:2,c:[1],u:[[45.85,-30.45,42.8,-27.3]]},'Stranglethorn Vale':{r:2,u:[[45.85,-30.45,43.0,-40.0]]}};
+const NAMES=[['Ael\'tharyn Leywielder',6]];
 
 const RZ=5.5*Math.PI/180,CR=Math.cos(RZ);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
