@@ -83,27 +83,33 @@ summary{color:#a99bd9;font-family:'Cormorant Garamond',Georgia,serif}
 .cols p{color:#c9c2e6}
 .names li{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px}
 footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(176,196,236,.7)}
+
+.grid{grid-template-columns:minmax(0,1fr)!important;justify-items:center}
+.grid>div:first-child{width:min(820px,100%)}
+.grid>div:last-child{width:min(820px,100%)}
+.tally{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="kicker">The Leyline Rheography Project</div>
 <h1>The Board of Readings</h1>
-<p class="lede">Here the reckoning meets the ground. Every reading sent to me is weighed against the calculated course. Where the two agree, the line brightens. Where they do not, the line is moved, and its old course remains as a shadow, so that none of us forgets where we were wrong.</p>
+<p class="lede">What you see is a first estimate, drawn from the knots we know and the places I have glimpsed. Every reading taken anywhere in the world adds a point, and the more points we gather, the less of these lines is guesswork. Where a reading falls near the estimate, the line brightens. Where it does not, the estimate gives way.</p>
 
 <div class="grid">
  <div>
   <div class="globe" id="globe"><canvas id="cv"></canvas><button id="whole" hidden>Whole world</button></div>
   <div class="hint">Drag to turn the world. Choose a region to bring it before you. <button id="replay" class="rp">Replay the readings</button></div>
   <div class="legend">
-   <span><i style="background:rgba(var(--est),.75)"></i>Calculated, not yet read</span>
-   <span><i style="background:rgb(var(--gold))"></i>Confirmed</span>
-   <span><i style="background:rgb(var(--rose))"></i>Corrected</span>
-   <span><i style="background:rgb(var(--new))"></i>Not predicted</span>
+   <span><i style="background:rgba(var(--est),.75)"></i>Estimate, not yet read</span>
+   <span><i style="background:rgb(var(--gold))"></i>Near the estimate</span>
+   <span><i style="background:rgb(var(--rose))"></i>Estimate moved</span>
+   <span><i style="background:rgb(var(--new))"></i>Beyond the estimate</span>
   </div>
  </div>
  <div>
-  <h2>The tally</h2>
+  <h2>Points gathered</h2>
   <div class="tally" id="tally"></div>
   <div class="bar" id="bar"></div>
   <h2>By region</h2>
@@ -114,16 +120,16 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
 <div class="cols">
  <div>
   <h2>Of what is shown here</h2>
-  <p>This board shows whether the reckoning holds, never where to dig. Courses are drawn no finer than a globe allows. Positions, depths and the names of the knots are entered in a sealed register, kept apart from this board.</p>
+  <p>This board shows how the estimate fares against the ground, never where to dig. Courses are drawn no finer than a globe allows. Positions, depths and the names of the knots are entered in a sealed register, kept apart from this board.</p>
   <p>If the lines can be calculated, silence protects nothing. What protects a knot is that those who would guard it know of it first.</p>
  </div>
  <div>
-  <h2>How to send a reading</h2>
-  <p>Write to Magister Ael'tharyn Leywielder. Name the region, describe the place as you would to a cartographer, and say what you felt.</p>
+  <h2>How to add a point</h2>
+  <p>Wherever a line surfaces beneath you, note the region and the place, as you would for a cartographer, and say what you felt. Send it by letter to Magister Ael'tharyn Leywielder. Every point counts, and most of all those far from any line drawn here.</p>
   <p>Those who cannot read a line may still help: report any growth, stone or water that seems touched by the arcane. Where such things gather, a line is rarely far.</p>
  </div>
  <div>
-  <h2>Readings contributed by</h2>
+  <h2>Points gathered by</h2>
   <ul class="names" id="names"></ul>
  </div>
 </div>
@@ -205,7 +211,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
  for(const F of GFIB){const q=F.p.map(P);if(q[2][2]<=0.03)continue;const sh=.55+.45*Math.sin(t*F.f+F.ph);g.strokeStyle=`rgba(${F.c},${((.025+.05*sh)*Math.min(1,q[2][2]*1.6)).toFixed(3)})`;g.lineWidth=F.w;g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let k=1;k<q.length;k++)g.lineTo(q[k][0],q[k][1]);g.stroke()}
  // gelesene Regionen als weicher Schein (nur Gegend, keine Stelle)
- for(const z of Z){const k=ease((t-z.at)/1.2);if(k<=0&&z!==focus)continue;const q=P(z.v);if(q[2]<=0)continue;const rr=R*Math.sin(RZ)*1.15,a=Math.min(1,q[2]*2),br=.85+.15*Math.sin(t*1.3+z.lo);if(z.box){const bp=z.box.map(P);if(bp.some(w=>w[2]>0)){g.save();g.beginPath();for(const poly of GLAND){const pts=poly.map(P);if(pts.every(w=>w[2]<0))continue;pts.forEach((w,i)=>{let x=w[0],y=w[1];if(w[2]<0){const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;x=cx+dx/l*R;y=cy+dy/l*R}i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.clip();const al=(z===focus?.34:.2*k*br)*a;g.beginPath();bp.forEach((w,i)=>i?g.lineTo(w[0],w[1]):g.moveTo(w[0],w[1]));g.closePath();g.fillStyle=`rgba(${z===focus?'200,200,255':'150,140,255'},${al.toFixed(3)})`;g.fill();g.strokeStyle=`rgba(200,190,255,${(al*1.6).toFixed(3)})`;g.lineWidth=.8;g.stroke();g.restore()}}else glow(q[0],q[1],rr,z===focus?'200,200,255':'150,140,255',(z===focus?.22:.11*k*br)*a);
+ for(const z of Z){const k=ease((t-z.at)/1.2);if(k<=0&&z!==focus)continue;const q=P(z.v);if(q[2]<=0)continue;const rr=R*Math.sin(RZ)*1.15,a=Math.min(1,q[2]*2),br=.85+.15*Math.sin(t*1.3+z.lo);if(z.box){const bp=z.box.map(P);if(bp.some(w=>w[2]>0)){g.save();g.beginPath();for(const poly of GLAND){const pts=poly.map(P);if(pts.every(w=>w[2]<0))continue;pts.forEach((w,i)=>{let x=w[0],y=w[1];if(w[2]<0){const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;x=cx+dx/l*R;y=cy+dy/l*R}i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.clip();g.globalCompositeOperation='source-over';const al=(z===focus?.2:.11*k)*a;g.beginPath();bp.forEach((w,i)=>i?g.lineTo(w[0],w[1]):g.moveTo(w[0],w[1]));g.closePath();g.fillStyle=`rgba(${z===focus?'200,200,255':'150,140,255'},${al.toFixed(3)})`;g.fill();g.strokeStyle=`rgba(210,200,255,${(al*2.6).toFixed(3)})`;g.lineWidth=.7;g.stroke();g.restore()}}else glow(q[0],q[1],rr,z===focus?'200,200,255':'150,140,255',(z===focus?.22:.11*k*br)*a);
   const f=t-z.at;if(f>0&&f<2.2){const u=f/2.2;g.strokeStyle=`rgba(220,215,255,${(.55*(1-u)*a).toFixed(3)})`;g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],rr*(.3+1.1*u),0,7);g.stroke();glow(q[0],q[1],rr*.6,'235,230,255',.35*(1-u)*a)}}
  g.restore();g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();g.globalCompositeOperation='lighter';
  const motes=[];const stroke=(pts,col,base,dash,wide,mo)=>{let seg=[];const segs=[];for(const p of pts){const q=P(p);if(q[2]>0.02)seg.push(q);else if(seg.length){segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);
@@ -225,7 +231,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  g.restore();g.globalCompositeOperation='source-over';g.globalAlpha=1;
  const lab=(x,y,tx,a,col)=>{g.font="italic 15px 'Cormorant Garamond',Georgia,serif";const tw=g.measureText(tx).width,right=x+12+tw>W-4;g.textAlign=right?'right':'left';x=right?x-12:x+12;g.fillStyle=`rgba(0,0,0,${(a*.7).toFixed(2)})`;g.fillText(tx,x+1,y+5);g.fillStyle=`rgba(${col},${a.toFixed(2)})`;g.fillText(tx,x,y+4)};
  for(const o of GNODES){if(!['The Sunwell','Dalaran','Karazhan'].includes(o.n))continue;const q=P(o.v);if(q[2]>0.05)lab(q[0],q[1],o.n,.85*Math.min(1,q[2]*2.2),'255,224,150')}
- if(focus){const q=P(focus.v);if(q[2]>0.05){g.font="600 13px Cinzel,serif";g.textAlign='center';g.fillStyle='rgba(0,0,0,.6)';g.fillText(focus.n.toUpperCase(),q[0]+1,q[1]-R*Math.sin(RZ)-7);g.fillStyle='rgba(220,226,255,.95)';g.fillText(focus.n.toUpperCase(),q[0],q[1]-R*Math.sin(RZ)-8)}}
+ if(focus){const q=P(focus.v);if(q[2]>0.05){g.font="italic 500 17px 'Cormorant Garamond',Georgia,serif";g.textAlign='center';g.fillStyle='rgba(0,0,0,.6)';g.fillText(focus.n,q[0]+1,q[1]-R*Math.sin(RZ)-7);g.fillStyle='rgba(239,233,255,.95)';g.fillText(focus.n,q[0],q[1]-R*Math.sin(RZ)-8)}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 box.addEventListener('pointerdown',e=>{auto=false;tLo=null;drag={x:e.clientX,y:e.clientY,lo:cLo,la:cLa};box.setPointerCapture(e.pointerId)});
@@ -235,21 +241,21 @@ addEventListener('pointerup',()=>drag=null);
 // ---- Tafel ----
 const pct=n=>(100*n/Math.max(1,T.pred)).toFixed(1)+'%';
 const tallyEl=document.getElementById('tally'),barEl=document.getElementById('bar');let lastN=-1;
-function tally(){const A=Z.filter(z=>t>=z.at+.6),n=A.length;if(n===lastN)return;lastN=n;const S={pred:T.pred,read:0,c:0,x:0};A.forEach(z=>{S.read+=z.r;S.c+=z.c.length;S.x+=z.x.length});
- tallyEl.innerHTML=[[S.pred,'predicted crossings','var(--ink)'],[S.read,'readings received','rgb(var(--blue))'],[S.c,'confirmed','rgb(var(--gold))'],[S.x,'corrected','rgb(var(--rose))']].map(([n,l,c])=>`<div><b style="color:${c}">${n}</b><small>${l}</small></div>`).join('');
+function tally(){const A=Z.filter(z=>t>=z.at+.6),n=A.length;if(n===lastN)return;lastN=n;const S={pred:T.pred,read:0,c:0,x:0,u:0};A.forEach(z=>{S.read+=z.r;S.c+=z.c.length;S.x+=z.x.length;S.u+=z.u.length});
+ tallyEl.innerHTML=[[S.read,'points gathered','rgb(var(--blue))'],[S.c,'near the estimate','rgb(var(--gold))'],[S.u,'beyond the estimate','rgb(var(--new))'],[S.x,'estimate moved','rgb(var(--rose))']].map(([n,l,c])=>`<div><b style="color:${c}">${n}</b><small>${l}</small></div>`).join('');
  barEl.innerHTML=`<i style="width:${pct(S.c)};background:rgb(var(--gold))"></i><i style="width:${pct(S.x)};background:rgb(var(--rose))"></i>`;
  document.querySelectorAll('.zones li').forEach(li=>{const z=Z.find(z=>z.n===li.dataset.n);li.style.opacity=z.r&&t<z.at+.6?.35:1})}
 setInterval(tally,200);
 document.getElementById('replay').addEventListener('click',()=>{t=0;lastN=-1;auto=true;focus=null;tz=1;whole.hidden=true});
 if(false)document.getElementById('tally').innerHTML=[[T.pred,'predicted crossings','var(--ink)'],[T.read,'readings received','rgb(var(--blue))'],[T.c,'confirmed','rgb(var(--gold))'],[T.x,'corrected','rgb(var(--rose))']].map(([n,l,c])=>`<div><b style="color:${c}">${n}</b><small>${l}</small></div>`).join('');
 if(false)document.getElementById('bar').innerHTML=`<i style="width:${pct(T.c)};background:rgb(var(--gold))"></i><i style="width:${pct(T.x)};background:rgb(var(--rose))"></i>`;
-const status=z=>{if(!z.r)return z.cr.length?'unread':'no line predicted';const o=z.cr.length-z.c.length-z.x.length;if(z.x.length&&!z.c.length)return'course corrected';if(z.u.length&&!z.cr.length)return'a line not predicted';if(o>0)return'partly read';return z.x.length?'read · corrected in part':'prediction confirmed'};
+const status=z=>{if(!z.r)return z.cr.length?'unread':'no line estimated';const o=z.cr.length-z.c.length-z.x.length;if(z.x.length&&!z.c.length)return'estimate moved';if(z.u.length&&!z.c.length)return'a line beyond the estimate';if(o>0)return'partly read';return z.x.length?'read · estimate moved in part':'near the estimate'};
 const row=z=>{const dots=z.cr.map(i=>`<span class="dot ${z.c.includes(i)?'c':z.x.includes(i)?'x':''}"></span>`).join('')+z.u.map(()=>'<span class="dot u"></span>').join('');
  return`<li data-n="${z.n}"><span class="n">${z.n}</span><span class="s">${status(z)}</span><span class="d">${dots}${z.r?`<span style="margin-left:6px">${z.r} reading${z.r>1?'s':''}</span>`:''}</span></li>`};
 let html='';for(const[cont]of ZONES){const zs=Z.filter(z=>z.cont===cont),read=zs.filter(z=>z.r),rest=zs.filter(z=>!z.r);
  html+=`<div class="cont">${cont} · ${read.length} of ${zs.length} regions read</div><ul class="zones">${read.map(row).join('')}</ul><details><summary>Regions awaiting a reading (${rest.length})</summary><ul class="zones">${rest.map(row).join('')}</ul></details>`}
 const zl=document.getElementById('zones');zl.innerHTML=html;
-zl.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const z=Z.find(z=>z.n===li.dataset.n);focus=z;auto=false;tz=1.7;whole.hidden=false;tLo=z.lo;tLa=Math.max(-40,Math.min(50,z.la));zl.querySelectorAll('li').forEach(x=>x.classList.toggle('on',x===li));if(innerWidth<820)box.scrollIntoView({behavior:'smooth',block:'center'})});
+zl.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const z=Z.find(z=>z.n===li.dataset.n);focus=z;auto=false;tz=1;whole.hidden=false;tLo=z.lo;tLa=Math.max(-40,Math.min(50,z.la));zl.querySelectorAll('li').forEach(x=>x.classList.toggle('on',x===li));if(innerWidth<820)box.scrollIntoView({behavior:'smooth',block:'center'})});
 const whole=document.getElementById('whole');whole.addEventListener('pointerdown',e=>e.stopPropagation());whole.addEventListener('click',()=>{tz=1;focus=null;whole.hidden=true;zl.querySelectorAll('li').forEach(x=>x.classList.remove('on'))});
 document.getElementById('names').innerHTML=NAMES.map(([n,k])=>`<li>${n} <em>· ${k}</em></li>`).join('');
 </script>
