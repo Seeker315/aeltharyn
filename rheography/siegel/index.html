@@ -40,6 +40,10 @@ footer{margin-top:40px;color:var(--dim);font-size:14px}
 tr.open td{color:var(--dim);opacity:.55}
 tr.open td.k{font-style:italic}
 td.ct{color:var(--soft);font-size:15px}
+.tabs{display:flex;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.tabs button{margin-left:-1px;padding:10px 16px;font-size:11px;color:var(--soft);border-color:var(--rule)}
+.tabs button[aria-pressed=true]{color:rgb(var(--gold));border-color:rgba(var(--gold),.5);position:relative;z-index:1}
+td.it{font-size:15px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -50,14 +54,15 @@ td.ct{color:var(--soft);font-size:15px}
 <div class="seal" id="seal">L</div>
 <form id="f"><input id="pw" type="password" autocomplete="off" placeholder="the word" aria-label="the word"><button>Open</button></form>
 <div class="msg" id="msg"></div>
+<div class="tabs" id="tabs" hidden><button data-m="ley" aria-pressed="true">Ley lines</button><button data-m="herb" aria-pressed="false">Herbs</button><button data-m="res" aria-pressed="false">Arcane resources</button></div>
 <div class="sort" id="sort" hidden>Sort by <button data-s="cont" aria-pressed="true">Continent</button><button data-s="zone" aria-pressed="false">Zone</button></div>
-<table id="t" hidden><thead><tr><th>Continent</th><th>Zone</th><th>Reading</th><th class="hide">Taken</th><th>Against the estimate</th></tr></thead><tbody></tbody></table>
+<table id="t" hidden><thead><tr><th>Continent</th><th>Zone</th><th>Reading</th><th class="hide">Taken</th><th id="lastcol">Against the estimate</th></tr></thead><tbody></tbody></table>
 <p class="note" id="note" hidden>Coordinates as the map of each region shows them. Go there, read the line yourself, and bring back what you find: every confirmed point makes the estimate less of a guess.</p>
 <footer><a href="../">Back to the Board of Readings</a><br>Magister Ael'tharyn Leywielder · The Leyline Rheography Project</footer>
 </div>
 <script>
 // Nur Chiffrat: AES-GCM, Schluessel per PBKDF2 aus dem Wort, das beim Kolloquium genannt wird. Das Wort steht nirgends im Repository.
-const SEALED={"v":1,"iter":310000,"salt":"Rv0pNBzK8Yv++hXbgEDdTQ==","iv":"B9eWte0564GesWtl","ct":"HKs6Aa+JQxteEQFANpDwSLvNDy5B1pphiM4BBPavaOsOLGtuIcm7UZv9kTphqeqhq+2uEnuqcWyQT0SbpMEM1sPpSa6lX/aewczmn0RKwBnXy6eNOBYrHC4VDv43dl+09TqB4j12oCriWZsB8hSYxBr17XmLdfAzus1SGtNbx/4Cy7JuTsABhDh6SuJ2IQjjJ6nHi4Af2uBrkB6rC+OakddXfwL/dB4uu1HhHSnCclEsSlm/A37lPdVfPwizMSBKwiPglrVyo+MBXuIigvbY9ZCgFDAA1Kq17tOUyLioBSKW30/YZWDDJZ/F8GfZO1yFMTvdVabD0vcMHqiEcmfnsuK33AbmsAgkdbsWpt7a7EcuVYdOYvxhwCo+6vmWG+RVyhEso/aQjWo7qbdt4t4mGXdJ/byiBb1CcgMxU4/5arVgQHtppvgpT6GX7jez4kkWDfe2hbKjHrsTLuBfTkwc8cYDtTs9XexJbB502uKdTImIK86y66mIePUi1A0i0t7v5ixvt0Btnxc7QNX1vYV155JbIzq6XVr4+81qKqWoDtFwzYIZfoMrsakyy5z8KPt3uK9lcg7NB9vpYFK1XM+uhpndC1ot2JRfVdQvQj7VhQK1W/eLB9NYKCuh"};
+const SEALED={"v":1,"iter":310000,"salt":"wGIBvwnOZFItNyyK9nwmBQ==","iv":"s7YaGmopokqPExbZ","ct":"a8CrUHAWxNICu6KGcKs5QN/yDvDrRcMjLccQ+B15fI1Gb3xLcKHrbT4bITVPzWcVao6TGfx1pQdyWgN+7eHRzE4aZZ6chbtc7cFYNweY2IB7xTjNUuctbG5xlaP7Kdb9msgRvwqAKqkIndZLxqqmcrHy+EQ2g6qo05xp2bErHY3fVz5FKsdZqLSq4BUwdlotavduz+48ulwZE1TZHeFYn9Aoms6RRYNlCEVIW29efVJsg0SAV4UO6Wal85FQUUrdGsjaobJE07wKwYvU67i8gDQb08tyP9NP0AZjuwlhQINBoWtLGgYKFm/ylV/ig9SgSqt+6vcoPnpXwkgRd3t1mpQqvYPgaMjn0QIebsV4Eua5B5LTieY2MEFOz1MN7tp7kFVmjOo4MzPdxL6N+rf86uP+OU7OcxiqvSNY1/YbS8ijGUm7fVJUw1w7CJ61avpFrlGj1KxcQOkNPpw1uxYN+VztYjyOJpH21VfffM9rZOT5zBOOBN2i6e+TYK4YEP+cJ2NPzvZDEtRsarbGbPQu5d6Vfht9udzXrtBg2j1VTzg7vF9neK2089rNz3e9IJbH5fmtkqsJacAW69kM/yfjt8St3YNcUxa2Hf6ewQze8Lor4G7USMxZEkVTBBcD7TdtKXZuJAaSHG8wlpNCNsGcbLsd4oyvJudOKLEX2T2s5rkAtoCzDc+K7qVAQNx4fuiWiejvnpCjsM5JIDA7MrN09DQs2J8="};
 const norm=s=>s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const K={near:['near the estimate','var(--gold)'],moved:['estimate moved','var(--rose)'],beyond:['beyond the estimate','var(--new)']};
@@ -67,17 +72,24 @@ async function open(w){const s=crypto.subtle,base=await s.importKey('raw',new Te
  return JSON.parse(new TextDecoder().decode(await s.decrypt({name:'AES-GCM',iv:u8(SEALED.iv)},key,u8(SEALED.ct))))}
 // Alle erreichbaren Zonen (wie im Board); Zonen ohne Lesung erscheinen ausgegraut
 const ZL={"Eastern Kingdoms": ["Alterac Mountains", "Arathi Highlands", "Badlands", "Blasted Lands", "Burning Steppes", "Deadwind Pass", "Dun Morogh", "Duskwood", "Eastern Plaguelands", "Elwynn Forest", "Hillsbrad Foothills", "Loch Modan", "Redridge Mountains", "Searing Gorge", "Silverpine Forest", "Stranglethorn Vale", "Swamp of Sorrows", "The Hinterlands", "Tirisfal Glades", "Western Plaguelands", "Westfall", "Wetlands"], "Kalimdor": ["Ashenvale", "Azshara", "Darkshore", "Desolace", "Durotar", "Dustwallow Marsh", "Felwood", "Feralas", "Moonglade", "Mulgore", "Silithus", "Stonetalon Mountains", "Tanaris", "Teldrassil", "The Barrens", "Thousand Needles", "Un'Goro Crater", "Winterspring"]};
-let ROWS=[],SORT='cont';
-function render(){const all=[];for(const[c,zs]of Object.entries(ZL))for(const z of zs){const rs=ROWS.filter(r=>r.z===z);if(rs.length)rs.forEach(r=>all.push({c,z,r}));else all.push({c,z,r:null})}
- ROWS.filter(r=>!all.some(a=>a.r===r)).forEach(r=>all.push({c:'',z:r.z,r}));
+let ROWS={},SORT='cont',MODE='ley';
+// Kraeuter und arkane Ressourcen, die eine Linie anzeigen koennten (wie im Board)
+const SIGNS={"herb": {"Mageroyal": ["Westfall", "Loch Modan", "Redridge Mountains", "Silverpine Forest", "Darkshore", "The Barrens", "Durotar"], "Fadeleaf": ["Arathi Highlands", "Stranglethorn Vale", "Swamp of Sorrows", "Dustwallow Marsh"], "Dreamfoil": ["Un'Goro Crater", "Felwood", "Azshara", "Silithus", "Burning Steppes", "Blasted Lands", "Western Plaguelands", "Eastern Plaguelands", "Winterspring"], "Mountain Silversage": ["Winterspring", "Azshara", "Un'Goro Crater", "Felwood", "Burning Steppes", "Blasted Lands", "Western Plaguelands", "Silithus"], "Black Lotus": ["Burning Steppes", "Winterspring", "Silithus", "Eastern Plaguelands"]}, "res": {"Arcane Crystal": ["Winterspring", "Un'Goro Crater", "Silithus", "Burning Steppes", "Eastern Plaguelands"], "Moonwell water": ["Teldrassil", "Darkshore", "Moonglade", "Ashenvale", "Feralas", "Desolace"]}};
+const SIGN_Z={herb:{},res:{}};for(const m of['herb','res'])for(const[it,zs]of Object.entries(SIGNS[m]))zs.forEach(z=>(SIGN_Z[m][z]=SIGN_Z[m][z]||[]).push(it));
+function render(){const rows=(ROWS[MODE]||[]),all=[];for(const[c,zs]of Object.entries(ZL))for(const z of zs){const rs=rows.filter(r=>r.z===z);if(rs.length)rs.forEach(r=>all.push({c,z,r}));else all.push({c,z,r:null})}
+ rows.filter(r=>!all.some(a=>a.r===r)).forEach(r=>all.push({c:'',z:r.z,r}));
  const by=SORT==='zone'?(a,b)=>a.z.localeCompare(b.z)||(a.c.localeCompare(b.c)):(a,b)=>a.c.localeCompare(b.c)||a.z.localeCompare(b.z);
  all.sort((a,b)=>by(a,b)||((a.r&&b.r)?a.r.n-b.r.n:0));
- document.querySelector('#t tbody').innerHTML=all.map(({c,z,r})=>{if(!r)return `<tr class="open"><td class="ct">${esc(c)}</td><td>${esc(z)}</td><td class="c">·</td><td class="hide"></td><td class="k">no reading yet</td></tr>`;const k=K[r.k]||K.beyond;return `<tr><td class="ct">${esc(c)}</td><td>${esc(r.z)}${r.s?`<small>${esc(r.s)}</small>`:''}</td><td class="c">${r.x.toFixed(1)}, ${r.y.toFixed(1)}</td><td class="hide">${esc(r.d)}</td><td class="k"><i style="background:rgb(${k[1]})"></i>${k[0]}</td></tr>`}).join('')}
+ document.getElementById('lastcol').textContent=MODE==='ley'?'Against the estimate':MODE==='herb'?'Herb':'Resource';
+ document.querySelector('#t tbody').innerHTML=all.map(({c,z,r})=>{if(!r){const it=MODE==='ley'?null:SIGN_Z[MODE][z];return `<tr class="open"><td class="ct">${esc(c)}</td><td>${esc(z)}</td><td class="c">·</td><td class="hide"></td><td class="k">${it?'sought: '+esc(it.join(', ')):MODE==='ley'?'no reading yet':'no find yet'}</td></tr>`}
+  const last=MODE==='ley'?(()=>{const k=K[r.k]||K.beyond;return `<i style="background:rgb(${k[1]})"></i>${k[0]}`})():esc(r.i||'');
+  return `<tr><td class="ct">${esc(c)}</td><td>${esc(r.z)}${r.s?`<small>${esc(r.s)}</small>`:''}</td><td class="c">${r.x.toFixed(1)}, ${r.y.toFixed(1)}</td><td class="hide">${esc(r.d)}</td><td class="k">${last}</td></tr>`}).join('')}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.getElementById('sort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SORT=b.dataset.s;document.querySelectorAll('#sort button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 const msg=document.getElementById('msg');
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const w=document.getElementById('pw').value;if(!w.trim())return;msg.className='msg';msg.textContent='The seal listens…';
- try{const rows=await open(w);ROWS=rows;render();
-  const sl=document.getElementById('seal');sl.classList.add('open');setTimeout(()=>sl.style.display='none',800);document.getElementById('f').style.display='none';msg.textContent='';const t=document.getElementById('t');t.hidden=false;document.getElementById('sort').hidden=false;document.getElementById('note').hidden=false;requestAnimationFrame(()=>t.classList.add('on'))}
+ try{const rows=await open(w);ROWS=Array.isArray(rows)?{ley:rows,herb:[],res:[]}:rows;render();
+  const sl=document.getElementById('seal');sl.classList.add('open');setTimeout(()=>sl.style.display='none',800);document.getElementById('f').style.display='none';msg.textContent='';const t=document.getElementById('t');t.hidden=false;document.getElementById('sort').hidden=false;document.getElementById('tabs').hidden=false;document.getElementById('note').hidden=false;requestAnimationFrame(()=>t.classList.add('on'))}
  catch(_){msg.className='msg bad';msg.textContent='The seal does not answer to that word.'}});
 </script>
 </body>
