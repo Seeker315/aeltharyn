@@ -125,12 +125,15 @@ const ZONES=[
  ['Kalimdor',[['Teldrassil',-61,41],['Darkshore',-52,28],['Moonglade',-45,29],['Winterspring',-37,30],['Felwood',-47,21],['Ashenvale',-50,13],['Azshara',-29,17],['Stonetalon Mountains',-61,4],['Desolace',-64,-3],['Mulgore',-56,-3],['The Barrens',-44,-5],['Durotar',-33,3],['Dustwallow Marsh',-37,-16],['Thousand Needles',-49,-20],['Feralas',-64,-20],['Un\'Goro Crater',-52,-25],['Tanaris',-38,-32],['Silithus',-63,-33]]]];
 // Echte Lesungen je Region (Stand 04.12.2026, siehe Sammelliste); c = bestaetigte Linien, x = korrigierte Linien (Index in GEST), u = nicht vorhergesagt
 const SAMPLE={
- 'Elwynn Forest':{r:2,c:[0]},'Stranglethorn Vale':{r:2,u:[[45.85,-30.45,42.35,-42.35]]}};
+ 'Elwynn Forest':{r:2,c:[0]},'Stranglethorn Vale':{r:2,u:[[45.85,-30.45,43.0,-40.0]]}};
 const NAMES=[['Ael\'tharyn Leywielder',4]];
 
 const RZ=5.5*Math.PI/180,CR=Math.cos(RZ);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const Z=[];ZONES.forEach(([cont,list])=>list.forEach(([n,lo,la])=>{const v=gll(lo,la),cr=[];GEST.forEach((L,i)=>{for(let k=0;k<L.p.length;k+=3)if(dot([L.p[k],L.p[k+1],L.p[k+2]],v)>CR){cr.push(i);break}});const s=SAMPLE[n]||{};Z.push({n,cont,lo,la,v,cr,r:s.r||0,c:s.c||[],x:s.x||[],u:s.u||[]})}));
+// Grobe Zonenflaechen gelesener Regionen (lon/lat-Ecken, aus Zonenkarte umgerechnet), nur auf Land gezeichnet
+const ZBOX={'Elwynn Forest':[[37.7,-16],[48.8,-16.1],[49,-24.2],[37.9,-24.1]],'Stranglethorn Vale':[[37.3,-28.7],[49.1,-28.8],[49.5,-45.6],[37.7,-45.5]]};
+Z.forEach(z=>{const b=ZBOX[z.n];if(!b||!z.r)return;z.box=[];for(let e=0;e<4;e++){const [a1,b1]=b[e],[a2,b2]=b[(e+1)%4];for(let k=0;k<8;k++){const t=k/8;z.box.push(gll(a1+(a2-a1)*t,b1+(b2-b1)*t))}}});
 const T={pred:0,read:0,c:0,x:0,u:0};Z.forEach(z=>{T.pred+=z.cr.length;T.read+=z.r;T.c+=z.c.length;T.x+=z.x.length;T.u+=z.u.length});
 
 // Drehung um die Achse a (Einheitsvektor) um den Winkel w
@@ -164,7 +167,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
  for(const F of GFIB){const q=F.p.map(P);if(q[2][2]<=0.03)continue;const sh=.55+.45*Math.sin(t*F.f+F.ph);g.strokeStyle=`rgba(${F.c},${((.025+.05*sh)*Math.min(1,q[2][2]*1.6)).toFixed(3)})`;g.lineWidth=F.w;g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let k=1;k<q.length;k++)g.lineTo(q[k][0],q[k][1]);g.stroke()}
  // gelesene Regionen als weicher Schein (nur Gegend, keine Stelle)
- for(const z of Z){const k=ease((t-z.at)/1.2);if(k<=0&&z!==focus)continue;const q=P(z.v);if(q[2]<=0)continue;const rr=R*Math.sin(RZ)*1.15,a=Math.min(1,q[2]*2),br=.85+.15*Math.sin(t*1.3+z.lo);glow(q[0],q[1],rr,z===focus?'200,200,255':'150,140,255',(z===focus?.22:.11*k*br)*a);
+ for(const z of Z){const k=ease((t-z.at)/1.2);if(k<=0&&z!==focus)continue;const q=P(z.v);if(q[2]<=0)continue;const rr=R*Math.sin(RZ)*1.15,a=Math.min(1,q[2]*2),br=.85+.15*Math.sin(t*1.3+z.lo);if(z.box){const bp=z.box.map(P);if(bp.some(w=>w[2]>0)){g.save();g.beginPath();for(const poly of GLAND){const pts=poly.map(P);if(pts.every(w=>w[2]<0))continue;pts.forEach((w,i)=>{let x=w[0],y=w[1];if(w[2]<0){const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;x=cx+dx/l*R;y=cy+dy/l*R}i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.clip();const al=(z===focus?.34:.2*k*br)*a;g.beginPath();bp.forEach((w,i)=>i?g.lineTo(w[0],w[1]):g.moveTo(w[0],w[1]));g.closePath();g.fillStyle=`rgba(${z===focus?'200,200,255':'150,140,255'},${al.toFixed(3)})`;g.fill();g.strokeStyle=`rgba(200,190,255,${(al*1.6).toFixed(3)})`;g.lineWidth=1.2;g.setLineDash([4,4]);g.stroke();g.setLineDash([]);g.restore()}}else glow(q[0],q[1],rr,z===focus?'200,200,255':'150,140,255',(z===focus?.22:.11*k*br)*a);
   const f=t-z.at;if(f>0&&f<2.2){const u=f/2.2;g.strokeStyle=`rgba(220,215,255,${(.55*(1-u)*a).toFixed(3)})`;g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],rr*(.3+1.1*u),0,7);g.stroke();glow(q[0],q[1],rr*.6,'235,230,255',.35*(1-u)*a)}}
  g.restore();g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();g.globalCompositeOperation='lighter';
  const motes=[];const stroke=(pts,col,base,dash,wide,mo)=>{let seg=[];const segs=[];for(const p of pts){const q=P(p);if(q[2]>0.02)seg.push(q);else if(seg.length){segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);
