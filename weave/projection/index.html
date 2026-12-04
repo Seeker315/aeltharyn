@@ -605,7 +605,8 @@ const SHORT=["At first there is nothing, only what could be. Each faint point is
 const TOT=SC.slice(0,-1).reduce((s,c)=>s+c.d,0);
 let si=-1,sT=0,dT=0,dPaused=false;
 const chap=$('#chap');chap.innerHTML=SC.slice(0,-1).map((c,i)=>`<span data-i="${i}">${c.h}</span>`).join(' · ');
-function showScene(i){si=i;sT=0;const c=SC[i];document.body.classList.toggle('fin',i===SC.length-1);setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();if(typeof voiceShow==='function')voiceShow(i);
+var maxSi=-1;
+function showScene(i){si=i;sT=0;if(i>maxSi)maxSi=i;const c=SC[i];document.body.classList.toggle('fin',i===SC.length-1);setTimeout(()=>{navSync();if(i===SC.length-1)markSeen()},0);if(c.ev)c.ev.forEach(e=>e.done=false);const box=$('#dcap');box.classList.add('off');setTimeout(()=>{$('#dk').textContent=c.k;$('#dh').textContent=c.h;$('#dp').textContent=c.p;box.classList.remove('off')},450);PLACE_SC=i;c.a();if(typeof voiceShow==='function')voiceShow(i);
  chap.querySelectorAll('span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''})}
 function restart(){GLB.on=0;setZoom(2);fadeA=0;flatRate=1.6;splitV=true;waveGain=1;netherGain=1.5;rings=[];setup();setTh(1.1);setDisc(.2);flatTarget=1;cam.pitch=.75;tweens=[];hl=null;dT=0;showScene(0)}
 // Grundtempo: 1x im Menue = pace 2 (doppelt so schnell wie urspruenglich)
@@ -827,7 +828,9 @@ if(SHOW)setShow(true);
 
 // Kapitelmenue: springt direkt zu einem Kapitel. Vorfuehrmodus und wer alles gesehen hat: alle Kapitel; sonst bis zum aktuellen.
 const CH=$('#chapters');
-function chBuild(){const items=[-1,...SC.slice(0,SC.length-1).map((_,i)=>i)];CH.innerHTML=items.map(i=>`<button role="menuitem" data-i="${i}"${(PRE>0?i<0:i===si)?' aria-current="true"':''}${(SHOW||seenAll||i<=si)?'':' disabled'}><b>${i<0?'':ROM[i]}</b><span></span></button>`).join('');
+// Kapitelmenue: nur Kapitel, die man schon durchlaufen hat (oder alles, wer die Projektion schon einmal bis zum Ende gesehen hat)
+const chOpen=i=>{let end=false;try{end=localStorage.getItem('rheographySeen')==='1'}catch(e){}return end||i<=maxSi};
+function chBuild(){const items=[-1,...SC.slice(0,SC.length-1).map((_,i)=>i)];CH.innerHTML=items.map(i=>`<button role="menuitem" data-i="${i}"${(PRE>0?i<0:i===si)?' aria-current="true"':''}${(chOpen(i))?'':' disabled'}><b>${i<0?'':ROM[i]}</b><span></span></button>`).join('');
  [...CH.children].forEach(b=>{const i=+b.dataset.i;b.querySelector('span').textContent=i<0?'Prologue':SC[i].h})}
 function chToggle(v){const open=v===undefined?CH.hidden:v;if(open)chBuild();CH.hidden=!open;$('#gMenu').setAttribute('aria-expanded',open);if(open)poke()}
 CH.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;chToggle(false);const i=+b.dataset.i;if(i<0)restartPre();else goTo(i)});
