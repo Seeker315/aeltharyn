@@ -16,12 +16,12 @@ body{margin:0;color:var(--ink);font:18px/1.5 "Cormorant Garamond",Georgia,serif;
 h1{font:600 clamp(30px,5.4vw,54px)/1.05 Cinzel,serif;margin:10px 0 6px;letter-spacing:.02em;color:#f3ead2;text-shadow:0 0 28px rgba(150,140,255,.25)}
 h2{font:600 15px/1.2 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(var(--blue),.9);margin:0 0 12px}
 .lede{max-width:64ch;color:var(--soft);font-size:19px;margin:0}
-.sample{margin:18px 0 0;padding:10px 14px;border:1px dashed rgba(var(--rose),.5);border-radius:8px;color:rgba(var(--rose),.95);font-style:italic;font-size:16px;max-width:64ch}
+.sample{margin:18px 0 0;padding:10px 14px;border:1px dashed rgba(var(--rose),.5);border-radius:0;color:rgba(var(--rose),.95);font-style:italic;font-size:16px;max-width:64ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .globe{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;cursor:grab}
 .globe:active{cursor:grabbing}
-.globe button{position:absolute;right:8px;top:8px;font:600 12px Cinzel,serif;letter-spacing:.12em;color:rgb(var(--blue));background:rgba(10,10,30,.7);border:1px solid var(--rule);border-radius:6px;padding:8px 12px;cursor:pointer}
+.globe button{position:absolute;right:8px;top:8px;font:600 12px Cinzel,serif;letter-spacing:.12em;color:rgb(var(--blue));background:rgba(10,10,30,.7);border:1px solid var(--rule);border-radius:0;padding:8px 12px;cursor:pointer}
 .globe canvas{width:100%;height:100%;display:block}
 .hint{text-align:center;color:var(--dim);font-style:italic;font-size:14px;margin-top:4px}
 .rp{font:italic 14px "Cormorant Garamond",Georgia,serif;color:rgb(var(--blue));background:none;border:0;border-bottom:1px solid rgba(var(--blue),.4);cursor:pointer;padding:0;margin-left:6px}
@@ -30,13 +30,13 @@ h2{font:600 15px/1.2 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;
 .legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{display:inline-block;width:20px;height:3px;border-radius:2px}
 .tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
-.tally div{border:1px solid var(--rule);border-radius:10px;padding:10px 8px;text-align:center;background:rgba(20,20,50,.45)}
+.tally div{border:1px solid var(--rule);border-radius:0;padding:10px 8px;text-align:center;background:rgba(20,20,50,.45)}
 .tally b{display:block;font:600 30px/1.1 Cinzel,serif}
 .tally small{font-size:13.5px;color:var(--soft);letter-spacing:.04em}
 .bar{height:6px;border-radius:3px;background:rgba(var(--est),.16);overflow:hidden;display:flex;margin:-8px 0 22px}
 .bar i{display:block;height:100%}
 .zones{list-style:none;margin:0 0 6px;padding:0}
-.zones li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 10px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:6px}
+.zones li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 10px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:0}
 .zones li:hover,.zones li.on{background:rgba(150,140,255,.08)}
 .zones .n{font-weight:600;font-size:18px}
 .zones .s{font-style:italic;font-size:15.5px;color:var(--soft);text-align:right}
@@ -169,10 +169,9 @@ const ZONES=[
  ['Kalimdor',[['Teldrassil',-61,41],['Darkshore',-52,28],['Moonglade',-45,29],['Winterspring',-37,30],['Felwood',-47,21],['Ashenvale',-50,13],['Azshara',-29,17],['Stonetalon Mountains',-61,4],['Desolace',-64,-3],['Mulgore',-56,-3],['The Barrens',-44,-5],['Durotar',-33,3],['Dustwallow Marsh',-37,-16],['Thousand Needles',-49,-20],['Feralas',-64,-20],['Un\'Goro Crater',-52,-25],['Tanaris',-38,-32],['Silithus',-63,-33]]]];
 // Echte Lesungen je Region (Stand 04.12.2026, siehe Sammelliste); c = bestaetigte Linien, x = korrigierte Linien (Index in GEST), u = nicht vorhergesagt
 const SAMPLE={
- 'Elwynn Forest':{r:2,c:[0]},'Duskwood':{r:2,c:[1],u:[null]},'Stranglethorn Vale':{r:2,u:[[42.2,-43.0,48.6,-26.64]]}};
+ 'Elwynn Forest':{r:2,c:[0]},'Duskwood':{r:2,c:[1],u:[null]}};
 // u = Lesung abseits der Schaetzung; mit Strecke [lon1,lat1,lon2,lat2] wird eine Vermutung gezeichnet, null = Einzelfund ohne eigene Linie
-// Stranglethorn: beide Suedlesungen liegen auf einer Spur, die nach Norden auf Karazhan zulaeuft (Vermutung, keine Rechnung)
-const NAMES=[['Ael\'tharyn Leywielder',6]];
+const NAMES=[['Ael\'tharyn Leywielder',4]];
 
 const RZ=5.5*Math.PI/180,CR=Math.cos(RZ);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];

@@ -17,12 +17,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'EB Garamond',Georgia,serif;overflow-x:clip}
 .wrap{max-width:1200px;margin:0 auto;padding:20px max(4vw,14px) 40px}
 h1{font:700 clamp(30px,4.5vw,46px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 12px}
-.fig{position:relative;height:min(76vh,780px);min-height:380px;border-radius:8px;overflow:hidden;background:#000}
+.fig{position:relative;height:min(76vh,780px);min-height:380px;border-radius:0;overflow:hidden;background:#000}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .cap{position:absolute;left:14px;bottom:12px;right:14px;color:#cfd8e3;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000}
 .bar{display:flex;gap:10px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
 .bar input[type=range]{flex:1 1 280px;accent-color:var(--acc);min-height:40px}
-button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .note{font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
 .sub{margin:-4px 0 14px;color:var(--mute)}
-.dcap{min-height:150px;margin:0 0 10px;padding:14px 20px 12px;border-radius:8px;background:#0d1119;color:#e3e8f2;transition:opacity .7s ease,transform .7s ease}
+.dcap{min-height:150px;margin:0 0 10px;padding:14px 20px 12px;border-radius:0;background:#0d1119;color:#e3e8f2;transition:opacity .7s ease,transform .7s ease}
 .dcap.off{opacity:0;transform:translateY(8px)}
 .drow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.drow .dbar{flex:1 1 200px;margin-top:0}.dsm{min-height:34px;padding:0 10px;font-size:14px;border-color:rgba(200,190,255,.45);color:#dcd6ff}.dsm[aria-pressed=true]{background:#a993ff;color:#0b0d14;border-color:#a993ff}.dlbl{font-size:13px;color:#9a93c4;margin-left:6px}
 .dbar{height:3px;margin-top:12px;border-radius:2px;background:rgba(169,147,255,.15);overflow:hidden}#dbarI{height:100%;width:0;background:#a993ff}
@@ -90,11 +90,11 @@ body.ui #glyphs{opacity:1}
 body.show #glyphs{display:none}
 body.show.ui #glyphs{display:flex}
 #glyphs button{min-height:40px;min-width:40px;padding:0 9px;border:1px solid rgba(185,163,255,.35);border-radius:50%;background:rgba(10,8,20,.55);color:#d9d0ff;font:500 18px/1 'Cormorant Garamond',Georgia,serif}
-#glyphs button#gPace{border-radius:20px;font-size:15px}
+#glyphs button#gPace{border-radius:0;font-size:15px}
 #glyphs button[aria-pressed=true]{background:rgba(169,147,255,.85);color:#0b0d14}
 #glyphs button:disabled{opacity:.3}
-#chapters{position:absolute;right:14px;bottom:64px;z-index:5;max-height:min(70vh,560px);overflow:auto;padding:8px;border:1px solid rgba(185,163,255,.3);border-radius:10px;background:rgba(8,7,16,.92);min-width:min(320px,86vw)}
-#chapters button{display:flex;gap:10px;width:100%;min-height:40px;align-items:center;padding:4px 10px;border:0;border-radius:6px;background:none;color:#d9d0ff;font:16px 'EB Garamond',Georgia,serif;text-align:left;cursor:pointer}
+#chapters{position:absolute;right:14px;bottom:64px;z-index:5;max-height:min(70vh,560px);overflow:auto;padding:8px;border:1px solid rgba(185,163,255,.3);border-radius:0;background:rgba(8,7,16,.92);min-width:min(320px,86vw)}
+#chapters button{display:flex;gap:10px;width:100%;min-height:40px;align-items:center;padding:4px 10px;border:0;border-radius:0;background:none;color:#d9d0ff;font:16px 'EB Garamond',Georgia,serif;text-align:left;cursor:pointer}
 #chapters button b{font:600 13px 'Cormorant Garamond',Georgia,serif;letter-spacing:.12em;color:#a99bd9;min-width:44px}
 #chapters button:hover,#chapters button:focus-visible{background:rgba(169,147,255,.18)}
 #chapters button[aria-current=true]{background:rgba(169,147,255,.3)}
@@ -107,7 +107,7 @@ body.show #ooc{display:none}
 /* Selbermachen: wieder eine lesbare Seite mit Werkzeugen */
 body.proj.play{overflow:auto}
 body.proj.play .wrap{height:auto;padding:16px max(4vw,14px) 40px;max-width:1200px}
-body.proj.play .fig{height:min(72vh,760px);border-radius:8px}
+body.proj.play .fig{height:min(72vh,760px);border-radius:0}
 body.proj.play .fig canvas{inset:0;height:100%}
 body.proj.play .dcap{display:block!important;background:transparent;padding:6px 0 4px;min-height:0}
 body.proj.play #playHead{display:flex!important}
@@ -125,7 +125,7 @@ body.proj .fig canvas{height:calc(100% - var(--cb) - min(9vh,64px)*1.75 - 92px)!
 #vcta{display:none;margin:16px auto 0;pointer-events:auto}
 body.fin #vcta{display:block;animation:ctaIn 1.6s ease both}
 @keyframes ctaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#vcta a.cta{display:inline-block;font:600 13px/1 'Cinzel','Cormorant Garamond',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#ffe096;text-decoration:none;border:1px solid rgba(255,224,150,.5);border-radius:8px;padding:12px 20px;background:rgba(10,10,30,.7);box-shadow:0 0 24px rgba(255,224,150,.12)}
+#vcta a.cta{display:inline-block;font:600 13px/1 'Cinzel','Cormorant Garamond',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#ffe096;text-decoration:none;border:1px solid rgba(255,224,150,.5);border-radius:0;padding:12px 20px;background:rgba(10,10,30,.7);box-shadow:0 0 24px rgba(255,224,150,.12)}
 #vcta .fmt{margin:0 0 14px;font:15px/1.4 'EB Garamond',Georgia,serif;color:#b9b2d8;text-shadow:0 0 8px #000}#vcta .fmt b{font-weight:500;color:#efe9ff;letter-spacing:.04em}
 #vcta a.cta:hover{background:rgba(255,224,150,.12)}
 #vcta small{display:block;margin-top:9px;font:italic 15px/1.4 'Cormorant Garamond','EB Garamond',Georgia,serif;color:#b9b2d8;text-shadow:0 0 8px #000}
