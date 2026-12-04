@@ -62,7 +62,6 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--rule);text-al
 <div class="kicker">The Leyline Rheography Project</div>
 <h1>The Board of Readings</h1>
 <p class="lede">Here the reckoning meets the ground. Every reading sent to me is weighed against the calculated course. Where the two agree, the line brightens. Where they do not, the line is moved, and its old course remains as a shadow, so that none of us forgets where we were wrong.</p>
-<p class="sample">An example only. The readings and names on this board are invented, to show how it will look once the first letters arrive.</p>
 
 <div class="grid">
  <div>
@@ -124,12 +123,10 @@ const GMAEL=gll(-0.54,1.44);
 const ZONES=[
  ['Eastern Kingdoms',[['Tirisfal Glades',36,29],['Silverpine Forest',33,17],['Alterac Mountains',42,20],['Hillsbrad Foothills',43,12],['Western Plaguelands',47,29],['Eastern Plaguelands',57,31],['Arathi Highlands',51,14],['The Hinterlands',58,22],['Wetlands',50,3],['Dun Morogh',45,-5],['Loch Modan',54,-5],['Searing Gorge',48,-12],['Badlands',56,-12],['Burning Steppes',49,-17],['Elwynn Forest',44,-21],['Redridge Mountains',52,-19],['Westfall',39,-25],['Duskwood',45,-27],['Deadwind Pass',49,-27],['Swamp of Sorrows',55,-26],['Blasted Lands',56,-31],['Stranglethorn Vale',44,-38]]],
  ['Kalimdor',[['Teldrassil',-61,41],['Darkshore',-52,28],['Moonglade',-45,29],['Winterspring',-37,30],['Felwood',-47,21],['Ashenvale',-50,13],['Azshara',-29,17],['Stonetalon Mountains',-61,4],['Desolace',-64,-3],['Mulgore',-56,-3],['The Barrens',-44,-5],['Durotar',-33,3],['Dustwallow Marsh',-37,-16],['Thousand Needles',-49,-20],['Feralas',-64,-20],['Un\'Goro Crater',-52,-25],['Tanaris',-38,-32],['Silithus',-63,-33]]]];
-// Beispiel: Lesungen je Region; c = bestaetigte Linien, x = korrigierte Linien (Index in GEST), u = nicht vorhergesagt
+// Echte Lesungen je Region (Stand 04.12.2026, siehe Sammelliste); c = bestaetigte Linien, x = korrigierte Linien (Index in GEST), u = nicht vorhergesagt
 const SAMPLE={
- 'Elwynn Forest':{r:3,c:[0,1]},'Deadwind Pass':{r:2,c:[0,1]},'Redridge Mountains':{r:2,c:[0]},'Duskwood':{r:1,x:[2]},
- 'Alterac Mountains':{r:2,c:[3],x:[4]},'Westfall':{r:1,u:[[36,-22,42,-28]]},
- 'Ashenvale':{r:2,c:[22,24]},'Darkshore':{r:1,c:[18]},'Desolace':{r:1,x:[31]}};
-const NAMES=[['Ilyra Dawnquill',4],['Thandor Ashmantle',3],['Velenna Starwhisper',3],['Corvin Hale',2],['Mirae Sunstrand',2],['Odric Fenmoor',1]];
+ 'Elwynn Forest':{r:2,c:[0]},'Stranglethorn Vale':{r:2,u:[[45.85,-30.45,42.35,-42.35]]}};
+const NAMES=[['Ael\'tharyn Leywielder',4]];
 
 const RZ=5.5*Math.PI/180,CR=Math.cos(RZ);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
