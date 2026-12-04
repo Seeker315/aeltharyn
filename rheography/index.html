@@ -251,7 +251,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 box.addEventListener('pointerdown',e=>{auto=false;tLo=null;drag={x:e.clientX,y:e.clientY,lo:cLo,la:cLa};box.setPointerCapture(e.pointerId)});
-box.addEventListener('pointermove',e=>{if(!drag)return;const R=Math.min(W,H)*.46*zm,k=57.3/R;cLo=drag.lo-(e.clientX-drag.x)*k;cLa=Math.max(-60,Math.min(70,drag.la+(e.clientY-drag.y)*k))});
+box.addEventListener('pointermove',e=>{if(!drag)return;const R=Math.min(W,H)*.46*zm,k=57.3/R;cLo=Math.max(-75,Math.min(80,drag.lo-(e.clientX-drag.x)*k));cLa=Math.max(-60,Math.min(70,drag.la+(e.clientY-drag.y)*k))});
 addEventListener('pointerup',()=>drag=null);
 
 // ---- Zeichen im Boden: Kraeuter und arkane Ressourcen, die eine Linie anzeigen koennten (Fundorte nach Classic, in Forever noch zu pruefen) ----
