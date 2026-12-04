@@ -732,7 +732,7 @@ function drawGlobe(dt){if(!dPaused)GLB.t+=dt*pace;g.setTransform(DPR,0,0,DPR,0,0
   g.globalCompositeOperation='lighter'}
  // Legende
  if((GLB.cand>0||GLB.est>0)&&PRE<=0){g.globalCompositeOperation='source-over';g.font="italic 14px 'Cormorant Garamond','EB Garamond',Georgia,serif";g.textAlign='left';const lx=16,ly=24;
-  const it=[['255,224,150','Known knot',0],['150,226,210','Highborne ruin',1],['240,196,160','Mage tower',1],['186,200,250','Moonwell (a question)',1],['220,186,240','Stone circle',1]];if(GLB.est>0)it.push(['232,230,255','Calculated course, 30 November',2]);
+  const it=[['255,224,150','Known knot',0],['150,226,210','Highborne ruin',1],['240,196,160','Mage tower',1],['186,200,250','Moonwell (a question)',1],['220,186,240','Stone circle',1]];if(GLB.est>0)it.push(['232,230,255','Calculated course',2]);
   it.forEach(([c,t,k],i)=>{const y=ly+i*18;g.fillStyle=`rgba(${c},.9)`;g.strokeStyle=`rgba(${c},.9)`;g.lineWidth=.9;if(k===0){g.beginPath();g.arc(lx+5,y-4,4.5,0,7);g.stroke();g.beginPath();g.arc(lx+5,y-4,1.6,0,7);g.fill()}else if(k===1){g.beginPath();g.arc(lx+5,y-4,4,0,7);g.stroke()}else{g.lineWidth=1.5;g.beginPath();g.moveTo(lx-1,y-4);g.lineTo(lx+12,y-4);g.stroke()}g.fillStyle='rgba(222,214,196,.78)';g.fillText(t,lx+20,y)})}
  g.globalCompositeOperation='source-over';g.globalAlpha=1}
 
