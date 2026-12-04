@@ -677,10 +677,11 @@ const GFIB=[];{let sd=1234567;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;retu
  for(let i=0;i<620;i++){const u=rnd()*2-1,ph=rnd()*6.283,r=Math.sqrt(1-u*u),v=[r*Math.cos(ph),u,r*Math.sin(ph)];let a=[rnd()-.5,rnd()-.5,rnd()-.5];const dt=a[0]*v[0]+a[1]*v[1]+a[2]*v[2];a=a.map((x,k)=>x-dt*v[k]);const al=Math.hypot(...a);a=a.map(x=>x/al);
   const L=(5+rnd()*12)*Math.PI/180,bend=(rnd()-.5)*.25,p=[];for(let k=0;k<6;k++){const s=-L/2+L*k/5,c=Math.cos(s),sn=Math.sin(s),w=v.map((x,j)=>x*c+a[j]*sn+bend*Math.sin(k/5*Math.PI)*0);p.push(w)}
   GFIB.push({p,m:v,f:.3+rnd()*.9,ph:rnd()*6.283,w:.5+rnd()*.7,c:rnd()<.75?'170,160,255':'150,200,235'})}}
+GFIB.length=0; // Weave-Faeden auf der Kugel abgeschaltet (wirkten wie Kratzer, Seeker 04.12.)
 GNODES.forEach(o=>{if(!['The Sunwell','Dalaran','Karazhan'].includes(o.n))o.d='n'});
 const GMAEL=gll(-0.54,1.44);
 function drawGlobe(dt){if(!dPaused)GLB.t+=dt*pace;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';
- GLB.pf=(GLB.pf||0)+((PRE>0?1:0)-(GLB.pf||0))*.04;const vis=GLB.vis;if(vis<=0.001)return;const R=Math.min(W,H)*.42*(.92+.08*vis)*(1-.2*GLB.pf),cx=W/2,cy=H/2+R*.24*GLB.pf,L=(2+36*Math.sin(GLB.t*.11))*Math.PI/180,T=20*Math.PI/180,cL=Math.cos(L),sL=Math.sin(L),cT=Math.cos(T),sT=Math.sin(T);
+ GLB.pf=(GLB.pf||0)+((PRE>0?1:0)-(GLB.pf||0))*.04;const vis=GLB.vis;if(vis<=0.001)return;const R=Math.min(W,H)*.42*(.92+.08*vis)*(1-.2*GLB.pf),cx=W/2,cy=H/2+R*.24*GLB.pf,L=(2+36*Math.sin(GLB.t*.11))*Math.PI/180,T=6*Math.PI/180,cL=Math.cos(L),sL=Math.sin(L),cT=Math.cos(T),sT=Math.sin(T);
  const P=v=>{const x=v[0]*cL-v[2]*sL,z1=v[0]*sL+v[2]*cL,y=v[1]*cT-z1*sT,z=v[1]*sT+z1*cT;return[cx+x*R,cy-y*R,z]};
  g.globalAlpha=vis;
  // Kugel und Rand
