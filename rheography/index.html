@@ -89,6 +89,12 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
 .grid>div:last-child{width:min(820px,100%)}
 .tally{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:560px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:0;justify-content:center;margin:22px 0 0;flex-wrap:wrap}
+.tabs button{font:600 12px/1 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);background:rgba(10,10,30,.6);border:1px solid var(--rule);margin-left:-1px;padding:11px 18px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:rgb(var(--gold));border-color:rgba(var(--gold),.5);position:relative;z-index:1}
+.zones li.sought .s{font-style:italic}
+.zones li.sought{opacity:.55}
+.signnote{color:var(--soft);font-size:16px;margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -97,11 +103,13 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
 <h1>The Board of Readings</h1>
 <p class="lede">What you see is a first estimate, drawn from the knots we know and the places I have glimpsed. Every reading taken anywhere in the world adds a point, and the more points we gather, the less of these lines is guesswork. Where a reading falls near the estimate, the line brightens. Where it does not, the estimate gives way.</p>
 
+<div class="tabs" id="tabs" role="tablist"><button data-m="ley" aria-pressed="true">Ley lines</button><button data-m="herb" aria-pressed="false">Herbs</button><button data-m="res" aria-pressed="false">Arcane resources</button></div>
+
 <div class="grid">
  <div>
   <div class="globe" id="globe"><canvas id="cv"></canvas><button id="whole" hidden>Whole world</button></div>
   <div class="hint">Drag to turn the world. Choose a region to bring it before you. <button id="replay" class="rp">Replay the readings</button></div>
-  <div class="legend">
+  <div class="legend" id="legend">
    <span><i style="background:rgba(var(--est),.75)"></i>Estimate, not yet read</span>
    <span><i style="background:rgb(var(--gold))"></i>Near the estimate</span>
    <span><i style="background:rgb(var(--rose))"></i>Estimate moved</span>
@@ -109,7 +117,7 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
   </div>
  </div>
  <div>
-  <h2>Points gathered</h2>
+  <h2 id="ptitle">Points gathered</h2>
   <div class="tally" id="tally"></div>
   <div class="bar" id="bar"></div>
   <h2>By region</h2>
@@ -234,6 +242,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  for(const o of GNODES){const q=P(o.v);if(q[2]<=0)continue;const a=Math.min(1,q[2]*2.2)*ease(t/2.5),s=(o.s===2?1:o.s===1?.6:.35)*(1+.18*Math.sin(t*1.7+o.lo)),gk=0;glow(q[0],q[1],16*s,'255,224,150',.3*a*s);glow(q[0],q[1],4,'255,250,235',.5*a*s)}
  g.restore();g.globalCompositeOperation='source-over';g.globalAlpha=1;
  const lab=(x,y,tx,a,col)=>{g.font="italic 15px 'Cormorant Garamond',Georgia,serif";const tw=g.measureText(tx).width,right=x+12+tw>W-4;g.textAlign=right?'right':'left';x=right?x-12:x+12;g.fillStyle=`rgba(0,0,0,${(a*.7).toFixed(2)})`;g.fillText(tx,x+1,y+5);g.fillStyle=`rgba(${col},${a.toFixed(2)})`;g.fillText(tx,x,y+4)};
+ if(MODE!=='ley'){const col=MODE==='herb'?'170,222,140':'206,176,255';for(const z of Z){const k=SIGN_Z[MODE][z.n];if(!k)continue;const q=P(z.v);if(q[2]<=0.05)continue;const a=Math.min(1,q[2]*2.2),rr=(3+2.2*k.length)*Math.min(1.6,zm);glow(q[0],q[1],rr*3,col,.18*a);g.strokeStyle=`rgba(${col},${(.75*a).toFixed(2)})`;g.lineWidth=1.2;g.setLineDash([3,3]);g.beginPath();g.arc(q[0],q[1],rr,0,7);g.stroke();g.setLineDash([])}}
  for(const o of GNODES){if(!['The Sunwell','Dalaran','Karazhan'].includes(o.n))continue;const q=P(o.v);if(q[2]>0.05)lab(q[0],q[1],o.n,.85*Math.min(1,q[2]*2.2),'255,224,150')}
  if(focus){const q=P(focus.v);if(q[2]>0.05){g.font="italic 500 17px 'Cormorant Garamond',Georgia,serif";g.textAlign='center';g.fillStyle='rgba(0,0,0,.6)';g.fillText(focus.n,q[0]+1,q[1]-R*Math.sin(RZ)-7);g.fillStyle='rgba(239,233,255,.95)';g.fillText(focus.n,q[0],q[1]-R*Math.sin(RZ)-8)}}
  requestAnimationFrame(frame)}
@@ -242,10 +251,15 @@ box.addEventListener('pointerdown',e=>{auto=false;tLo=null;drag={x:e.clientX,y:e
 box.addEventListener('pointermove',e=>{if(!drag)return;const R=Math.min(W,H)*.46*zm,k=57.3/R;cLo=drag.lo-(e.clientX-drag.x)*k;cLa=Math.max(-60,Math.min(70,drag.la+(e.clientY-drag.y)*k))});
 addEventListener('pointerup',()=>drag=null);
 
+// ---- Zeichen im Boden: Kraeuter und arkane Ressourcen, die eine Linie anzeigen koennten (Fundorte nach Classic, in Forever noch zu pruefen) ----
+const SIGNS={"herb": {"Mageroyal": ["Westfall", "Loch Modan", "Redridge Mountains", "Silverpine Forest", "Darkshore", "The Barrens", "Durotar"], "Fadeleaf": ["Arathi Highlands", "Stranglethorn Vale", "Swamp of Sorrows", "Dustwallow Marsh"], "Dreamfoil": ["Un'Goro Crater", "Felwood", "Azshara", "Silithus", "Burning Steppes", "Blasted Lands", "Western Plaguelands", "Eastern Plaguelands", "Winterspring"], "Mountain Silversage": ["Winterspring", "Azshara", "Un'Goro Crater", "Felwood", "Burning Steppes", "Blasted Lands", "Western Plaguelands", "Silithus"], "Black Lotus": ["Burning Steppes", "Winterspring", "Silithus", "Eastern Plaguelands"]}, "res": {"Arcane Crystal": ["Winterspring", "Un'Goro Crater", "Silithus", "Burning Steppes", "Eastern Plaguelands"], "Moonwell water": ["Teldrassil", "Darkshore", "Moonglade", "Ashenvale", "Feralas", "Desolace"]}};
+const SIGN_Z={herb:{},res:{}};for(const m of['herb','res'])for(const[it,zs]of Object.entries(SIGNS[m]))zs.forEach(z=>(SIGN_Z[m][z]=SIGN_Z[m][z]||[]).push(it));
+const SIGN_REP={herb:[],res:[]};// gemeldete Funde (Zone, Ding), sobald Briefe eintreffen
+let MODE='ley';
 // ---- Tafel ----
 const pct=n=>(100*n/Math.max(1,T.pred)).toFixed(1)+'%';
 const tallyEl=document.getElementById('tally'),barEl=document.getElementById('bar');let lastN=-1;
-function tally(){const A=Z.filter(z=>t>=z.at+.6),n=A.length;if(n===lastN)return;lastN=n;const S={pred:T.pred,read:0,c:0,x:0,u:0};A.forEach(z=>{S.read+=z.r;S.c+=z.c.length;S.x+=z.x.length;S.u+=z.u.length});
+function tally(){if(MODE!=='ley')return;const A=Z.filter(z=>t>=z.at+.6),n=A.length;if(n===lastN)return;lastN=n;const S={pred:T.pred,read:0,c:0,x:0,u:0};A.forEach(z=>{S.read+=z.r;S.c+=z.c.length;S.x+=z.x.length;S.u+=z.u.length});
  tallyEl.innerHTML=[[S.read,'points gathered','rgb(var(--blue))'],[S.c,'near the estimate','rgb(var(--gold))'],[S.u,'beyond the estimate','rgb(var(--new))'],[S.x,'estimate moved','rgb(var(--rose))']].map(([n,l,c])=>`<div><b style="color:${c}">${n}</b><small>${l}</small></div>`).join('');
  barEl.innerHTML=`<i style="width:${pct(S.c)};background:rgb(var(--gold))"></i><i style="width:${pct(S.x)};background:rgb(var(--rose))"></i>`;
  document.querySelectorAll('.zones li').forEach(li=>{const z=Z.find(z=>z.n===li.dataset.n);li.style.opacity=z.r&&t<z.at+.6?.35:1})}
@@ -261,6 +275,15 @@ let html='';for(const[cont]of ZONES){const zs=Z.filter(z=>z.cont===cont),read=zs
 const zl=document.getElementById('zones');zl.innerHTML=html;
 zl.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const z=Z.find(z=>z.n===li.dataset.n);focus=z;auto=false;tz=1;whole.hidden=false;tLo=z.lo;tLa=Math.max(-40,Math.min(50,z.la));zl.querySelectorAll('li').forEach(x=>x.classList.toggle('on',x===li));if(innerWidth<820)box.scrollIntoView({behavior:'smooth',block:'center'})});
 const whole=document.getElementById('whole');whole.addEventListener('pointerdown',e=>e.stopPropagation());whole.addEventListener('click',()=>{tz=1;focus=null;whole.hidden=true;zl.querySelectorAll('li').forEach(x=>x.classList.remove('on'))});
+const LEY_HTML=html,LEY_LEG=document.getElementById('legend').innerHTML;
+const LBL={herb:['Herbs','Herbs said to drink the arcane. Where they gather, a line may run close. Gather them, note the place, and send it with your readings.','Herbs sought here','170,222,140'],res:['Arcane resources','Crystal, ore and water touched by the arcane. Where they gather, a line may run close.','Resources sought here','206,176,255']};
+function sideSigns(m){const [nm,txt,sub,col]=LBL[m],rep=SIGN_REP[m],kinds=Object.keys(SIGNS[m]),zs=Object.keys(SIGN_Z[m]);
+ tallyEl.innerHTML=[[rep.length,'finds reported','rgb(var(--blue))'],[kinds.length,'kinds sought','rgb('+col+')'],[zs.length,'regions to search','var(--ink)'],[0,'near a line','rgb(var(--gold))']].map(([n,l,c])=>`<div><b style="color:${c}">${n}</b><small>${l}</small></div>`).join('');barEl.innerHTML='';
+ let h=`<p class="signnote">${txt}</p>`;for(const[cont]of ZONES){const list=Z.filter(z=>z.cont===cont);h+=`<div class="cont">${cont} · ${list.filter(z=>SIGN_Z[m][z.n]).length} regions to search</div><ul class="zones">`+list.map(z=>{const it=SIGN_Z[m][z.n];return`<li data-n="${z.n}" class="${it?'':'sought'}"><span class="n">${z.n}</span><span class="s">${it?'no report yet':'nothing sought here yet'}</span><span class="d">${it?it.join(', '):''}</span></li>`}).join('')+'</ul>'}
+ zl.innerHTML=h;document.getElementById('legend').innerHTML=`<span><i style="background:rgb(${col})"></i>${sub}</span><span><i style="background:rgba(var(--est),.75)"></i>Ley line estimate</span>`}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if(MODE==='ley'){zl.innerHTML=LEY_HTML;document.getElementById('legend').innerHTML=LEY_LEG;document.getElementById('ptitle').textContent='Points gathered';lastN=-1;tally()}else{document.getElementById('ptitle').textContent=LBL[MODE][0];sideSigns(MODE)}
+ focus=null;tz=1;whole.hidden=true});
 document.getElementById('names').innerHTML=NAMES.map(([n,k])=>`<li>${n} <em>· ${k}</em></li>`).join('');
 </script>
 </body>
