@@ -48,7 +48,7 @@ h2{font:600 15px/1.2 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;
 .cont{font:600 12px/1 Cinzel,serif;letter-spacing:.22em;color:var(--dim);margin:18px 0 6px;text-transform:uppercase}
 details{margin-top:6px}
 summary{cursor:pointer;color:rgba(var(--blue),.9);font-style:italic;padding:6px 0}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:44px;padding-top:28px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:44px;padding-top:28px;border-top:1px solid var(--rule)}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
 .cols p{margin:0 0 10px;color:var(--soft)}
 .names{columns:2;column-gap:18px;margin:0;padding:0;list-style:none}
@@ -140,10 +140,7 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
   <p>Wherever a line surfaces beneath you, note the region and the place, as you would for a cartographer, and say what you felt. Send it by letter to Magister Ael'tharyn Leywielder. Every point counts, and most of all those far from any line drawn here.</p>
   <p>Those who cannot read a line may still help: report any growth, stone or water that seems touched by the arcane. Where such things gather, a line is rarely far.</p>
  </div>
- <div>
-  <h2>Points gathered by</h2>
-  <ul class="names" id="names"></ul>
- </div>
+ <!-- Namensliste fuer die Praesentation entfernt (Seeker 04.12.) -->
 </div>
 
 <footer>Magister Ael'tharyn Leywielder · The Leyline Rheography Project</footer>
@@ -181,9 +178,9 @@ const ZONES=[
  ['Kalimdor',[['Teldrassil',-61,41],['Darkshore',-52,28],['Moonglade',-45,29],['Winterspring',-37,30],['Felwood',-47,21],['Ashenvale',-50,13],['Azshara',-29,17],['Stonetalon Mountains',-61,4],['Desolace',-64,-3],['Mulgore',-56,-3],['The Barrens',-44,-5],['Durotar',-33,3],['Dustwallow Marsh',-37,-16],['Thousand Needles',-49,-20],['Feralas',-64,-20],['Un\'Goro Crater',-52,-25],['Tanaris',-38,-32],['Silithus',-63,-33]]]];
 // Echte Lesungen je Region (Stand 04.12.2026, siehe Sammelliste); c = bestaetigte Linien, x = korrigierte Linien (Index in GEST), u = nicht vorhergesagt
 const SAMPLE={
- 'Elwynn Forest':{r:2,c:[0]},'Duskwood':{r:2,c:[1],u:[null]}};
+ 'Elwynn Forest':{r:2,c:[0]},'Duskwood':{r:2,c:[1],u:[null]},'Alterac Mountains':{r:1,c:[4]}};
 // u = Lesung abseits der Schaetzung; mit Strecke [lon1,lat1,lon2,lat2] wird eine Vermutung gezeichnet, null = Einzelfund ohne eigene Linie
-const NAMES=[['Ael\'tharyn Leywielder',4]];
+const NAMES=[['Ael\'tharyn Leywielder',5]];
 
 const RZ=5.5*Math.PI/180,CR=Math.cos(RZ);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -288,7 +285,7 @@ function sideSigns(m){const [nm,txt,sub,col]=LBL[m],rep=SIGN_REP[m],kinds=Object
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  if(MODE==='ley'){zl.innerHTML=LEY_HTML;document.getElementById('legend').innerHTML=LEY_LEG;document.getElementById('ptitle').textContent='Points gathered';lastN=-1;tally()}else{document.getElementById('ptitle').textContent=LBL[MODE][0];sideSigns(MODE)}
  focus=null;tz=1;whole.hidden=true});
-document.getElementById('names').innerHTML=NAMES.map(([n,k])=>`<li>${n} <em>· ${k}</em></li>`).join('');
+if(document.getElementById('names'))document.getElementById('names').innerHTML=NAMES.map(([n,k])=>`<li>${n} <em>· ${k}</em></li>`).join('');
 </script>
 </body>
 </html>
