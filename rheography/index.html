@@ -89,12 +89,16 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
 .grid>div:last-child{width:min(820px,100%)}
 .tally{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:560px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tabs{display:flex;gap:0;justify-content:center;margin:22px 0 0;flex-wrap:wrap}
+.tabs{display:flex;gap:0;justify-content:center;margin:10px 0 6px;flex-wrap:wrap}
 .tabs button{font:600 12px/1 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);background:rgba(10,10,30,.6);border:1px solid var(--rule);margin-left:-1px;padding:11px 18px;cursor:pointer}
 .tabs button[aria-pressed=true]{color:rgb(var(--gold));border-color:rgba(var(--gold),.5);position:relative;z-index:1}
 .zones li.sought .s{font-style:italic}
 .zones li.sought{opacity:.55}
 .signnote{color:var(--soft);font-size:16px;margin:0 0 14px}
+.sealbtn{margin:26px 0 0;text-align:center}
+.sealbtn a{display:inline-block;font:600 13px/1 Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--gold));text-decoration:none;border:1px solid rgba(var(--gold),.5);padding:12px 22px;background:rgba(10,10,30,.7);box-shadow:0 0 24px rgba(var(--gold),.12)}
+.sealbtn a:hover{background:rgba(var(--gold),.12)}
+.sealbtn small{display:block;margin-top:8px;font-style:italic;font-size:15px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -103,11 +107,10 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
 <h1>The Board of Readings</h1>
 <p class="lede">What you see is a first estimate, drawn from the knots we know and the places I have glimpsed. Every reading taken anywhere in the world adds a point, and the more points we gather, the less of these lines is guesswork. Where a reading falls near the estimate, the line brightens. Where it does not, the estimate gives way.</p>
 
-<div class="tabs" id="tabs" role="tablist"><button data-m="ley" aria-pressed="true">Ley lines</button><button data-m="herb" aria-pressed="false">Herbs</button><button data-m="res" aria-pressed="false">Arcane resources</button><button data-m="ruin" aria-pressed="false">Ruins</button></div>
-
 <div class="grid">
  <div>
   <div class="globe" id="globe"><canvas id="cv"></canvas><button id="whole" hidden>Whole world</button></div>
+  <div class="tabs" id="tabs" role="tablist"><button data-m="ley" aria-pressed="true">Ley lines</button><button data-m="herb" aria-pressed="false">Herbs</button><button data-m="res" aria-pressed="false">Arcane resources</button><button data-m="ruin" aria-pressed="false">Ruins</button></div>
   <div class="hint">Drag to turn the world. Choose a region to bring it before you. <button id="replay" class="rp">Replay the readings</button></div>
   <div class="legend" id="legend">
    <span><i style="background:rgba(var(--est),.75)"></i>Estimate, not yet read</span>
@@ -115,6 +118,7 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
    <span><i style="background:rgb(var(--rose))"></i>Estimate moved</span>
    <span><i style="background:rgb(var(--new))"></i>Beyond the estimate</span>
   </div>
+  <div class="sealbtn"><a href="siegel/">To the sealed register</a><small>Exact readings, opened with the word given at the colloquium.</small></div>
  </div>
  <div>
   <h2 id="ptitle">Points gathered</h2>
@@ -142,7 +146,6 @@ footer{font:500 12px/1.6 'EB Garamond',Georgia,serif;letter-spacing:.22em;text-t
  </div>
 </div>
 
-<p class="hint" style="margin:28px 0 0;font-size:16px">Those who attended the colloquium may open <a href="siegel/" style="color:rgb(var(--blue))">the sealed register</a> of exact readings with the word given there.</p>
 <footer>Magister Ael'tharyn Leywielder · The Leyline Rheography Project</footer>
 </div>
 
@@ -248,7 +251,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 box.addEventListener('pointerdown',e=>{auto=false;tLo=null;drag={x:e.clientX,y:e.clientY,lo:cLo,la:cLa};box.setPointerCapture(e.pointerId)});
-box.addEventListener('pointermove',e=>{if(!drag)return;const R=Math.min(W,H)*.46*zm,k=57.3/R;cLo=drag.lo-(e.clientX-drag.x)*k;cLa=Math.max(-60,Math.min(70,drag.la+(e.clientY-drag.y)*k))});
+box.addEventListener('pointermove',e=>{if(!drag)return;const R=Math.min(W,H)*.46*zm,k=57.3/R;cLo=Math.max(-75,Math.min(80,drag.lo-(e.clientX-drag.x)*k));cLa=Math.max(-60,Math.min(70,drag.la+(e.clientY-drag.y)*k))});
 addEventListener('pointerup',()=>drag=null);
 
 // ---- Zeichen im Boden: Kraeuter und arkane Ressourcen, die eine Linie anzeigen koennten (Fundorte nach Classic, in Forever noch zu pruefen) ----
